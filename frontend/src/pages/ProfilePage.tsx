@@ -4,6 +4,7 @@ import { DevicesPanel } from '../features/profile/DevicesPanel'
 import { MfaPanel } from '../features/profile/MfaPanel'
 import { PasswordForm } from '../features/profile/PasswordForm'
 import { ProfileForm } from '../features/profile/ProfileForm'
+import { SessionsPanel } from '../features/profile/SessionsPanel'
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
@@ -34,7 +35,10 @@ export default function ProfilePage() {
         <Section title="Autenticação em duas etapas">
           <MfaPanel />
         </Section>
-        <Section title="Dispositivos conectados">
+        <Section title="Sessões do navegador" description="Acessos ativos nos navegadores. Encerre os que você não reconhece.">
+          <SessionsPanel />
+        </Section>
+        <Section title="Dispositivos conectados" description="Aplicativos com acesso à sua conta.">
           <DevicesPanel />
         </Section>
       </div>

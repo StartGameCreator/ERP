@@ -1,0 +1,735 @@
+openapi: 3.0.3
+info:
+  title: 'ERP White Label API'
+  version: v1
+  description: 'Gerado por `php artisan erp:openapi`. Envelope padrão {success, data|error, meta}.'
+servers:
+  -
+    url: 'http://localhost:8001/api/v1'
+paths:
+  /audit-logs:
+    get:
+      tags:
+        - audit-logs
+      summary: 'Auditoria (permissão audit.view; escopo por tenant)'
+      operationId: get_audit_logs
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: audit.view
+  /auth/devices:
+    get:
+      tags:
+        - auth
+      summary: 'Listar dispositivos (tokens)'
+      operationId: get_auth_devices
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+    delete:
+      tags:
+        - auth
+      summary: 'Desconectar os outros dispositivos'
+      operationId: delete_auth_devices
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  '/auth/devices/{id}':
+    delete:
+      tags:
+        - auth
+      summary: 'Desconectar dispositivo'
+      operationId: delete_auth_devices_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /auth/email/resend:
+    post:
+      tags:
+        - auth
+      summary: 'Reenviar verificação'
+      operationId: post_auth_email_resend
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-rate-limit: '6,1'
+  '/auth/email/verify/{id}/{hash}':
+    get:
+      tags:
+        - auth
+      summary: 'Verificar e-mail (link assinado; redireciona ao frontend)'
+      operationId: get_auth_email_verify_id_hash
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        -
+          name: hash
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: '10,1'
+  /auth/forgot-password:
+    post:
+      tags:
+        - auth
+      summary: 'Solicitar redefinição (resposta sempre genérica)'
+      operationId: post_auth_forgot_password
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: '5,1'
+  /auth/login:
+    post:
+      tags:
+        - auth
+      summary: 'Login SPA (sessão). Requer GET /sanctum/csrf-cookie antes.'
+      operationId: post_auth_login
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: '30,1'
+  /auth/logout:
+    post:
+      tags:
+        - auth
+      summary: 'Encerrar sessão/token'
+      operationId: post_auth_logout
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /auth/mfa/confirm:
+    post:
+      tags:
+        - auth
+      summary: 'Confirmar TOTP e receber códigos de recuperação'
+      operationId: post_auth_mfa_confirm
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-rate-limit: '10,1'
+  /auth/mfa/disable:
+    post:
+      tags:
+        - auth
+      summary: 'Desativar MFA (senha + código)'
+      operationId: post_auth_mfa_disable
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-rate-limit: '10,1'
+  /auth/mfa/setup:
+    post:
+      tags:
+        - auth
+      summary: 'Gerar segredo TOTP pendente'
+      operationId: post_auth_mfa_setup
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /auth/reset-password:
+    post:
+      tags:
+        - auth
+      summary: 'Redefinir senha com token'
+      operationId: post_auth_reset_password
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: '5,1'
+  /auth/sessions:
+    get:
+      tags:
+        - auth
+      summary: 'SessionController::index'
+      operationId: get_auth_sessions
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+    delete:
+      tags:
+        - auth
+      summary: 'SessionController::destroyOthers'
+      operationId: delete_auth_sessions
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  '/auth/sessions/{ref}':
+    delete:
+      tags:
+        - auth
+      summary: 'SessionController::destroy'
+      operationId: delete_auth_sessions_ref
+      parameters:
+        -
+          name: ref
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /auth/token:
+    post:
+      tags:
+        - auth
+      summary: 'Login de aplicativo (token Bearer por dispositivo)'
+      operationId: post_auth_token
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: '30,1'
+  /health:
+    get:
+      tags:
+        - health
+      summary: 'Saúde da API'
+      operationId: get_health
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+  /me:
+    get:
+      tags:
+        - me
+      summary: 'Usuário autenticado + permissões'
+      operationId: get_me
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /me/notifications:
+    get:
+      tags:
+        - me
+      summary: 'Listar notificações'
+      operationId: get_me_notifications
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /me/notifications/read-all:
+    post:
+      tags:
+        - me
+      summary: 'Marcar todas como lidas'
+      operationId: post_me_notifications_read_all
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  '/me/notifications/{id}/read':
+    post:
+      tags:
+        - me
+      summary: 'Marcar como lida'
+      operationId: post_me_notifications_id_read
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /me/password:
+    put:
+      tags:
+        - me
+      summary: 'Alterar senha'
+      operationId: put_me_password
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /me/profile:
+    patch:
+      tags:
+        - me
+      summary: 'Atualizar perfil e preferências (tema)'
+      operationId: patch_me_profile
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+components:
+  securitySchemes:
+    cookie:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+    bearer:
+      type: http
+      scheme: bearer
+  schemas:
+    SuccessEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          nullable: true
+        meta:
+          type: object
+          properties:
+            requestId:
+              type: string
+            version:
+              type: string
+    ErrorEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+            details:
+              type: object
+        meta:
+          type: object

@@ -15,8 +15,11 @@ interface DialogShellProps {
 /** <dialog> nativo: foco preso, ESC e fundo inerte vêm do navegador. */
 function DialogShell({ open, onClose, title, children, footer, className }: DialogShellProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  // Valor atual de `open` para o evento nativo "close", que chega depois do efeito.
+  const openRef = useRef(open)
 
   useEffect(() => {
+    openRef.current = open
     const dialog = ref.current
     if (!dialog) return
     if (open && !dialog.open) dialog.showModal()
@@ -27,7 +30,12 @@ function DialogShell({ open, onClose, title, children, footer, className }: Dial
     <dialog
       ref={ref}
       aria-label={title}
-      onClose={onClose}
+      // O "close" nativo dispara também quando o próprio componente fecha o diálogo (open=false).
+      // Só repassa ao pai quando o fechamento veio do usuário (ESC); senão, trocar de um diálogo
+      // para outro (ex.: QR Code -> códigos de recuperação) fecharia o segundo logo em seguida.
+      onClose={() => {
+        if (openRef.current) onClose()
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}

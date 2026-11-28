@@ -5,6 +5,7 @@ namespace App\Modules\Identity\Services;
 use App\Models\User;
 use App\Modules\Audit\Services\AuditService;
 use App\Modules\Identity\Exceptions\AuthFailure;
+use App\Modules\Shared\Support\SecurityLog;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -24,6 +25,7 @@ class LoginService
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
             $wait = RateLimiter::availableIn($key);
             AuditService::record('auth.login_throttled', null, [], [], ['email' => $email]);
+            SecurityLog::warning('auth.login_throttled', ['email' => $email, 'retry_after' => $wait]);
             throw new AuthFailure(
                 'TOO_MANY_ATTEMPTS',
                 "Muitas tentativas. Tente novamente em {$wait} segundos.",
@@ -38,6 +40,7 @@ class LoginService
         if (! $user || ! Hash::check($password, $user->password) || $user->status !== 'active') {
             RateLimiter::hit($key, self::DECAY_SECONDS);
             AuditService::record('auth.login_failed', null, [], [], ['email' => $email], $user);
+            SecurityLog::warning('auth.login_failed', ['email' => $email, 'user_exists' => $user !== null]);
             throw new AuthFailure('INVALID_CREDENTIALS', 'E-mail ou senha inválidos.', 401);
         }
 
@@ -48,6 +51,7 @@ class LoginService
             if (! $this->mfa->verifyCode($user, $mfaCode)) {
                 RateLimiter::hit($key, self::DECAY_SECONDS);
                 AuditService::record('auth.mfa_failed', null, [], [], [], $user);
+                SecurityLog::warning('auth.mfa_failed', ['user_id' => $user->id]);
                 throw new AuthFailure('INVALID_MFA_CODE', 'Código de autenticação inválido.', 401);
             }
         }

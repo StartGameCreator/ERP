@@ -5,6 +5,8 @@ namespace App\Modules\Identity\Http\Controllers;
 use App\Models\User;
 use App\Modules\Audit\Services\AuditService;
 use App\Modules\Identity\Exceptions\AuthFailure;
+use App\Modules\Identity\Notifications\SecurityAlert;
+use App\Modules\Identity\Services\SessionRegistry;
 use App\Modules\Shared\Support\ApiResponse;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
@@ -38,9 +40,11 @@ class PasswordController
             ['email' => mb_strtolower($data['email']), 'password' => $data['password'], 'password_confirmation' => $request->input('password_confirmation'), 'token' => $data['token']],
             function (User $user, string $password) {
                 $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
-                $user->tokens()->delete(); // encerra todos os dispositivos
+                $user->tokens()->delete(); // encerra todos os dispositivos (aplicativos)
+                app(SessionRegistry::class)->revokeAll($user); // e todas as sessões de navegador
                 event(new PasswordReset($user));
                 AuditService::record('auth.password_reset', $user, [], [], [], $user);
+                SecurityAlert::notify($user, 'auth.password_reset', 'Senha redefinida', 'A senha da sua conta foi redefinida e todas as sessões foram encerradas.');
             }
         );
 
@@ -72,6 +76,8 @@ class PasswordController
             ->delete();
 
         AuditService::record('auth.password_changed', $user, [], [], [], $user);
+        app(SessionRegistry::class)->revokeOthers($user, $request->hasSession() ? $request->session()->getId() : null);
+        SecurityAlert::notify($user, 'auth.password_changed', 'Senha alterada', 'A senha da sua conta foi alterada. Se não foi você, redefina a senha imediatamente.', $request);
 
         return ApiResponse::success(['message' => 'Senha alterada.']);
     }

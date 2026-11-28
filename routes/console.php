@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Modules\Identity\Jobs\PurgeExpiredTokensJob;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Agendador (rodando via `php artisan schedule:work` em dev ou cron `schedule:run` em produção).
+Schedule::job(new PurgeExpiredTokensJob)->name('purge-expired-tokens')->dailyAt('03:00');

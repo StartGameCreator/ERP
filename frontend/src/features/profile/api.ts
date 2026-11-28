@@ -58,3 +58,25 @@ export async function revokeOtherDevices(): Promise<number> {
   const { data } = await request<{ revoked: number }>({ method: 'delete', url: '/auth/devices' })
   return data.revoked
 }
+
+export interface BrowserSession {
+  ref: string
+  ip: string | null
+  agent: string
+  created_at: string
+  current: boolean
+}
+
+export async function listSessions(): Promise<BrowserSession[]> {
+  const { data } = await request<BrowserSession[]>({ method: 'get', url: '/auth/sessions' })
+  return data
+}
+
+export async function revokeSession(ref: string): Promise<void> {
+  await request({ method: 'delete', url: `/auth/sessions/${ref}` })
+}
+
+export async function revokeOtherSessions(): Promise<number> {
+  const { data } = await request<{ revoked: number }>({ method: 'delete', url: '/auth/sessions' })
+  return data.revoked
+}

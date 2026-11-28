@@ -7,6 +7,7 @@ use App\Modules\Identity\Http\Controllers\MeController;
 use App\Modules\Identity\Http\Controllers\MfaController;
 use App\Modules\Identity\Http\Controllers\NotificationController;
 use App\Modules\Identity\Http\Controllers\PasswordController;
+use App\Modules\Identity\Http\Controllers\SessionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -31,6 +32,10 @@ Route::prefix('auth')->group(function () {
         Route::get('devices', [DeviceController::class, 'index']);
         Route::delete('devices', [DeviceController::class, 'destroyOthers']);
         Route::delete('devices/{id}', [DeviceController::class, 'destroy'])->whereNumber('id');
+
+        Route::get('sessions', [SessionController::class, 'index']);
+        Route::delete('sessions', [SessionController::class, 'destroyOthers']);
+        Route::delete('sessions/{ref}', [SessionController::class, 'destroy'])->where('ref', '[a-f0-9]{32}');
     });
 });
 

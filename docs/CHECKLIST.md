@@ -1,4 +1,4 @@
-# Checklist de implementação
+# Checklist de implementação (histórico — a fonte atual é docs/CHECKLIST-MESTRE.md)
 ## Fase 1 – Ambiente: [x] concluída (23/23)
 ## Fase 2A – Back-end: [x] concluída (34 testes passando)
 ## Fase 2B – Front-end

@@ -4,6 +4,7 @@ namespace App\Modules\Identity\Http\Controllers;
 
 use App\Modules\Audit\Services\AuditService;
 use App\Modules\Identity\Exceptions\AuthFailure;
+use App\Modules\Identity\Notifications\SecurityAlert;
 use App\Modules\Identity\Services\MfaService;
 use App\Modules\Shared\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -46,6 +47,7 @@ class MfaController
         $user->forceFill(['mfa_enabled_at' => now()])->saveQuietly();
         $codes = $this->mfa->issueRecoveryCodes($user);
         AuditService::record('auth.mfa_enabled', $user, [], [], [], $user);
+        SecurityAlert::notify($user, 'auth.mfa_enabled', 'Autenticação em duas etapas ativada', 'Sua conta agora exige um código do autenticador no login.', $request);
 
         return ApiResponse::success(['recovery_codes' => $codes]);
     }
@@ -73,6 +75,7 @@ class MfaController
             'mfa_enabled_at' => null, 'mfa_last_used_step' => null,
         ])->saveQuietly();
         AuditService::record('auth.mfa_disabled', $user, [], [], [], $user);
+        SecurityAlert::notify($user, 'auth.mfa_disabled', 'Autenticação em duas etapas desativada', 'A proteção em duas etapas foi removida da sua conta. Se não foi você, troque a senha.', $request);
 
         return ApiResponse::success(['message' => 'MFA desativado.']);
     }

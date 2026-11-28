@@ -4,7 +4,9 @@ namespace App\Modules\Identity\Http\Controllers;
 
 use App\Modules\Audit\Services\AuditService;
 use App\Modules\Identity\Exceptions\AuthFailure;
+use App\Modules\Identity\Notifications\SecurityAlert;
 use App\Modules\Identity\Services\LoginService;
+use App\Modules\Identity\Services\SessionRegistry;
 use App\Modules\Identity\Support\UserPresenter;
 use App\Modules\Shared\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +16,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController
 {
-    public function __construct(private LoginService $login) {}
+    public function __construct(private LoginService $login, private SessionRegistry $sessions) {}
 
     /** Login de SPA (sessão por cookie). Exige requisição de origem autorizada (Sanctum stateful). */
     public function login(Request $request): JsonResponse
@@ -38,6 +40,7 @@ class AuthController
 
         Auth::guard('web')->login($user, (bool) ($data['remember'] ?? false));
         $request->session()->regenerate();
+        $this->sessions->register($user, $request);
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
         AuditService::record('auth.login', $user, [], [], ['method' => 'session'], $user);
 
@@ -60,6 +63,7 @@ class AuthController
         $token = $user->createToken($data['device_name'], ['*'], $expires);
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
         AuditService::record('auth.token_issued', $user, [], [], ['device' => $data['device_name']], $user);
+        SecurityAlert::notify($user, 'auth.token_issued', 'Novo dispositivo conectado', "O dispositivo \"{$data['device_name']}\" acessou sua conta.", $request);
 
         return ApiResponse::success([
             'token' => $token->plainTextToken,
@@ -79,6 +83,7 @@ class AuthController
         } else {
             Auth::guard('web')->logout();
             if ($request->hasSession()) {
+                $this->sessions->forget($user, $request->session()->getId());
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
             }
