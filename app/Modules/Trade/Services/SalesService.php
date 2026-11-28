@@ -2,6 +2,7 @@
 
 namespace App\Modules\Trade\Services;
 
+use App\Modules\Finance\Services\TitleService;
 use App\Modules\Inventory\Services\Quantity;
 use App\Modules\Inventory\Services\StockService;
 use App\Modules\MasterData\Models\PriceTable;
@@ -21,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  */
 class SalesService
 {
-    public function __construct(private StockService $stock, private PriceResolver $prices) {}
+    public function __construct(private StockService $stock, private PriceResolver $prices, private TitleService $titles) {}
 
     /**
      * Cria ou altera um rascunho. Item sem preço recebe o da tabela escolhida (ou padrão).
@@ -99,6 +100,7 @@ class SalesService
                 $this->stock->move($item->product, $order->branch_id, 'out', 'sale_invoice', (string) $item->quantity, $item->product->cost_cents, $order, "Pedido {$order->number}");
             }
             $order->forceFill(['status' => 'invoiced', 'invoiced_at' => now()])->save();
+            $this->titles->fromSale($order); // contas a receber (módulo financeiro)
 
             return $order;
         });
@@ -196,6 +198,7 @@ class SalesService
                 $total += $lineTotal;
             }
             $document->forceFill(['total_cents' => $total])->save();
+            $this->titles->fromReturn($document);
 
             return $document->load('items');
         });

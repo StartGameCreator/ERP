@@ -1402,6 +1402,1268 @@ paths:
         -
           bearer: {}
       x-required-permission: tenants.view
+  /finance/accounts:
+    get:
+      tags:
+        - finance
+      summary: 'AccountController::index'
+      operationId: get_finance_accounts
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.view,cash.operate'
+    post:
+      tags:
+        - finance
+      summary: 'AccountController::store'
+      operationId: post_finance_accounts
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/accounts/{id}':
+    put:
+      tags:
+        - finance
+      summary: 'AccountController::update'
+      operationId: put_finance_accounts_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/accounts/{id}/entries':
+    post:
+      tags:
+        - finance
+      summary: 'AccountController::entry'
+      operationId: post_finance_accounts_id_entries
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/accounts/{id}/statement':
+    get:
+      tags:
+        - finance
+      summary: 'AccountController::statement'
+      operationId: get_finance_accounts_id_statement
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+  /finance/cash-flow:
+    get:
+      tags:
+        - finance
+      summary: 'ReportController::cashFlow'
+      operationId: get_finance_cash_flow
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+  /finance/cash-sessions:
+    get:
+      tags:
+        - finance
+      summary: 'CashSessionController::index'
+      operationId: get_finance_cash_sessions
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.view,cash.operate'
+    post:
+      tags:
+        - finance
+      summary: 'CashSessionController::open'
+      operationId: post_finance_cash_sessions
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.manage,cash.operate'
+  '/finance/cash-sessions/{id}':
+    get:
+      tags:
+        - finance
+      summary: 'CashSessionController::show'
+      operationId: get_finance_cash_sessions_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.view,cash.operate'
+  '/finance/cash-sessions/{id}/close':
+    post:
+      tags:
+        - finance
+      summary: 'CashSessionController::close'
+      operationId: post_finance_cash_sessions_id_close
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.manage,cash.operate'
+  /finance/categories:
+    get:
+      tags:
+        - finance
+      summary: 'FinancialCategoryController::index'
+      operationId: get_finance_categories
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+    post:
+      tags:
+        - finance
+      summary: 'FinancialCategoryController::store'
+      operationId: post_finance_categories
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/categories/{id}':
+    put:
+      tags:
+        - finance
+      summary: 'FinancialCategoryController::update'
+      operationId: put_finance_categories_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+    delete:
+      tags:
+        - finance
+      summary: 'FinancialCategoryController::destroy'
+      operationId: delete_finance_categories_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  /finance/settings:
+    get:
+      tags:
+        - finance
+      summary: 'ReportController::settings'
+      operationId: get_finance_settings
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+    put:
+      tags:
+        - finance
+      summary: 'ReportController::updateSettings'
+      operationId: put_finance_settings
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/settlements/{id}/reverse':
+    post:
+      tags:
+        - finance
+      summary: 'TitleController::reverse'
+      operationId: post_finance_settlements_id_reverse
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  /finance/statement-imports:
+    get:
+      tags:
+        - finance
+      summary: 'ReconciliationController::imports'
+      operationId: get_finance_statement_imports
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+    post:
+      tags:
+        - finance
+      summary: 'ReconciliationController::import'
+      operationId: post_finance_statement_imports
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+      x-rate-limit: '20,1'
+  /finance/statement-lines:
+    get:
+      tags:
+        - finance
+      summary: 'ReconciliationController::lines'
+      operationId: get_finance_statement_lines
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+  '/finance/statement-lines/{id}/candidates':
+    get:
+      tags:
+        - finance
+      summary: 'ReconciliationController::candidates'
+      operationId: get_finance_statement_lines_id_candidates
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+  '/finance/statement-lines/{id}/entry':
+    post:
+      tags:
+        - finance
+      summary: 'ReconciliationController::createEntry'
+      operationId: post_finance_statement_lines_id_entry
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/statement-lines/{id}/ignore':
+    post:
+      tags:
+        - finance
+      summary: 'ReconciliationController::ignore'
+      operationId: post_finance_statement_lines_id_ignore
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/statement-lines/{id}/match':
+    post:
+      tags:
+        - finance
+      summary: 'ReconciliationController::match'
+      operationId: post_finance_statement_lines_id_match
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/statement-lines/{id}/unmatch':
+    post:
+      tags:
+        - finance
+      summary: 'ReconciliationController::unmatch'
+      operationId: post_finance_statement_lines_id_unmatch
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  /finance/titles:
+    get:
+      tags:
+        - finance
+      summary: 'TitleController::index'
+      operationId: get_finance_titles
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+    post:
+      tags:
+        - finance
+      summary: 'TitleController::store'
+      operationId: post_finance_titles
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/titles/{id}':
+    get:
+      tags:
+        - finance
+      summary: 'TitleController::show'
+      operationId: get_finance_titles_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+    put:
+      tags:
+        - finance
+      summary: 'TitleController::update'
+      operationId: put_finance_titles_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/titles/{id}/cancel':
+    post:
+      tags:
+        - finance
+      summary: 'TitleController::cancel'
+      operationId: post_finance_titles_id_cancel
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/finance/titles/{id}/charges':
+    get:
+      tags:
+        - finance
+      summary: 'TitleController::charges'
+      operationId: get_finance_titles_id_charges
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.view
+  '/finance/titles/{id}/settle':
+    post:
+      tags:
+        - finance
+      summary: 'TitleController::settle'
+      operationId: post_finance_titles_id_settle
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  /finance/transfers:
+    post:
+      tags:
+        - finance
+      summary: 'AccountController::transfer'
+      operationId: post_finance_transfers
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
   /health:
     get:
       tags:

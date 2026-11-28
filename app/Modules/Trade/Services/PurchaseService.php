@@ -2,6 +2,7 @@
 
 namespace App\Modules\Trade\Services;
 
+use App\Modules\Finance\Services\TitleService;
 use App\Modules\Inventory\Services\Quantity;
 use App\Modules\Inventory\Services\StockService;
 use App\Modules\MasterData\Models\Product;
@@ -18,7 +19,7 @@ use Illuminate\Validation\ValidationException;
  */
 class PurchaseService
 {
-    public function __construct(private StockService $stock) {}
+    public function __construct(private StockService $stock, private TitleService $titles) {}
 
     /** @param  array<string,mixed>  $data  já validado */
     public function saveDraft(?PurchaseOrder $order, array $data): PurchaseOrder
@@ -82,6 +83,7 @@ class PurchaseService
                 $this->stock->move($product, $order->branch_id, 'in', 'purchase_receipt', (string) $item->quantity, $item->unit_cost_cents, $order, "Compra {$order->number}");
             }
             $order->forceFill(['status' => 'received', 'received_at' => now()])->save();
+            $this->titles->fromPurchase($order); // contas a pagar (módulo financeiro)
 
             return $order;
         });
@@ -129,6 +131,7 @@ class PurchaseService
                 $total += $lineTotal;
             }
             $document->forceFill(['total_cents' => $total])->save();
+            $this->titles->fromReturn($document);
 
             return $document->load('items');
         });
