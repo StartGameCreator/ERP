@@ -20,6 +20,11 @@ const LoginPage = lazy(() => import('./pages/LoginPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const InvoicesPage = lazy(() => import('./pages/billing/InvoicesPage'))
 const PeoplePage = lazy(() => import('./pages/masterdata/PeoplePage'))
+const PurchaseEditorPage = lazy(() => import('./pages/trade/PurchaseEditorPage'))
+const PurchasesListPage = lazy(() => import('./pages/trade/PurchasesListPage'))
+const SalesEditorPage = lazy(() => import('./pages/trade/SalesEditorPage'))
+const SalesListPage = lazy(() => import('./pages/trade/SalesListPage'))
+const StockPage = lazy(() => import('./pages/trade/StockPage'))
 const PriceTablesPage = lazy(() => import('./pages/masterdata/PriceTablesPage'))
 const ProductsPage = lazy(() => import('./pages/masterdata/ProductsPage'))
 const SupportTablesPage = lazy(() => import('./pages/masterdata/SupportTablesPage'))
@@ -69,6 +74,16 @@ export const routes: RouteObject[] = [
           { path: '/products', element: guarded('products.view', <ProductsPage />) },
           { path: '/price-tables', element: guarded('products.view', <PriceTablesPage />) },
           { path: '/support-tables', element: guarded('products.view', <SupportTablesPage />) },
+          { path: '/stock', element: guarded('stock.view', <StockPage />) },
+          { path: '/sales/quotes', element: guarded('sales.view', <SalesListPage type="quote" />) },
+          { path: '/sales/quotes/new', element: guarded('sales.manage', <SalesEditorPage type="quote" />) },
+          { path: '/sales/quotes/:id', element: guarded('sales.view', <SalesEditorPage type="quote" />) },
+          { path: '/sales/orders', element: guarded('sales.view', <SalesListPage type="order" />) },
+          { path: '/sales/orders/new', element: guarded('sales.manage', <SalesEditorPage type="order" />) },
+          { path: '/sales/orders/:id', element: guarded('sales.view', <SalesEditorPage type="order" />) },
+          { path: '/purchases', element: guarded('purchases.view', <PurchasesListPage />) },
+          { path: '/purchases/new', element: guarded('purchases.manage', <PurchaseEditorPage />) },
+          { path: '/purchases/:id', element: guarded('purchases.view', <PurchaseEditorPage />) },
           { path: '/billing/plans', element: guarded('billing.manage', <PlansPage />) },
           { path: '/billing/subscriptions', element: guarded('billing.manage', <SubscriptionsPage />) },
           { path: '/billing/invoices', element: guarded('billing.manage', <InvoicesPage />) },

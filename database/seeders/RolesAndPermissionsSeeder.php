@@ -34,7 +34,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'tenant_admin' => ['Administrador da empresa', 'tenant',
             ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage']],
         'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage']],
-        'employee' => ['Funcionário', 'tenant', ['people.view', 'products.view', 'stock.view', 'sales.view', 'sales.manage', 'purchases.view']],
+        'employee' => ['Funcionário', 'tenant', ['branches.view', 'people.view', 'products.view', 'stock.view', 'sales.view', 'sales.manage', 'purchases.view']],
     ];
 
     public function run(): void

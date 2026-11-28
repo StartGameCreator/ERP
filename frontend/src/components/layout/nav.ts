@@ -1,4 +1,4 @@
-import { Boxes, Building2, Contact, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { Boxes, Building2, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -27,6 +27,11 @@ export const navItems: NavItem[] = [
   { to: '/products', label: 'Produtos e serviços', icon: Boxes, permission: 'products.view', visible: (u) => u.tenant_id !== null },
   { to: '/price-tables', label: 'Tabelas de preço', icon: Tags, permission: 'products.view', visible: (u) => u.tenant_id !== null },
   { to: '/support-tables', label: 'Tabelas de apoio', icon: ListChecks, permission: 'products.view', visible: (u) => u.tenant_id !== null },
+  // Estoque, vendas e compras (Fase 7): usuário de empresa com o módulo "estoque" no plano.
+  { to: '/stock', label: 'Estoque', icon: Warehouse, permission: 'stock.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
+  { to: '/sales/quotes', label: 'Orçamentos', icon: FileSignature, permission: 'sales.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
+  { to: '/sales/orders', label: 'Pedidos de venda', icon: ShoppingCart, permission: 'sales.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
+  { to: '/purchases', label: 'Compras', icon: Truck, permission: 'purchases.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
   // Cobrança: quem vende (plataforma/revendedor) e quem compra (revendedor/empresa).
   { to: '/billing/plans', label: 'Planos', icon: Package, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/subscriptions', label: 'Assinaturas', icon: CreditCard, permission: 'billing.manage', visible: (u) => u.tenant_id === null },

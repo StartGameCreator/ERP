@@ -117,3 +117,8 @@ export async function runImport(entity: ImportEntity, file: File, commit: boolea
 export async function downloadTemplate(entity: ImportEntity): Promise<Blob> {
   return (await http.get<Blob>(`/imports/${entity}/template`, { responseType: 'blob' })).data
 }
+
+/** Preço vigente de um item (tabela informada ou padrão; senão o preço base). */
+export async function getProductPrice(productId: string, priceTableId?: string | null): Promise<{ price_cents: number; source: 'price_table' | 'product' }> {
+  return (await request<{ price_cents: number; source: 'price_table' | 'product' }>({ method: 'get', url: `/products/${productId}/price`, params: priceTableId ? { price_table_id: priceTableId } : {} })).data
+}

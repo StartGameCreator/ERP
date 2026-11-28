@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ (falta conferir no navegador) → **Fase 7 (estoque, compras e vendas)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ (falta conferir no navegador) → **Fase 8 (financeiro)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -105,8 +105,23 @@ Decisão: docs/decisions/0007-cadastros-base.md (escopo definido com o usuário 
 - [x] Testes: 41 back-end e 16 front-end novos (229 e 127 no total)
 - [ ] Preço e estoque por filial (→ Fase 7)
 
-## FASES 7–20 (Prompt Mestre) — todas [ ]
-7 Estoque/compras/vendas · 8 Financeiro
+## FASE 7 — Estoque, compras e vendas [~] PRONTA EM CÓDIGO · falta conferir no navegador
+Decisão: docs/decisions/0008-estoque-vendas-compras.md (escopo definido com o usuário em 28/11/2026)
+- [x] Estoque por filial: saldo físico/reservado/disponível + movimentos imutáveis com saldo resultante
+- [x] Ajuste manual, inventário por contagem (só a diferença) e transferência entre filiais
+- [x] Estoque negativo configurável por empresa (padrão: bloqueado); trava de linha contra venda simultânea
+- [x] Orçamento → pedido; pedido: confirmar reserva, faturar baixa, cancelar libera
+- [x] Pedido de compra: enviar, receber (entrada + custo médio ponderado), cancelar
+- [x] Devoluções de venda e de compra limitadas ao faturado/recebido
+- [x] Numeração sequencial por empresa e tipo; módulo "estoque" do plano exigido; RLS nas 9 tabelas
+- [x] Telas: Estoque, Orçamentos, Pedidos de venda (editor), Compras (editor), devoluções
+- [x] Testes: 31 back-end e 11 front-end novos (260 e 138 no total)
+- [ ] Teste de concorrência real (duas conexões) — a trava existe (FOR UPDATE), mas o teste automatizado roda numa só conexão
+- [ ] Recebimento parcial; lote e validade (se for preciso para Food/Pet/Clínicas)
+- [ ] Contas a receber/pagar a partir de vendas/compras (→ Fase 8) · nota fiscal (→ Fase 9)
+
+## FASES 8–20 (Prompt Mestre) — todas [ ]
+8 Financeiro
 9 Motor fiscal · 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 

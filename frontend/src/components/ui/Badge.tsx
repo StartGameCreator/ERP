@@ -28,6 +28,14 @@ const statusLabels: Record<string, [string, Tone]> = {
   void: ['Anulada', 'neutral'],
   overdue: ['Vencida', 'danger'],
   archived: ['Arquivado', 'neutral'],
+  draft: ['Rascunho', 'neutral'],
+  confirmed: ['Confirmado', 'accent'],
+  invoiced: ['Faturado', 'success'],
+  approved: ['Aprovado', 'success'],
+  rejected: ['Recusado', 'neutral'],
+  converted: ['Virou pedido', 'accent'],
+  sent: ['Enviado', 'accent'],
+  received: ['Recebido', 'success'],
 }
 
 export function StatusBadge({ status }: { status: string }) {

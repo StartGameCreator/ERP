@@ -63,4 +63,13 @@ describe('menu lateral por nível de acesso', () => {
   it('usuário do revendedor não vê os cadastros da empresa', () => {
     expect(links(renderNav(resellerUser(['people.view', 'products.view'])))).not.toContain('Pessoas')
   })
+
+  it('estoque, vendas e compras só aparecem com o módulo "estoque" no plano', () => {
+    expect(links(renderNav(tenantUser(['stock.view', 'sales.view', 'purchases.view'])))).not.toContain('Estoque')
+  })
+
+  it('com o módulo contratado, aparecem estoque, vendas e compras', () => {
+    const withModule = { ...tenantUser(['stock.view', 'sales.view', 'purchases.view']), modules: ['estoque'] }
+    expect(links(renderNav(withModule))).toEqual(expect.arrayContaining(['Estoque', 'Orçamentos', 'Pedidos de venda', 'Compras']))
+  })
 })
