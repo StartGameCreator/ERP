@@ -13,11 +13,11 @@ class SalesOrderItem extends Model
 {
     use BelongsToTenant, HasUuids;
 
-    protected $fillable = ['tenant_id', 'sales_order_id', 'product_id', 'description', 'quantity', 'unit_price_cents', 'discount_cents', 'total_cents', 'position'];
+    protected $fillable = ['tenant_id', 'sales_order_id', 'product_id', 'description', 'quantity', 'unit_price_cents', 'discount_cents', 'total_cents', 'position', 'cfop', 'order_discount_cents', 'taxes_added_cents', 'tax_memory'];
 
     protected function casts(): array
     {
-        return ['quantity' => 'decimal:3', 'unit_price_cents' => 'integer', 'discount_cents' => 'integer', 'total_cents' => 'integer', 'position' => 'integer'];
+        return ['quantity' => 'decimal:3', 'unit_price_cents' => 'integer', 'discount_cents' => 'integer', 'total_cents' => 'integer', 'position' => 'integer', 'order_discount_cents' => 'integer', 'taxes_added_cents' => 'integer', 'tax_memory' => 'array'];
     }
 
     public $timestamps = false;

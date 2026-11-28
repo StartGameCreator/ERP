@@ -83,6 +83,8 @@ class TaxDetermination
             'fcp_rate' => $rule->result['fcp_rate'] ?? null,
             'exemption_reason' => $rule->result['exemption_reason'] ?? null,
             'destination_rate' => $rule->result['destination_rate'] ?? null,
+            'destination_fcp_rate' => $rule->result['destination_fcp_rate'] ?? null,
+            'difal_base' => $rule->result['difal_base'] ?? null,
             'rule' => $info,
         ];
     }

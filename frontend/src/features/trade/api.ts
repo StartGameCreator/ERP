@@ -57,6 +57,20 @@ export interface SalesItem {
   discount_cents: number
   total_cents: number
   returned_quantity: string
+  /** Módulo fiscal (Fase 9.3). */
+  cfop?: string | null
+  order_discount_cents?: number
+  taxes_added_cents?: number
+  tax_steps?: string[]
+  taxes?: Array<{ tax: string; code: string | null; base_cents: number; rate: string; amount_cents: number }>
+}
+export interface SalesFiscal {
+  operation_id: string | null
+  status: 'none' | 'ok' | 'error'
+  messages: { errors: string[]; warnings: string[] } | null
+  totals: Record<string, number> | null
+  taxes_added_cents: number
+  frozen_at: string | null
 }
 export interface DocReturn { id: string; number: number; total_cents: number; reason: string; created_at: string | null }
 export interface SalesOrderSummary {
@@ -83,6 +97,7 @@ export interface SalesOrder extends SalesOrderSummary {
   canceled_at: string | null
   items: SalesItem[]
   returns: DocReturn[]
+  fiscal?: SalesFiscal
 }
 export interface SalesInput {
   type?: SalesType
@@ -94,6 +109,7 @@ export interface SalesInput {
   valid_until: string | null
   discount_cents: number
   notes: string | null
+  fiscal_operation_id?: string | null
   items: Array<{ product_id: string; quantity: string; unit_price_cents: number | null; discount_cents: number }>
 }
 export type SalesAction = 'confirm' | 'invoice' | 'cancel' | 'approve' | 'convert'

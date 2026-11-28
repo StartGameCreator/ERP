@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Fiscal\Http\Controllers\FiscalProfileController;
+use App\Modules\Fiscal\Http\Controllers\FiscalSettingsController;
 use App\Modules\Fiscal\Http\Controllers\OperationController;
 use App\Modules\Fiscal\Http\Controllers\ReferenceController;
 use App\Modules\Fiscal\Http\Controllers\RuleController;
@@ -39,4 +40,9 @@ Route::middleware(['auth:sanctum', 'module:fiscal'])->prefix('fiscal')->group(fu
     Route::delete('rules/{id}', [RuleController::class, 'destroy'])->whereUuid('id')->middleware($manage);
 
     Route::post('simulate', SimulatorController::class)->middleware(['tenant', $view]);
+
+    // Parâmetros de cálculo da empresa (Fase 9.3).
+    Route::get('settings', [FiscalSettingsController::class, 'show'])->middleware(['tenant', $view]);
+    Route::put('settings', [FiscalSettingsController::class, 'update'])->middleware(['tenant', $manage]);
+    Route::put('simples-credit-rates', [FiscalSettingsController::class, 'creditRate'])->middleware(['tenant', $manage]);
 });

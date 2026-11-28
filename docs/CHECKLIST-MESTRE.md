@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 e 9.2 ✔ em código; GO e DF primeiro)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3 ✔ em código; GO e DF primeiro)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -135,8 +135,8 @@ Decisão: docs/decisions/0009-financeiro.md (escopo definido com o usuário em 2
 - [x] Testes: 34 back-end e 13 front-end novos (294 e 151 no total)
 - [ ] Boleto/Pix/cartão integrados (→ Fase 10) · DRE e centros de custo
 
-## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 e 9.2 prontas em código · UFs iniciais: GO e DF
-Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação) e 0011 (9.2 motor de regras) em docs/decisions
+## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 a 9.3 prontas em código · UFs iniciais: GO e DF
+Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 0011 (9.2 motor de regras) e 0012 (9.3 cálculo) em docs/decisions
 - [x] 9.1 Tabelas oficiais com vigência e fonte: NCM (Siscomex), municípios (IBGE), CFOP, CST/CSOSN, ICMS interestadual 4/7/12%, interna GO 19% e DF 20% (a validar)
 - [x] 9.1 Comando erp:fiscal:reference (semeadura + importações com registro de versão)
 - [x] 9.1 Regime tributário com histórico (MEI, Simples, Presumido, Real) e CRT/PIS-COFINS/IRPJ derivados; tela "Regime tributário"
@@ -150,7 +150,12 @@ Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação) e 0
 - [x] 9.2 Regras-base GO/DF semeadas (a conferir) · telas "Regras fiscais" e "Simulador fiscal"
 - [x] 9.2 Testes: 21 back-end e 5 front-end novos
 - [ ] 9.2 Contador conferir as regras-base · cadastrar MVA/benefícios por produto
-- [ ] 9.3 Cálculo · [ ] 9.4 Emissão em homologação · [ ] 9.5 Entradas XML · [ ] 9.6 Apurações · [ ] 9.7 SPED
+- [x] 9.3 Cálculo por item (IPI, ICMS com redução/diferimento/FCP, ST com MVA ou pauta, DIFAL base única/dupla, PIS/COFINS com Tema 69, CBS/IBS, crédito do Simples) com memória de cálculo
+- [x] 9.3 Pedidos de venda e orçamentos: rateio do desconto, total com ST/FCP-ST/IPI, bloqueio de confirmação/faturamento com erro fiscal, congelamento no faturamento, títulos e devoluções com o total cobrado
+- [x] 9.3 Parâmetros (Tema 69, crédito do Simples por mês), painel de tributos no pedido e valores no simulador
+- [x] 9.3 Testes: 20 back-end e 6 front-end novos
+- [ ] 9.3 Contador conferir a base de CBS/IBS de 2026 e o método do DIFAL por UF · compras (tributos do XML) na 9.5
+- [ ] 9.4 Emissão em homologação · [ ] 9.5 Entradas XML · [ ] 9.6 Apurações · [ ] 9.7 SPED
 
 ## FASES 10–20 (Prompt Mestre) — todas [ ]
 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro

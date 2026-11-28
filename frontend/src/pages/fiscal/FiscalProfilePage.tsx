@@ -6,7 +6,7 @@ import { CheckboxField, SelectField, TextField } from '../../components/ui/FormF
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
 import { ErrorState, LoadingState } from '../../components/ui/States'
-import { defineFiscalProfile, getFiscalProfile, type FiscalProfile, type FiscalProfileInput, type Regime } from '../../features/fiscal/api'
+import { defineFiscalProfile, getFiscalProfile, getFiscalSettings, saveCreditRate, saveFiscalSettings, type FiscalProfile, type FiscalProfileInput, type FiscalSettings, type Regime } from '../../features/fiscal/api'
 import { toApiError } from '../../lib/api'
 import { can } from '../../lib/permissions'
 import { useAuthStore } from '../../stores/authStore'
@@ -109,10 +109,50 @@ function DefineForm({ regimes, hasCurrent }: { regimes: Record<Regime, string>; 
   )
 }
 
+/** Parâmetros de cálculo (módulo fiscal): Tema 69 e alíquota mensal de crédito do Simples. */
+function CalculationSettings({ settings, canManage, isSimples }: { settings: FiscalSettings; canManage: boolean; isSimples: boolean }) {
+  const client = useQueryClient()
+  const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 7))
+  const [rate, setRate] = useState('')
+  const onError = (e: unknown) => toast.error('Não foi possível salvar', Object.values(toApiError(e).details)[0]?.[0] ?? toApiError(e).message)
+  const refresh = () => void client.invalidateQueries({ queryKey: ['fiscal', 'settings'] })
+  const toggle = useMutation({ mutationFn: (v: boolean) => saveFiscalSettings({ exclude_icms_from_pis_cofins: v }), onSuccess: () => { refresh(); toast.success('Parâmetro atualizado') }, onError })
+  const credit = useMutation({ mutationFn: () => saveCreditRate({ period, rate: rate.replace(',', '.') }), onSuccess: () => { refresh(); setRate(''); toast.success('Alíquota de crédito salva') }, onError })
+  return (
+    <div className="flex flex-col gap-4">
+      <CheckboxField
+        label="Excluir o ICMS destacado da base de PIS/COFINS (Tema 69 do STF) — Presumido e Real"
+        checked={settings.exclude_icms_from_pis_cofins}
+        disabled={!canManage || toggle.isPending}
+        onChange={(e) => toggle.mutate(e.target.checked)}
+      />
+      {isSimples && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium">Crédito de ICMS do Simples ao comprador (CSOSN 101/201)</p>
+          {canManage && (
+            <form noValidate className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); credit.mutate() }}>
+              <TextField label="Mês" type="month" value={period} onChange={(e) => setPeriod(e.target.value)} />
+              <TextField label="Alíquota de crédito (%)" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} />
+              <Button type="submit" disabled={!/^\d+([.,]\d{1,4})?$/.test(rate.trim())} loading={credit.isPending}>Salvar alíquota</Button>
+            </form>
+          )}
+          <ul aria-label="Alíquotas de crédito por mês" className="text-sm">
+            {settings.simples_credit_rates.map((r) => <li key={r.period}>{r.period.split('-').reverse().join('/')}: {Number(r.rate).toLocaleString('pt-BR')}%</li>)}
+            {settings.simples_credit_rates.length === 0 && <li className="text-muted">Nenhuma alíquota informada.</li>}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** Regime tributário da empresa (com histórico por vigência). */
 export default function FiscalProfilePage() {
-  const canManage = can(useAuthStore((s) => s.user), 'fiscal.manage')
+  const user = useAuthStore((s) => s.user)
+  const canManage = can(user, 'fiscal.manage')
   const profile = useQuery({ queryKey: ['fiscal', 'profile'], queryFn: getFiscalProfile })
+  const fiscalModule = Boolean(user?.modules.includes('fiscal'))
+  const settings = useQuery({ queryKey: ['fiscal', 'settings'], queryFn: getFiscalSettings, enabled: fiscalModule })
   const d = profile.data
   return (
     <>
@@ -127,6 +167,11 @@ export default function FiscalProfilePage() {
           {canManage && (
             <Section title={d.current ? 'Mudar de regime' : 'Definir regime'} description="A vigência começa sempre no 1º dia de um mês.">
               <DefineForm regimes={d.regimes} hasCurrent={d.current !== null} />
+            </Section>
+          )}
+          {settings.data && (
+            <Section title="Parâmetros de cálculo" description="Usados no cálculo dos tributos dos pedidos de venda.">
+              <CalculationSettings settings={settings.data} canManage={canManage} isSimples={d.current?.regime === 'simples' || d.current?.regime === 'mei'} />
             </Section>
           )}
           {d.history.length > 0 && (

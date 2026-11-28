@@ -104,8 +104,9 @@ export interface Determination {
   ibs_cbs: null | { cst: string; class_trib: string; cbs_rate: string; ibs_uf_rate: string; ibs_mun_rate: string; rule: RuleInfo }
   errors: string[]
   warnings: string[]
+  calculation?: Calculation
 }
-export interface SimulationInput { operation_id: string; branch_id: string; product_id: string; person_id?: string; destination_branch_id?: string; date?: string }
+export interface SimulationInput { operation_id: string; branch_id: string; product_id: string; person_id?: string; destination_branch_id?: string; date?: string; quantity?: string; unit_price_cents?: number }
 
 export const listOperations = () => data<{ operations: FiscalOperation[]; kinds: Record<string, string> }>({ method: 'GET', url: '/fiscal/operations' })
 export const listRules = (params: { tax?: Tax; source?: Source } = {}) =>
@@ -118,3 +119,17 @@ export const listCsts = (tax: 'icms' | 'csosn' | 'ipi' | 'pis_cofins') => data<C
 
 /** Cópia de uma regra da plataforma para virar exceção da empresa (o usuário ajusta e salva). */
 export const copyOfRule = (rule: FiscalRule): FiscalRule => ({ ...rule, id: '', name: `${rule.name} (empresa)`, source: 'company', validated: false })
+
+// ---------------------------------------------------------------- Cálculo (Fase 9.3)
+export interface FiscalSettings { exclude_icms_from_pis_cofins: boolean; simples_credit_rates: Array<{ period: string; rate: string }> }
+export interface CalculationRow { tax: string; code: string | null; base_cents: number; rate: string; amount_cents: number }
+export interface Calculation { gross_cents: number; rows: CalculationRow[]; added_cents: number; memory: string[]; errors: string[] }
+export const getFiscalSettings = () => data<FiscalSettings>({ method: 'GET', url: '/fiscal/settings' })
+export const saveFiscalSettings = (input: { exclude_icms_from_pis_cofins: boolean }) => data<FiscalSettings>({ method: 'PUT', url: '/fiscal/settings', data: input })
+export const saveCreditRate = (input: { period: string; rate: string }) => data<FiscalSettings>({ method: 'PUT', url: '/fiscal/simples-credit-rates', data: input })
+
+/** Nomes dos tributos calculados (linhas de document_taxes). */
+export const TAX_NAMES: Record<string, string> = {
+  icms: 'ICMS', icms_st: 'ICMS-ST', fcp: 'FCP', fcp_st: 'FCP-ST', icms_sn_credit: 'Crédito ICMS (Simples)', difal: 'DIFAL', difal_fcp: 'FCP do destino',
+  ipi: 'IPI', pis: 'PIS', cofins: 'COFINS', cbs: 'CBS', ibs_uf: 'IBS estadual', ibs_mun: 'IBS municipal',
+}

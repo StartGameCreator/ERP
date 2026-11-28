@@ -1,13 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineFiscalProfile, getFiscalProfile, type FiscalProfile, type FiscalProfileState } from '../../features/fiscal/api'
+import { defineFiscalProfile, getFiscalProfile, getFiscalSettings, saveCreditRate, saveFiscalSettings, type FiscalProfile, type FiscalProfileState } from '../../features/fiscal/api'
 import { ApiError } from '../../lib/api'
 import { tenantUser } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/render'
 import FiscalProfilePage from './FiscalProfilePage'
 
-vi.mock('../../features/fiscal/api', async (original) => ({ ...(await original<typeof import('../../features/fiscal/api')>()), getFiscalProfile: vi.fn(), defineFiscalProfile: vi.fn() }))
+vi.mock('../../features/fiscal/api', async (original) => ({ ...(await original<typeof import('../../features/fiscal/api')>()), getFiscalProfile: vi.fn(), defineFiscalProfile: vi.fn(), getFiscalSettings: vi.fn(), saveFiscalSettings: vi.fn(), saveCreditRate: vi.fn() }))
 
 const regimes = { mei: 'MEI', simples: 'Simples Nacional (ME/EPP)', presumido: 'Lucro Presumido', real: 'Lucro Real' }
 const simples: FiscalProfile = {
@@ -59,5 +59,33 @@ describe('regime tributário', () => {
     await waitFor(() => expect(defineFiscalProfile).toHaveBeenCalledWith(expect.objectContaining({ regime: 'simples', simples_annexes: ['I', 'III'], simples_sublimit_exceeded: false })))
     await waitFor(() => expect(screen.getByLabelText('Vale a partir de')).toHaveAttribute('aria-invalid', 'true'))
     expect(screen.getByLabelText('Vale a partir de')).toHaveAccessibleDescription('O regime vale a partir do 1º dia de um mês.')
+  })
+
+  it('parâmetros de cálculo: Tema 69 e alíquota mensal de crédito do Simples', async () => {
+    vi.mocked(getFiscalProfile).mockResolvedValue(state({ current: simples, history: [simples] }))
+    const settings = { exclude_icms_from_pis_cofins: true, simples_credit_rates: [{ period: '2026-10', rate: '2.5000' }] }
+    vi.mocked(getFiscalSettings).mockResolvedValue(settings)
+    vi.mocked(saveFiscalSettings).mockResolvedValue({ ...settings, exclude_icms_from_pis_cofins: false })
+    vi.mocked(saveCreditRate).mockResolvedValue(settings)
+    const user = userEvent.setup()
+    renderWithProviders(<FiscalProfilePage />, { user: { ...tenantUser(['fiscal.view', 'fiscal.manage']), modules: ['fiscal'] } })
+
+    expect(await screen.findByLabelText('Alíquotas de crédito por mês')).toHaveTextContent('10/2026: 2,5%')
+    await user.click(screen.getByLabelText(/Tema 69/))
+    await waitFor(() => expect(saveFiscalSettings).toHaveBeenCalledWith({ exclude_icms_from_pis_cofins: false }))
+    await user.clear(screen.getByLabelText('Mês'))
+    await user.type(screen.getByLabelText('Mês'), '2026-11')
+    await user.type(screen.getByLabelText('Alíquota de crédito (%)'), '2,75')
+    await user.click(screen.getByRole('button', { name: 'Salvar alíquota' }))
+    await waitFor(() => expect(saveCreditRate).toHaveBeenCalledWith({ period: '2026-11', rate: '2.75' }))
+  })
+
+  it('sem o módulo fiscal não mostra os parâmetros de cálculo', async () => {
+    vi.mocked(getFiscalProfile).mockResolvedValue(state({ current: simples, history: [simples] }))
+    renderWithProviders(<FiscalProfilePage />, { user: tenantUser(['fiscal.view', 'fiscal.manage']) })
+
+    expect(await screen.findByLabelText('Resumo do regime')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Parâmetros de cálculo' })).not.toBeInTheDocument()
+    expect(getFiscalSettings).not.toHaveBeenCalled()
   })
 })

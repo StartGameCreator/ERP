@@ -3,6 +3,7 @@
 namespace App\Modules\Trade\Services;
 
 use App\Modules\Finance\Services\TitleService;
+use App\Modules\Fiscal\Services\SalesTaxService;
 use App\Modules\Inventory\Services\Quantity;
 use App\Modules\Inventory\Services\StockService;
 use App\Modules\MasterData\Models\PriceTable;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class SalesService
 {
-    public function __construct(private StockService $stock, private PriceResolver $prices, private TitleService $titles) {}
+    public function __construct(private StockService $stock, private PriceResolver $prices, private TitleService $titles, private SalesTaxService $taxes) {}
 
     /**
      * Cria ou altera um rascunho. Item sem preço recebe o da tabela escolhida (ou padrão).
@@ -44,7 +45,7 @@ class SalesService
                 'status' => 'draft',
                 'user_id' => Auth::id(),
             ]);
-            $order->fill(array_intersect_key($data, array_flip(['branch_id', 'customer_id', 'price_table_id', 'payment_method_id', 'payment_term_id', 'issue_date', 'valid_until', 'notes'])));
+            $order->fill(array_intersect_key($data, array_flip(['branch_id', 'customer_id', 'price_table_id', 'payment_method_id', 'payment_term_id', 'issue_date', 'valid_until', 'notes', 'fiscal_operation_id'])));
             $order->issue_date ??= now()->toDateString();
             $order->save();
 
@@ -68,6 +69,7 @@ class SalesService
             }
             $discount = min((int) ($data['discount_cents'] ?? 0), $subtotal);
             $order->forceFill(['subtotal_cents' => $subtotal, 'discount_cents' => $discount, 'total_cents' => $subtotal - $discount])->save();
+            $this->taxes->calculate($order->unsetRelation('items')); // tributos (módulo fiscal): soma ST/IPI ao total
 
             return $order->load('items');
         });
@@ -81,6 +83,8 @@ class SalesService
         }
 
         return DB::transaction(function () use ($order) {
+            $this->taxes->calculate($order);
+            $this->taxes->ensureComplete($order);
             foreach ($order->items as $item) {
                 $this->stock->reserve($item->product, $order->branch_id, (string) $item->quantity);
             }
@@ -95,6 +99,7 @@ class SalesService
         $this->expect($order, 'order', ['confirmed'], 'Confirme o pedido antes de faturar.');
 
         return DB::transaction(function () use ($order) {
+            $this->taxes->freeze($order); // recalcula na data do faturamento e congela
             foreach ($order->items as $item) {
                 $this->stock->release($item->product, $order->branch_id, (string) $item->quantity);
                 $this->stock->move($item->product, $order->branch_id, 'out', 'sale_invoice', (string) $item->quantity, $item->product->cost_cents, $order, "Pedido {$order->number}");
@@ -189,8 +194,10 @@ class SalesService
                 if (! Quantity::isPositive($quantity) || bccomp($quantity, $available, 3) > 0) {
                     throw ValidationException::withMessages(["items.{$i}.quantity" => "Quantidade acima do que pode ser devolvido ({$available})."]);
                 }
-                // Valor unitário líquido do item (com o desconto do item).
-                $unit = (int) round($sold->sum('total_cents') / (float) $soldQty);
+                // Valor unitário efetivamente cobrado: líquido do item, menos o rateio do desconto do pedido,
+                // mais ST/FCP-ST/IPI somados ao total (o cliente recebe de volta o que pagou).
+                $charged = $sold->sum('total_cents') - $sold->sum('order_discount_cents') + $sold->sum('taxes_added_cents');
+                $unit = (int) round($charged / (float) $soldQty);
                 $lineTotal = Quantity::times($quantity, $unit);
                 $document->items()->create(['tenant_id' => $order->tenant_id, 'product_id' => $product->id, 'quantity' => $quantity, 'unit_amount_cents' => $unit, 'total_cents' => $lineTotal]);
                 $this->stock->move($product, $order->branch_id, 'in', 'sale_return', $quantity, $product->cost_cents, $document, "Devolução {$document->number} do pedido {$order->number}");

@@ -6,11 +6,12 @@ import { Button } from '../../components/ui/Button'
 import { SelectField, TextField } from '../../components/ui/FormField'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
-import { listOperations, simulate } from '../../features/fiscal/api'
+import { listOperations, simulate, TAX_NAMES } from '../../features/fiscal/api'
 import type { Determination, RuleInfo } from '../../features/fiscal/api'
 import { listPeople, listProducts } from '../../features/masterdata/api'
 import { listBranches } from '../../features/tenancy/api'
 import { toApiError } from '../../lib/api'
+import { formatCents, parseMoney } from '../../lib/money'
 import { useDebounced } from '../../lib/useDebounced'
 
 const pct = (v: string | null | undefined) => (v === null || v === undefined ? '—' : `${Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 4 })}%`)
@@ -100,6 +101,8 @@ export default function FiscalSimulatorPage() {
   const [personId, setPersonId] = useState('')
   const [destinationBranchId, setDestinationBranchId] = useState('')
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [quantity, setQuantity] = useState('')
+  const [price, setPrice] = useState('')
   const [productSearch, setProductSearch] = useState('')
   const [personSearch, setPersonSearch] = useState('')
   const productQ = useDebounced(productSearch)
@@ -112,7 +115,11 @@ export default function FiscalSimulatorPage() {
   const operation = operations.data?.operations.find((o) => o.id === operationId)
   const isTransfer = operation?.kind === 'transfer'
   const run = useMutation({
-    mutationFn: () => simulate({ operation_id: operationId, branch_id: branchId, product_id: productId, date, ...(isTransfer ? { destination_branch_id: destinationBranchId } : { person_id: personId }) }),
+    mutationFn: () => simulate({
+      operation_id: operationId, branch_id: branchId, product_id: productId, date,
+      ...(isTransfer ? { destination_branch_id: destinationBranchId } : { person_id: personId }),
+      ...(quantity.trim() && price.trim() ? { quantity: quantity.replace(',', '.'), unit_price_cents: parseMoney(price) ?? 0 } : {}),
+    }),
   })
   const error = run.error ? toApiError(run.error) : null
   const ready = operationId && branchId && productId && (isTransfer ? destinationBranchId : personId)
@@ -143,6 +150,9 @@ export default function FiscalSimulatorPage() {
                 </div>
               </>
             )}
+            <TextField label="Quantidade (opcional)" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+            <TextField label="Preço unitário em R$ (opcional)" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
+            <p className="self-end text-xs text-muted">Com quantidade e preço, o simulador calcula também os valores.</p>
             <div className="sm:col-span-3"><Button type="submit" variant="primary" disabled={!ready} loading={run.isPending}>Simular</Button></div>
           </form>
         </Section>
@@ -153,6 +163,24 @@ export default function FiscalSimulatorPage() {
           </div>
         )}
         {run.data && <Section title="Tributação"><Result r={run.data} /></Section>}
+        {run.data?.calculation && (
+          <Section title="Valores">
+            {run.data.calculation.errors.length > 0 && <ul role="alert" className="mb-2 list-disc pl-5 text-sm text-danger">{run.data.calculation.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Valores calculados</caption>
+              <thead className="text-xs text-muted"><tr><th scope="col">Tributo</th><th scope="col">CST</th><th scope="col">Base</th><th scope="col">Alíquota</th><th scope="col" className="text-right">Valor</th></tr></thead>
+              <tbody>
+                {run.data.calculation.rows.map((t) => (
+                  <tr key={t.tax}><td>{TAX_NAMES[t.tax] ?? t.tax}</td><td>{t.code ?? '—'}</td><td>{formatCents(t.base_cents)}</td><td>{pct(t.rate)}</td><td className="text-right">{formatCents(t.amount_cents)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-2 text-sm">Somado ao total (ST + FCP-ST + IPI): <strong data-testid="added">{formatCents(run.data.calculation.added_cents)}</strong></p>
+            <details className="mt-2"><summary className="cursor-pointer text-xs text-muted">Memória de cálculo</summary>
+              <ol className="mt-1 list-decimal pl-5 text-xs">{run.data.calculation.memory.map((m) => <li key={m}>{m}</li>)}</ol>
+            </details>
+          </Section>
+        )}
       </div>
     </>
   )

@@ -70,4 +70,21 @@ describe('simulador fiscal', () => {
     expect(within(destination).getByRole('option', { name: 'Brasília (DF)' })).toBeInTheDocument()
     expect(within(destination).queryByRole('option', { name: 'Matriz (GO)' })).not.toBeInTheDocument()
   })
+
+  it('com quantidade e preço mostra os valores calculados', async () => {
+    vi.mocked(simulate).mockResolvedValue({ ...result, calculation: { gross_cents: 3180, rows: [{ tax: 'icms', code: '00', base_cents: 3180, rate: '12.0000', amount_cents: 382 }], added_cents: 0, memory: ['ICMS: base R$ 31,80 × 12% = R$ 3,82'], errors: [] } })
+    const user = userEvent.setup()
+    renderWithProviders(<FiscalSimulatorPage />, { user: { ...tenantUser(['fiscal.view']), modules: ['fiscal'] } })
+
+    await user.selectOptions(await screen.findByLabelText('Natureza da operação'), await screen.findByRole('option', { name: 'Venda de mercadoria' }))
+    await user.selectOptions(screen.getByLabelText('Filial emitente'), await screen.findByRole('option', { name: 'Matriz (GO)' }))
+    await user.selectOptions(screen.getByLabelText('Produto'), await screen.findByRole('option', { name: /PAO – Pão/ }))
+    await user.selectOptions(screen.getByLabelText('Destinatário'), await screen.findByRole('option', { name: 'Consumidora (DF)' }))
+    await user.type(screen.getByLabelText('Quantidade (opcional)'), '2')
+    await user.type(screen.getByLabelText('Preço unitário em R$ (opcional)'), '15,90')
+    await user.click(screen.getByRole('button', { name: 'Simular' }))
+
+    await waitFor(() => expect(simulate).toHaveBeenCalledWith(expect.objectContaining({ quantity: '2', unit_price_cents: 1590 })))
+    expect(await screen.findByRole('table', { name: 'Valores calculados' })).toHaveTextContent(/ICMS.*00.*R\$\s31,80.*12%.*R\$\s3,82/)
+  })
 })

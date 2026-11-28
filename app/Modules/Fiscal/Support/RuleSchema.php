@@ -60,6 +60,8 @@ final class RuleSchema
                 'deferral_pct' => $pct,
                 'fcp_rate' => $pct,
                 'destination_rate' => $pct,      // alíquota interna do destino para DIFAL, quando diferente da modal
+                'destination_fcp_rate' => $pct,  // FCP do destino no DIFAL
+                'difal_base' => ['nullable', Rule::in(['single', 'double'])], // base única ou dupla (LC 190/2022); padrão por tipo de destinatário
                 'exemption_reason' => ['nullable', Rule::in(['1', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '16', '90'])], // motDesICMS
             ],
             'icms_st' => [

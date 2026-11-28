@@ -16,6 +16,8 @@ import type { SalesAction, SalesOrder, SalesType } from '../../features/trade/ap
 import { useBranches, usePeople } from '../../features/trade/hooks'
 import { ProductPicker } from '../../features/trade/pickers'
 import { ReturnModal } from '../../features/trade/ReturnModal'
+import { listOperations } from '../../features/fiscal/api'
+import { DocumentTaxes } from '../../features/fiscal/DocumentTaxes'
 import { toApiError } from '../../lib/api'
 import { centsToField, formatCents, parseMoney } from '../../lib/money'
 import { can } from '../../lib/permissions'
@@ -60,7 +62,11 @@ export default function SalesEditorPage({ type }: { type: SalesType }) {
 function SalesEditor({ type, doc }: { type: SalesType; doc?: SalesOrder }) {
   const navigate = useNavigate()
   const client = useQueryClient()
-  const canManage = can(useAuthStore((s) => s.user), 'sales.manage')
+  const user = useAuthStore((s) => s.user)
+  const canManage = can(user, 'sales.manage')
+  // Módulo fiscal: escolha da natureza da operação (venda ou bonificação) e tributos calculados no servidor.
+  const fiscalOn = Boolean(user?.modules.includes('fiscal')) && can(user, 'fiscal.view')
+  const operations = useQuery({ queryKey: ['fiscal', 'operations'], queryFn: listOperations, enabled: fiscalOn })
   const isQuote = type === 'quote'
   const base = isQuote ? '/sales/quotes' : '/sales/orders'
   const editable = canManage && (!doc || doc.status === 'draft')
@@ -81,6 +87,7 @@ function SalesEditor({ type, doc }: { type: SalesType; doc?: SalesOrder }) {
     valid_until: doc?.valid_until ?? '',
     discount: centsToField(doc?.discount_cents || null),
     notes: doc?.notes ?? '',
+    fiscal_operation_id: doc?.fiscal?.operation_id ?? '',
   })
   const [lines, setLines] = useState<Line[]>(
     doc?.items.map((i) => ({ product_id: i.product_id, description: i.description, unit: null, quantity: formatQty(i.quantity).replace(/\./g, ''), price: centsToField(i.unit_price_cents), discount: centsToField(i.discount_cents || null) })) ?? [],
@@ -111,6 +118,7 @@ function SalesEditor({ type, doc }: { type: SalesType; doc?: SalesOrder }) {
         branch_id: branchId, customer_id: head.customer_id,
         price_table_id: head.price_table_id || null, payment_method_id: head.payment_method_id || null, payment_term_id: head.payment_term_id || null,
         valid_until: head.valid_until || null, discount_cents: parseMoney(head.discount) || 0, notes: head.notes.trim() || null,
+        ...(fiscalOn ? { fiscal_operation_id: head.fiscal_operation_id || null } : {}),
         items: lines.map((l) => ({ product_id: l.product_id, quantity: l.quantity.replace(',', '.'), unit_price_cents: parseMoney(l.price), discount_cents: parseMoney(l.discount) || 0 })),
       }, doc?.id),
     onSuccess: (saved) => {
@@ -178,6 +186,10 @@ function SalesEditor({ type, doc }: { type: SalesType; doc?: SalesOrder }) {
             <SelectField label="Tabela de preço" value={head.price_table_id} onChange={(e) => set('price_table_id', e.target.value)} options={[{ value: '', label: 'Padrão' }, ...(tables.data ?? []).filter((t) => t.active).map((t) => ({ value: t.id, label: t.name }))]} />
             <SelectField label="Forma de pagamento" value={head.payment_method_id} onChange={(e) => set('payment_method_id', e.target.value)} options={[{ value: '', label: '—' }, ...(methods.data ?? []).filter((m) => m.active).map((m) => ({ value: m.id, label: m.name }))]} />
             <SelectField label="Condição de pagamento" value={head.payment_term_id} onChange={(e) => set('payment_term_id', e.target.value)} options={[{ value: '', label: '—' }, ...(terms.data ?? []).filter((t) => t.active).map((t) => ({ value: t.id, label: t.name }))]} />
+            {fiscalOn && (
+              <SelectField label="Natureza da operação" value={head.fiscal_operation_id} onChange={(e) => set('fiscal_operation_id', e.target.value)}
+                options={[{ value: '', label: 'Venda (padrão)' }, ...(operations.data?.operations ?? []).filter((o) => o.active && ['sale', 'bonus'].includes(o.kind)).map((o) => ({ value: o.id, label: o.name }))]} />
+            )}
             {isQuote && <TextField label="Válido até" type="date" value={head.valid_until} onChange={(e) => set('valid_until', e.target.value)} />}
             <div className="sm:col-span-3"><TextField label="Observações" value={head.notes} maxLength={1000} onChange={(e) => set('notes', e.target.value)} /></div>
           </fieldset>
@@ -220,6 +232,11 @@ function SalesEditor({ type, doc }: { type: SalesType; doc?: SalesOrder }) {
               <input id="order-discount" disabled={!editable} inputMode="decimal" className="h-8 w-28 rounded-ctl border border-line bg-surface px-2 text-right" value={head.discount} onChange={(e) => set('discount', e.target.value)} />
             </div>
             <div className="flex items-center gap-3 text-base font-semibold"><span>Total</span><span className="w-28 text-right" data-testid="order-total">{formatCents(total)}</span></div>
+            {(doc?.fiscal?.taxes_added_cents ?? 0) > 0 && (
+              <div className="flex items-center gap-3 text-base font-semibold">
+                <span>Total com ST/IPI (último cálculo)</span><span className="w-28 text-right" data-testid="order-total-taxes">{formatCents(doc!.total_cents)}</span>
+              </div>
+            )}
           </div>
           {editable && (
             <div className="mt-4 flex justify-end">
@@ -229,6 +246,8 @@ function SalesEditor({ type, doc }: { type: SalesType; doc?: SalesOrder }) {
             </div>
           )}
         </Section>
+
+        {doc?.fiscal && <DocumentTaxes fiscal={doc.fiscal} items={doc.items} subtotal={doc.subtotal_cents} discount={doc.discount_cents} total={doc.total_cents} />}
 
         {doc && doc.returns.length > 0 && (
           <Section title="Devoluções">
