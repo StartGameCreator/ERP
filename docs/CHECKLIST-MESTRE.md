@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ (falta conferir no navegador) → **Fase 8 (financeiro)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -120,8 +120,22 @@ Decisão: docs/decisions/0008-estoque-vendas-compras.md (escopo definido com o u
 - [ ] Recebimento parcial; lote e validade (se for preciso para Food/Pet/Clínicas)
 - [ ] Contas a receber/pagar a partir de vendas/compras (→ Fase 8) · nota fiscal (→ Fase 9)
 
-## FASES 8–20 (Prompt Mestre) — todas [ ]
-8 Financeiro
+## FASE 8 — Financeiro [~] PRONTA EM CÓDIGO · falta conferir no navegador
+Decisão: docs/decisions/0009-financeiro.md (escopo definido com o usuário em 28/11/2026)
+- [x] Contas a receber/pagar geradas por vendas faturadas e compras recebidas (parcelas pela condição de pagamento) e avulsas
+- [x] Devoluções abatem títulos em aberto ou geram crédito (devolver ao cliente / crédito com fornecedor)
+- [x] Baixa total/parcial com juros pró-rata, multa e desconto (percentuais por empresa); estorno por lançamento inverso
+- [x] Contas (banco, caixa, carteira) com saldo pelos lançamentos imutáveis; transferências; lançamentos avulsos
+- [x] Caixa por conta com abertura/fechamento e lançamento de sobra/quebra
+- [x] Plano de contas (receitas/despesas, 2 níveis) com categorias de sistema
+- [x] Fluxo de caixa realizado + previsto com saldo projetado
+- [x] Conciliação OFX: importação sem duplicar, pareamento automático/manual, ignorar, lançar pela linha
+- [x] Módulo "financeiro" do plano exigido; permissões finance.* e cash.operate; RLS nas 8 tabelas
+- [x] Telas: Contas a receber/pagar, Contas e caixa, Fluxo de caixa, Conciliação, Plano de contas
+- [x] Testes: 34 back-end e 13 front-end novos (294 e 151 no total)
+- [ ] Boleto/Pix/cartão integrados (→ Fase 10) · DRE e centros de custo
+
+## FASES 9–20 (Prompt Mestre) — todas [ ]
 9 Motor fiscal · 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
