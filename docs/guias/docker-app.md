@@ -27,4 +27,4 @@ docker compose -f docker-compose.yml -f docker-compose.app.yml exec web npm test
 - O `.env` é o mesmo da raiz; o `docker-compose.app.yml` sobrescreve só o que muda dentro da rede Docker (hosts `postgres`, `redis`, `rabbitmq`, URLs 8003/5174, domínio do Sanctum).
 - O navegador fala só com `localhost:5174`; o Vite repassa `/api` e `/sanctum` para `api:8003` (mesma origem, cookies do Sanctum funcionam).
 - Contêineres rodam com o seu UID/GID, então os arquivos criados (storage, logs) não ficam como root.
-- Isto é ambiente de DESENVOLVIMENTO (`artisan serve` + Vite). A imagem de produção (nginx + php-fpm, sem volumes) fica para a fase de deploy.
+- Isto é ambiente de DESENVOLVIMENTO (servidor embutido do PHP + Vite; não usar `artisan serve` no contêiner: ele descarta as variáveis do Docker e relê o `.env` do host). A imagem de produção (nginx + php-fpm, sem volumes) fica para a fase de deploy.

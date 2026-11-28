@@ -39,7 +39,9 @@ services:
         GID: ${HOST_GID:-1000}
     container_name: erp_api
     restart: unless-stopped
-    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8003"]
+    # Servidor embutido do PHP direto (e não "artisan serve"): o artisan serve descarta as variáveis
+    # do contêiner (DB_HOST, REDIS_HOST...) e relê o .env do host, apontando para 127.0.0.1.
+    command: ["sh", "-c", "cd public && exec php -S 0.0.0.0:8003 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
     environment:
       <<: *erp-env
       ERP_BOOTSTRAP: "1"
