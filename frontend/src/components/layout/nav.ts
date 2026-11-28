@@ -52,6 +52,8 @@ export const navItems: NavItem[] = [
   // Documentos eletrônicos (Fase 9.4).
   { to: '/fiscal/documents', label: 'Notas fiscais', icon: FileText, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null && u.modules.includes('fiscal') },
   { to: '/fiscal/emitters', label: 'Emissor de notas', icon: KeyRound, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null && u.modules.includes('fiscal') },
+  // Apurações (Fase 9.6).
+  { to: '/fiscal/assessments', label: 'Apurações', icon: Landmark, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null && u.modules.includes('fiscal') },
   // Cobrança: quem vende (plataforma/revendedor) e quem compra (revendedor/empresa).
   { to: '/billing/plans', label: 'Planos', icon: Package, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/subscriptions', label: 'Assinaturas', icon: CreditCard, permission: 'billing.manage', visible: (u) => u.tenant_id === null },

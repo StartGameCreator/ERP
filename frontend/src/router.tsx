@@ -28,6 +28,7 @@ const FiscalSimulatorPage = lazy(() => import('./pages/fiscal/FiscalSimulatorPag
 const FiscalDocumentsPage = lazy(() => import('./pages/fiscal/FiscalDocumentsPage'))
 const EmitterSettingsPage = lazy(() => import('./pages/fiscal/EmitterSettingsPage'))
 const PosPage = lazy(() => import('./pages/pos/PosPage'))
+const AssessmentsPage = lazy(() => import('./pages/fiscal/AssessmentsPage'))
 const InboundListPage = lazy(() => import('./pages/fiscal/InboundListPage'))
 const InboundDetailPage = lazy(() => import('./pages/fiscal/InboundDetailPage'))
 const ReconciliationPage = lazy(() => import('./pages/finance/ReconciliationPage'))
@@ -113,6 +114,7 @@ export const routes: RouteObject[] = [
           { path: '/fiscal/simulator', element: guarded('fiscal.view', <FiscalSimulatorPage />) },
           { path: '/fiscal/documents', element: guarded('fiscal.view', <FiscalDocumentsPage />) },
           { path: '/fiscal/emitters', element: guarded('fiscal.view', <EmitterSettingsPage />) },
+          { path: '/fiscal/assessments', element: guarded('fiscal.view', <AssessmentsPage />) },
           { path: '/billing/plans', element: guarded('billing.manage', <PlansPage />) },
           { path: '/billing/subscriptions', element: guarded('billing.manage', <SubscriptionsPage />) },
           { path: '/billing/invoices', element: guarded('billing.manage', <InvoicesPage />) },

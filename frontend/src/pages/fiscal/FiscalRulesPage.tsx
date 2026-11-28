@@ -9,6 +9,7 @@ import { SelectField } from '../../components/ui/FormField'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { copyOfRule, deleteRule, listOperations, listRules, TAX_LABELS } from '../../features/fiscal/api'
 import type { FiscalRule, Source, Tax } from '../../features/fiscal/api'
+import { ParametersSection } from '../../features/fiscal/ParametersSection'
 import { RuleFormModal } from '../../features/fiscal/RuleFormModal'
 import { toApiError } from '../../lib/api'
 import { can } from '../../lib/permissions'
@@ -103,6 +104,7 @@ export default function FiscalRulesPage() {
         emptyTitle="Nenhuma regra"
         emptyDescription="Sem regra, o simulador aponta o que falta configurar."
       />
+      {isPlatform && <div className="mt-6"><ParametersSection canEdit /></div>}
       {editing && operations.data && (
         <RuleFormModal
           key={editing.rule?.id ?? `new-${editing.readOnly}`}

@@ -267,3 +267,41 @@ export const updateInbound = (id: string, input: { purchase_order_id: string | n
   data<InboundDetail>({ method: 'PUT', url: `/fiscal/inbound/${id}`, data: input })
 export const receiveInbound = (id: string, acceptDivergences: boolean) => data<InboundDetail>({ method: 'POST', url: `/fiscal/inbound/${id}/receive`, data: { accept_divergences: acceptDivergences } })
 export const discardInbound = (id: string) => data<InboundDetail>({ method: 'POST', url: `/fiscal/inbound/${id}/discard` })
+
+// ---------------------------------------------------------------- Apurações (Fase 9.6A: Simples e MEI)
+export interface SimplesAnnexLine { annex: string; annex_name: string; bracket: number; nominal_rate: string; deduction_cents: number; effective_rate: string; revenue_cents: number; st_substituted_cents: number; das_cents: number }
+export interface Assessment {
+  kind: 'simples' | 'mei'
+  period: string
+  due_date: string
+  amount_cents: number
+  revenue_cents: number
+  returns_cents: number
+  warnings: string[]
+  errors: string[]
+  closed: { id: string; closed_at: string; amount_cents: number; title_id: string | null } | null
+  // Simples
+  rbt12_cents?: number
+  rbt12_method?: string
+  r_factor?: string | null
+  annexes?: SimplesAnnexLine[]
+  // MEI
+  components?: { inss_cents: number; icms_cents: number; iss_cents: number }
+  minimum_wage_cents?: number
+  year_revenue_cents?: number
+  limit_cents?: number
+  limit_usage_pct?: number
+  limit_status?: 'ok' | 'warning' | 'exceeded_up_to_20' | 'exceeded_over_20'
+}
+export interface AssessmentHistoryRow { id: string; kind: string; period: string; period_label: string; status: 'closed' | 'reopened'; amount_cents: number; due_date: string; reopen_reason: string | null }
+export interface MonthlyInput { period: string; external_revenue_cents: number; payroll_cents: number }
+
+export const getAssessment = (period: string) => data<Assessment>({ method: 'GET', url: '/fiscal/assessments', params: { period } })
+export const closeAssessment = (period: string) => data<Assessment>({ method: 'POST', url: '/fiscal/assessments/close', data: { period } })
+export const reopenAssessment = (id: string, reason: string) => data<null>({ method: 'POST', url: `/fiscal/assessments/${id}/reopen`, data: { reason } })
+export const assessmentHistory = () => data<AssessmentHistoryRow[]>({ method: 'GET', url: '/fiscal/assessments/history' })
+export const getMonthlyInputs = () => data<MonthlyInput[]>({ method: 'GET', url: '/fiscal/assessments/inputs' })
+export const saveMonthlyInputs = (months: MonthlyInput[]) => data<MonthlyInput[]>({ method: 'PUT', url: '/fiscal/assessments/inputs', data: { months } })
+export interface FiscalParameter { id: number; key: string; valid_from: string; value: number; legal_act: string | null }
+export const listParameters = () => data<{ keys: Record<string, string>; values: FiscalParameter[] }>({ method: 'GET', url: '/fiscal/parameters' })
+export const saveParameter = (input: { key: string; valid_from: string; value: number; legal_act: string }) => data<{ keys: Record<string, string>; values: FiscalParameter[] }>({ method: 'POST', url: '/fiscal/parameters', data: input })

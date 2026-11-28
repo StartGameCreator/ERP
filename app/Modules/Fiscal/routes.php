@@ -1,11 +1,13 @@
 <?php
 
+use App\Modules\Fiscal\Http\Controllers\AssessmentController;
 use App\Modules\Fiscal\Http\Controllers\EmitterController;
 use App\Modules\Fiscal\Http\Controllers\FiscalDocumentController;
 use App\Modules\Fiscal\Http\Controllers\FiscalProfileController;
 use App\Modules\Fiscal\Http\Controllers\FiscalSettingsController;
 use App\Modules\Fiscal\Http\Controllers\InboundController;
 use App\Modules\Fiscal\Http\Controllers\OperationController;
+use App\Modules\Fiscal\Http\Controllers\ParameterController;
 use App\Modules\Fiscal\Http\Controllers\ReferenceController;
 use App\Modules\Fiscal\Http\Controllers\RuleController;
 use App\Modules\Fiscal\Http\Controllers\SimulatorController;
@@ -80,4 +82,23 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal', 'module:estoque'])
     Route::post('{id}/receive', [InboundController::class, 'receive'])->whereUuid('id')->middleware($manage);
     Route::post('{id}/discard', [InboundController::class, 'discard'])->whereUuid('id')->middleware($manage);
     Route::get('{id}/xml', [InboundController::class, 'xml'])->whereUuid('id')->middleware($view);
+});
+
+// Apurações (Fase 9.6, parte A: Simples Nacional e MEI).
+Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal'])->prefix('fiscal/assessments')->group(function () {
+    $view = 'permission:fiscal.view,fiscal.manage';
+    $manage = 'permission:fiscal.manage';
+
+    Route::get('/', [AssessmentController::class, 'show'])->middleware($view);
+    Route::get('history', [AssessmentController::class, 'history'])->middleware($view);
+    Route::post('close', [AssessmentController::class, 'close'])->middleware($manage);
+    Route::post('{id}/reopen', [AssessmentController::class, 'reopen'])->whereUuid('id')->middleware($manage);
+    Route::get('inputs', [AssessmentController::class, 'inputs'])->middleware($view);
+    Route::put('inputs', [AssessmentController::class, 'saveInputs'])->middleware($manage);
+});
+
+// Parâmetros fiscais com vigência, mantidos pela plataforma (salário mínimo…).
+Route::middleware(['auth:sanctum'])->prefix('fiscal/parameters')->group(function () {
+    Route::get('/', [ParameterController::class, 'index'])->middleware('permission:fiscal.view,fiscal.manage,platform.manage');
+    Route::post('/', [ParameterController::class, 'store'])->middleware('permission:platform.manage');
 });

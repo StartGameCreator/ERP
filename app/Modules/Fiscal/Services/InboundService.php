@@ -111,6 +111,7 @@ class InboundService
     public function receive(InboundDocument $document, bool $acceptDivergences): InboundDocument
     {
         $this->ensurePending($document);
+        AssessmentService::ensureOpen($document->tenant_id, $document->issued_at); // créditos pertencem ao mês da nota
         $document->load('items.product.unit');
         $unmapped = $document->items->whereNull('product_id')->pluck('position');
         if ($unmapped->isNotEmpty()) {

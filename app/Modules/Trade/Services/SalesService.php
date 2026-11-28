@@ -3,6 +3,7 @@
 namespace App\Modules\Trade\Services;
 
 use App\Modules\Finance\Services\TitleService;
+use App\Modules\Fiscal\Services\AssessmentService;
 use App\Modules\Fiscal\Services\SalesTaxService;
 use App\Modules\Inventory\Services\Quantity;
 use App\Modules\Inventory\Services\StockService;
@@ -97,6 +98,7 @@ class SalesService
     public function invoice(SalesOrder $order): SalesOrder
     {
         $this->expect($order, 'order', ['confirmed'], 'Confirme o pedido antes de faturar.');
+        AssessmentService::ensureOpen($order->tenant_id, now()); // mês já apurado e fechado não recebe faturamento
 
         return DB::transaction(function () use ($order) {
             $this->taxes->freeze($order); // recalcula na data do faturamento e congela
@@ -174,6 +176,7 @@ class SalesService
     public function returnItems(SalesOrder $order, array $items, string $reason): ReturnDocument
     {
         $this->expect($order, 'order', ['invoiced'], 'Só pedidos faturados aceitam devolução.');
+        AssessmentService::ensureOpen($order->tenant_id, now());
 
         return DB::transaction(function () use ($order, $items, $reason) {
             $lines = $order->items->groupBy('product_id');
