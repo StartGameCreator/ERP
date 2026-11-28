@@ -17,7 +17,7 @@ porta_em_uso() { ss -tln 2>/dev/null | grep -q ":$1 "; }
 echo "[1/3] Docker..."
 docker compose up -d || { echo "ERRO ao subir o Docker (o servico esta ativo? usuario no grupo docker?)"; exit 1; }
 for i in $(seq 1 24); do
-  [ "$(docker compose ps --format '{{.Health}}' | grep -vc '^healthy$')" -eq 0 ] && break; sleep 5
+  [ "$(docker compose ps --format '{{.Health}}' postgres redis rabbitmq | grep -vc '^healthy$')" -eq 0 ] && break; sleep 5
 done
 
 echo "[2/3] API Laravel em http://localhost:$PORT ..."

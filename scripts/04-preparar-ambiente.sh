@@ -82,11 +82,11 @@ vazio "$(getv APP_KEY)" && php artisan key:generate --force --no-interaction
 echo "== 4/8 Docker (PostgreSQL 17, Redis, RabbitMQ) =="
 docker compose up -d
 for i in $(seq 1 30); do
-  [ "$(docker compose ps --format '{{.Health}}' | grep -vc '^healthy$')" -eq 0 ] && break
+  [ "$(docker compose ps --format '{{.Health}}' postgres redis rabbitmq | grep -vc '^healthy$')" -eq 0 ] && break
   sleep 5
 done
-docker compose ps --format '{{.Name}} {{.Health}}'
-[ "$(docker compose ps --format '{{.Health}}' | grep -vc '^healthy$')" -eq 0 ] || { echo "ERRO: algum servico nao ficou saudavel. Veja: docker compose logs"; exit 1; }
+docker compose ps --format '{{.Name}} {{.Health}}' postgres redis rabbitmq
+[ "$(docker compose ps --format '{{.Health}}' postgres redis rabbitmq | grep -vc '^healthy$')" -eq 0 ] || { echo "ERRO: algum servico nao ficou saudavel. Veja: docker compose logs"; exit 1; }
 
 echo "== 5/8 Banco de testes (erp_test) =="
 if docker compose exec -T postgres psql -U "$DB_USERNAME" -d "$DB_DATABASE" -tAc "SELECT 1 FROM pg_database WHERE datname='erp_test'" | grep -q 1; then
@@ -101,7 +101,11 @@ php artisan migrate --force --no-interaction
 php artisan db:seed --class=RolesAndPermissionsSeeder --force --no-interaction
 
 echo "== 7/8 Dependencias do front-end =="
-( cd frontend && npm install )
+if node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit((a>22||(a===22&&b>=12))?0:1)'; then
+  ( cd frontend && npm install )
+else
+  echo "PULADO: Node $(node -v) no host e antigo. O front-end roda no Docker (Node 24): bash scripts/docker-subir.sh"
+fi
 
 echo "== 8/8 Conferencia =="
 php artisan --version
