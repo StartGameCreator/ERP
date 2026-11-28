@@ -1,4 +1,4 @@
-import { Building2, CreditCard, FileText, LayoutDashboard, MapPin, Package, Palette, ReceiptText, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { Boxes, Building2, Contact, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -22,6 +22,11 @@ export const navItems: NavItem[] = [
   { to: '/brand', label: 'Marca', icon: Palette, permission: 'brand.manage', visible: (u) => u.reseller_id !== null && u.tenant_id === null },
   { to: '/users', label: 'Usuários', icon: Users, permission: 'users.view' },
   { to: '/roles', label: 'Papéis', icon: ShieldCheck, permission: 'roles.manage' },
+  // Cadastros da empresa (Fase 6): só usuários de empresa.
+  { to: '/people', label: 'Pessoas', icon: Contact, permission: 'people.view', visible: (u) => u.tenant_id !== null },
+  { to: '/products', label: 'Produtos e serviços', icon: Boxes, permission: 'products.view', visible: (u) => u.tenant_id !== null },
+  { to: '/price-tables', label: 'Tabelas de preço', icon: Tags, permission: 'products.view', visible: (u) => u.tenant_id !== null },
+  { to: '/support-tables', label: 'Tabelas de apoio', icon: ListChecks, permission: 'products.view', visible: (u) => u.tenant_id !== null },
   // Cobrança: quem vende (plataforma/revendedor) e quem compra (revendedor/empresa).
   { to: '/billing/plans', label: 'Planos', icon: Package, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/subscriptions', label: 'Assinaturas', icon: CreditCard, permission: 'billing.manage', visible: (u) => u.tenant_id === null },

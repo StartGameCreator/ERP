@@ -55,4 +55,12 @@ describe('menu lateral por nível de acesso', () => {
     expect(platformLinks).toContain('Planos')
     expect(platformLinks).not.toContain('Minha assinatura')
   })
+
+  it('usuário de empresa vê os cadastros', () => {
+    expect(links(renderNav(tenantUser(['people.view', 'products.view'])))).toEqual(expect.arrayContaining(['Pessoas', 'Produtos e serviços', 'Tabelas de preço', 'Tabelas de apoio']))
+  })
+
+  it('usuário do revendedor não vê os cadastros da empresa', () => {
+    expect(links(renderNav(resellerUser(['people.view', 'products.view'])))).not.toContain('Pessoas')
+  })
 })

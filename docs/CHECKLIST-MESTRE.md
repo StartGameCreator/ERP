@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ (falta conferir no navegador) → **Fase 6 (ERP central)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ (falta conferir no navegador) → **Fase 7 (estoque, compras e vendas)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -92,8 +92,21 @@ Decisão: docs/decisions/0006-cobranca.md (escopo definido com o usuário em 28/
 - [x] Testes: 28 back-end e 18 front-end novos (188 e 111 no total)
 - [ ] E-mail de fatura/atraso (hoje só na área de notificações)
 
-## FASES 6–20 (Prompt Mestre) — todas [ ]
-6 ERP central · 7 Estoque/compras/vendas · 8 Financeiro
+## FASE 6 — ERP central (cadastros-base) [~] PRONTA EM CÓDIGO · falta conferir no navegador
+Decisão: docs/decisions/0007-cadastros-base.md (escopo definido com o usuário em 28/11/2026)
+- [x] Pessoas: cadastro único (física/jurídica) com papéis cliente/fornecedor/transportadora; CPF/CNPJ validados e únicos na empresa
+- [x] Produtos e serviços: código único, unidade, categoria (2 níveis), GTIN validado, NCM/CEST/origem, custo e preço base
+- [x] Tabelas de apoio: unidades, categorias, formas e condições de pagamento (cadastro padrão em toda empresa nova)
+- [x] Tabelas de preço com vigência e uma padrão; preço vigente por item (tabela → preço base)
+- [x] Consulta de CNPJ e CEP na BrasilAPI (cache; fora do ar não bloqueia)
+- [x] Importação CSV de pessoas e produtos: modelo, prévia por linha/coluna, tudo ou nada, CSV do Excel
+- [x] Cadastros por empresa (valem em todas as filiais); só usuários de empresa; RLS nas 8 tabelas
+- [x] Telas: Pessoas, Produtos e serviços, Tabelas de preço, Tabelas de apoio, importação
+- [x] Testes: 41 back-end e 16 front-end novos (229 e 127 no total)
+- [ ] Preço e estoque por filial (→ Fase 7)
+
+## FASES 7–20 (Prompt Mestre) — todas [ ]
+7 Estoque/compras/vendas · 8 Financeiro
 9 Motor fiscal · 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
