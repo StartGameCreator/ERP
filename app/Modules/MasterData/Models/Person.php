@@ -27,10 +27,11 @@ class Person extends Model
     protected $fillable = [
         'tenant_id', 'kind', 'name', 'trade_name', 'document', 'state_registration', 'municipal_registration', 'roles',
         'email', 'phone', 'zip', 'street', 'number', 'complement', 'district', 'city', 'city_ibge', 'state', 'notes', 'active',
+        'ie_indicator', 'final_consumer', 'simples_optant', 'suframa',
     ];
 
     protected function casts(): array
     {
-        return ['roles' => 'array', 'active' => 'boolean'];
+        return ['roles' => 'array', 'active' => 'boolean', 'ie_indicator' => 'integer', 'final_consumer' => 'boolean', 'simples_optant' => 'boolean'];
     }
 }

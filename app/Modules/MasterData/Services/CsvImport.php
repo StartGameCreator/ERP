@@ -140,7 +140,7 @@ class CsvImport
             'district' => $row['bairro'] ?: null, 'city' => $row['cidade'] ?: null, 'state' => $row['uf'] ?: null,
         ]);
 
-        return $this->validate($data, PersonRules::rules($data['kind'] ?? null), [
+        return $this->validate($data, PersonRules::rules($data['kind'] ?? null, null, $data['state'] ?? null), [
             'kind' => 'tipo', 'name' => 'nome', 'document' => 'cpf_cnpj', 'roles' => 'papeis', 'zip' => 'cep', 'state' => 'uf', 'email' => 'email',
         ]);
     }

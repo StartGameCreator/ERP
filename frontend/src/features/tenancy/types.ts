@@ -43,6 +43,14 @@ export interface Branch {
   is_headquarters: boolean
   address: BranchAddress | null
   status: 'active' | 'inactive'
+  /** Estabelecimento emissor (Fase 9.1). */
+  cnpj?: string | null
+  state_registration?: string | null
+  municipal_registration?: string | null
+  uf?: string | null
+  city_ibge?: string | null
+  /** Avisos que não bloqueiam (ex.: IE que não confere com o dígito verificador). */
+  fiscal_warnings?: string[]
 }
 
 export interface Domain {

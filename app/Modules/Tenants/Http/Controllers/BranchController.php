@@ -2,6 +2,9 @@
 
 namespace App\Modules\Tenants\Http\Controllers;
 
+use App\Modules\Fiscal\Support\FiscalRules;
+use App\Modules\MasterData\Rules\BrazilianDocument;
+use App\Modules\MasterData\Support\Br;
 use App\Modules\Shared\Support\ApiResponse;
 use App\Modules\Tenants\Models\Branch;
 use App\Modules\Tenants\Models\Tenant;
@@ -43,6 +46,7 @@ class BranchController
 
     public function store(Request $request): JsonResponse
     {
+        $this->normalizeFiscal($request);
         $data = $request->validate([
             'tenant_id' => [$this->context->tenantId() === null ? 'required' : 'prohibited', 'uuid'],
             ...$this->rules(),
@@ -50,6 +54,7 @@ class BranchController
 
         $tenant = $this->targetTenant($data['tenant_id'] ?? $this->context->tenantId());
         $this->ensureUniqueCode($data['code'], $tenant->id);
+        $this->ensureFiscal($data, $tenant);
         $this->limits->ensureCanAddBranch($tenant);
 
         $branch = DB::transaction(function () use ($tenant, $data) {
@@ -65,7 +70,9 @@ class BranchController
     public function update(Request $request, string $id): JsonResponse
     {
         $branch = Branch::findOrFail($id);
-        $data = $request->validate(array_map(fn (array $r) => ['sometimes', ...$r], $this->rules()));
+        $this->normalizeFiscal($request);
+        $data = $request->validate(array_map(fn (array $r) => ['sometimes', ...$r], $this->rules($request->input('uf', $branch->uf))));
+        $this->ensureFiscal($data + $branch->only(['cnpj', 'uf']), $branch->tenant, $branch->id);
 
         if (array_key_exists('code', $data)) {
             $this->ensureUniqueCode($data['code'], $branch->tenant_id, $branch->id);
@@ -87,7 +94,7 @@ class BranchController
     }
 
     /** @return array<string, array<int, mixed>> */
-    private function rules(): array
+    private function rules(?string $uf = null): array
     {
         return [
             'name' => ['required', 'string', 'max:150'],
@@ -96,7 +103,48 @@ class BranchController
             'address' => ['nullable', 'array:street,number,complement,district,city,state,zip'],
             'address.*' => ['nullable', 'string', 'max:150'],
             'status' => ['filled', Rule::in(['active', 'inactive'])],
+            'cnpj' => ['nullable', new BrazilianDocument('company')],
+            'state_registration' => ['nullable', 'string', 'max:14', 'regex:/^(\d+|ISENTO)$/'],
+            'municipal_registration' => ['nullable', 'string', 'max:20'],
+            'uf' => ['nullable', Rule::in(Br::UF)],
+            'city_ibge' => ['nullable', 'regex:/^\d{7}$/', FiscalRules::municipality($uf ?? request()->input('uf'))],
         ];
+    }
+
+    private function normalizeFiscal(Request $request): void
+    {
+        $fields = [];
+        if ($request->has('cnpj')) {
+            $fields['cnpj'] = Br::digits($request->input('cnpj'));
+        }
+        if ($request->has('state_registration')) {
+            $fields['state_registration'] = FiscalRules::normalizeIe($request->input('state_registration'));
+        }
+        if ($request->filled('uf')) {
+            $fields['uf'] = mb_strtoupper(trim((string) $request->input('uf')));
+        }
+        $request->merge($fields);
+    }
+
+    /**
+     * A filial é estabelecimento da mesma pessoa jurídica: raiz do CNPJ (8 primeiros dígitos) igual à da
+     * empresa. CNPJ não se repete entre filiais. Emitir nota exige CNPJ + UF (cobrado na emissão).
+     *
+     * @param  array<string,mixed>  $data
+     */
+    private function ensureFiscal(array $data, Tenant $tenant, ?string $ignoreId = null): void
+    {
+        $cnpj = $data['cnpj'] ?? null;
+        if ($cnpj === null) {
+            return;
+        }
+        $root = Br::digits($tenant->tax_id);
+        if ($root !== null && strlen($root) === 14 && substr($root, 0, 8) !== substr($cnpj, 0, 8)) {
+            throw ValidationException::withMessages(['cnpj' => 'O CNPJ da filial deve ter a mesma raiz (8 primeiros dígitos) do CNPJ da empresa.']);
+        }
+        validator(['cnpj' => $cnpj], [
+            'cnpj' => [Rule::unique('branches', 'cnpj')->whereNull('deleted_at')->ignore($ignoreId)],
+        ], ['cnpj.unique' => 'Este CNPJ já está em outra filial.'])->validate();
     }
 
     /** Empresa fora do escopo do usuário é tratada como inexistente. */

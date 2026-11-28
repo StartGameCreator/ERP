@@ -2,6 +2,7 @@
 
 namespace App\Modules\MasterData\Http\Controllers;
 
+use App\Modules\Fiscal\Support\FiscalRules;
 use App\Modules\MasterData\Models\Person;
 use App\Modules\MasterData\Support\PersonRules;
 use App\Modules\Shared\Support\ApiResponse;
@@ -45,7 +46,7 @@ class PersonController
     public function store(Request $request): JsonResponse
     {
         $request->replace(PersonRules::normalize($request->all()));
-        $person = Person::create($request->validate(PersonRules::rules($request->input('kind'))));
+        $person = Person::create($request->validate(PersonRules::rules($request->input('kind'), null, $request->input('state'))));
 
         return ApiResponse::success(self::present($person), 201);
     }
@@ -54,7 +55,7 @@ class PersonController
     {
         $person = Person::findOrFail($id);
         $request->replace(PersonRules::normalize($request->all() + ['kind' => $person->kind]));
-        $person->update($request->validate(PersonRules::rules($request->input('kind'), $person)));
+        $person->update($request->validate(PersonRules::rules($request->input('kind'), $person, $request->input('state'))));
 
         return ApiResponse::success(self::present($person));
     }
@@ -72,6 +73,7 @@ class PersonController
         return $p->only([
             'id', 'kind', 'name', 'trade_name', 'document', 'state_registration', 'municipal_registration', 'roles', 'email', 'phone',
             'zip', 'street', 'number', 'complement', 'district', 'city', 'city_ibge', 'state', 'notes', 'active',
-        ]);
+            'ie_indicator', 'final_consumer', 'simples_optant', 'suframa',
+        ]) + ['fiscal_warnings' => FiscalRules::ieWarnings($p->state, $p->state_registration)];
     }
 }

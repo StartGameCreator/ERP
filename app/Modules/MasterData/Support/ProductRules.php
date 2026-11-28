@@ -2,6 +2,7 @@
 
 namespace App\Modules\MasterData\Support;
 
+use App\Modules\Fiscal\Support\FiscalRules;
 use App\Modules\MasterData\Models\Product;
 use App\Modules\MasterData\Rules\Gtin;
 use App\Modules\Tenants\Support\TenantContext;
@@ -13,7 +14,7 @@ final class ProductRules
 {
     public static function normalize(array $data): array
     {
-        foreach (['barcode', 'ncm', 'cest'] as $key) {
+        foreach (['barcode', 'ncm', 'cest', 'ex_tipi', 'class_trib'] as $key) {
             if (array_key_exists($key, $data)) {
                 $data[$key] = Br::digits($data[$key]);
             }
@@ -49,7 +50,10 @@ final class ProductRules
             'category_id' => ['nullable', 'uuid', $own('categories')],
             'barcode' => ['nullable', new Gtin,
                 Rule::unique('products', 'barcode')->where(fn (Builder $q) => $q->where('tenant_id', $tenantId)->whereNull('deleted_at'))->ignore($ignore?->id)],
-            'ncm' => ['nullable', 'regex:/^\d{8}$/'],
+            'ncm' => ['nullable', 'regex:/^\d{8}$/', FiscalRules::ncm()],
+            'ex_tipi' => ['nullable', 'regex:/^\d{1,3}$/'],
+            'sped_item_type' => ['nullable', Rule::in(['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '99'])],
+            'class_trib' => ['nullable', 'regex:/^\d{6}$/'],
             'cest' => ['nullable', 'regex:/^\d{7}$/'],
             'origin' => ['nullable', 'integer', 'between:0,8'],
             'cost_cents' => ['nullable', 'integer', 'min:0'],

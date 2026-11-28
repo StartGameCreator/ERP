@@ -25,8 +25,14 @@ export interface Person {
   state: string | null
   notes: string | null
   active: boolean
+  /** indIEDest da NF-e: 1 contribuinte do ICMS, 2 contribuinte isento, 9 não contribuinte. */
+  ie_indicator?: 1 | 2 | 9 | null
+  final_consumer?: boolean
+  simples_optant?: boolean
+  suframa?: string | null
+  fiscal_warnings?: string[]
 }
-export type PersonInput = Partial<Omit<Person, 'id'>>
+export type PersonInput = Partial<Omit<Person, 'id' | 'fiscal_warnings'>>
 
 export interface Product {
   id: string
@@ -40,6 +46,9 @@ export interface Product {
   ncm: string | null
   cest: string | null
   origin: number
+  ex_tipi?: string | null
+  sped_item_type?: string | null
+  class_trib?: string | null
   cost_cents: number | null
   price_cents: number
   active: boolean

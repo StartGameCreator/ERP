@@ -20,7 +20,18 @@ const toDraft = (p: Person | null): Draft => ({
   document: p?.document ? formatDocument(p.document) : '',
   zip: formatZip(p?.zip),
   city_ibge: p?.city_ibge ?? '',
+  ie_indicator: p?.ie_indicator ? String(p.ie_indicator) : '',
+  suframa: p?.suframa ?? '',
+  final_consumer: p?.final_consumer ?? false,
+  simples_optant: p?.simples_optant ?? false,
 })
+
+const IE_INDICATORS = [
+  { value: '', label: 'Não informado' },
+  { value: '1', label: '1 – Contribuinte do ICMS (tem IE)' },
+  { value: '2', label: '2 – Contribuinte isento de IE' },
+  { value: '9', label: '9 – Não contribuinte' },
+]
 
 export function PersonFormModal({ open, person, onClose }: { open: boolean; person: Person | null; onClose: () => void }) {
   return open ? <PersonForm key={person?.id ?? 'new'} person={person} onClose={onClose} /> : null
@@ -32,7 +43,7 @@ function PersonForm({ person, onClose }: { person: Person | null; onClose: () =>
   const formId = useId()
   const [draft, setDraft] = useState<Draft>(() => toDraft(person))
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const set = (field: string, value: string | string[]) => setDraft((d) => ({ ...d, [field]: value }))
+  const set = (field: string, value: string | string[] | boolean) => setDraft((d) => ({ ...d, [field]: value }))
   const text = (field: string) => (draft[field] as string) ?? ''
 
   const cnpj = useMutation({
@@ -58,12 +69,16 @@ function PersonForm({ person, onClose }: { person: Person | null; onClose: () =>
   const mutation = useMutation({
     mutationFn: () => {
       const input: Record<string, unknown> = { kind: draft.kind, roles: draft.roles }
-      for (const f of [...TEXT_FIELDS, 'city_ibge']) input[f] = text(f).trim() || null
+      for (const f of [...TEXT_FIELDS, 'city_ibge', 'suframa']) input[f] = text(f).trim() || null
+      input.ie_indicator = text('ie_indicator') ? Number(text('ie_indicator')) : null
+      input.final_consumer = draft.final_consumer === true
+      input.simples_optant = draft.simples_optant === true
       return savePerson(input as PersonInput, person?.id)
     },
-    onSuccess: () => {
+    onSuccess: (saved: Person) => {
       void client.invalidateQueries({ queryKey: ['people'] })
       toast.success(person ? 'Cadastro atualizado' : 'Pessoa cadastrada')
+      for (const warning of saved.fiscal_warnings ?? []) toast.info('Confira os dados fiscais', warning)
       onClose()
     },
     onError: (e: unknown) => {
@@ -121,7 +136,7 @@ function PersonForm({ person, onClose }: { person: Person | null; onClose: () =>
           </div>
           {field('name', company ? 'Razão social' : 'Nome')}
           {company && field('trade_name', 'Nome fantasia')}
-          {company && field('state_registration', 'Inscrição estadual')}
+          {company && field('state_registration', 'Inscrição estadual', { hint: 'Só números, ou "ISENTO"' })}
           {field('email', 'E-mail', { type: 'email' })}
           {field('phone', 'Telefone', { type: 'tel' })}
         </div>
@@ -137,6 +152,17 @@ function PersonForm({ person, onClose }: { person: Person | null; onClose: () =>
             />
           ))}
           {errors.roles && <p role="alert" className="w-full text-xs text-danger">{errors.roles}</p>}
+        </fieldset>
+
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-2 text-sm font-medium">Dados fiscais (emissão de notas)</legend>
+          <SelectField label="Indicador da IE" value={text('ie_indicator')} error={errors.ie_indicator} onChange={(e) => set('ie_indicator', e.target.value)} options={IE_INDICATORS} />
+          {field('suframa', 'Inscrição Suframa', { inputMode: 'numeric' })}
+          <CheckboxField label="Consumidor final" checked={draft.final_consumer === true} onChange={(e) => set('final_consumer', e.target.checked)} />
+          <CheckboxField label="Optante pelo Simples Nacional (como fornecedor)" checked={draft.simples_optant === true} onChange={(e) => set('simples_optant', e.target.checked)} />
+          {(person?.fiscal_warnings ?? []).map((w) => (
+            <p key={w} role="status" className="rounded bg-[var(--warning-soft)] px-3 py-2 text-sm sm:col-span-2">{w}</p>
+          ))}
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-6">

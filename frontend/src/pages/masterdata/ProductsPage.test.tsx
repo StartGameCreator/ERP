@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { listProducts, listSupport, runImport, saveProduct } from '../../features/masterdata/api'
 import type { Product } from '../../features/masterdata/api'
+import { searchNcm } from '../../features/fiscal/api'
 import { tenantUser } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/render'
 import ProductsPage from './ProductsPage'
@@ -11,6 +12,8 @@ vi.mock('../../features/masterdata/api', async (original) => ({
   ...(await original<typeof import('../../features/masterdata/api')>()),
   listProducts: vi.fn(), saveProduct: vi.fn(), deleteProduct: vi.fn(), listSupport: vi.fn(), runImport: vi.fn(), downloadTemplate: vi.fn(),
 }))
+
+vi.mock('../../features/fiscal/api', () => ({ searchNcm: vi.fn() }))
 
 const pao = { id: 'x1', type: 'product', code: 'PAO-001', name: 'Pão francês', unit_id: 'u-kg', unit_code: 'KG', category_name: 'Padaria', price_cents: 1590, active: true } as Product
 
@@ -48,6 +51,26 @@ describe('tela de produtos', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
 
     await waitFor(() => expect(vi.mocked(saveProduct).mock.calls[0]?.[0]).toMatchObject({ code: 'BOLO-1', price_cents: 123450, cost_cents: 60000, unit_id: 'u-un', category_id: 'c1', origin: 0 }))
+  })
+
+  it('sugere o NCM da tabela oficial e envia os dados fiscais do item', async () => {
+    vi.mocked(searchNcm).mockResolvedValue([{ code: '19059090', description: 'Outros produtos de padaria' }])
+    const user = userEvent.setup()
+    renderWithProviders(<ProductsPage />, { user: tenantUser(['products.view', 'products.manage']) })
+
+    await user.click(await screen.findByRole('button', { name: 'Novo item' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo produto ou serviço' })
+    await user.type(within(dialog).getByLabelText('Código'), 'PAO-2')
+    await user.type(within(dialog).getByLabelText('Nome'), 'Pão de queijo')
+    await user.type(within(dialog).getByLabelText('Preço de venda (R$)'), '10')
+    await user.type(within(dialog).getByLabelText('NCM'), '19059090')
+    expect(await within(dialog).findByText('Outros produtos de padaria', { selector: 'p, span, div' })).toBeInTheDocument()
+    await user.selectOptions(within(dialog).getByLabelText('Tipo do item (SPED)'), '04')
+    await user.type(within(dialog).getByLabelText('cClassTrib (CBS/IBS)'), '000001')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(vi.mocked(saveProduct).mock.calls[0]?.[0]).toMatchObject({ ncm: '19059090', sped_item_type: '04', class_trib: '000001', ex_tipi: null }))
+    expect(searchNcm).toHaveBeenCalledWith('19059090')
   })
 
   it('serviço não mostra os dados fiscais de mercadoria', async () => {

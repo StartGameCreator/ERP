@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tenants\Support;
 
+use App\Modules\Fiscal\Support\FiscalRules;
 use App\Modules\Tenants\Models\Branch;
 use App\Modules\Tenants\Models\Brand;
 use App\Modules\Tenants\Models\Domain;
@@ -55,6 +56,13 @@ class TenancyPresenter
             'is_headquarters' => $branch->is_headquarters,
             'address' => $branch->address,
             'status' => $branch->status,
+            // Estabelecimento emissor (Fase 9.1).
+            'cnpj' => $branch->cnpj,
+            'state_registration' => $branch->state_registration,
+            'municipal_registration' => $branch->municipal_registration,
+            'uf' => $branch->uf,
+            'city_ibge' => $branch->city_ibge,
+            'fiscal_warnings' => FiscalRules::ieWarnings($branch->uf, $branch->state_registration),
         ];
     }
 

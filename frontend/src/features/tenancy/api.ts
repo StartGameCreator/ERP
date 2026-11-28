@@ -47,7 +47,7 @@ export async function updateTenant(id: string, input: TenantInput): Promise<Tena
 
 // Filiais
 export const listBranches = (filters: ListFilters = {}) => list<Branch>('/branches', filters)
-export type BranchInput = Partial<Pick<Branch, 'name' | 'code' | 'is_headquarters' | 'address' | 'status' | 'tenant_id'>>
+export type BranchInput = Partial<Pick<Branch, 'name' | 'code' | 'is_headquarters' | 'address' | 'status' | 'tenant_id' | 'cnpj' | 'state_registration' | 'municipal_registration' | 'uf' | 'city_ibge'>>
 export async function createBranch(input: BranchInput): Promise<Branch> {
   return (await request<Branch>({ method: 'post', url: '/branches', data: input })).data
 }

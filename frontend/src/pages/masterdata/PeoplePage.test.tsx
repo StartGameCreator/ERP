@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { listPeople, lookupCep, lookupCnpj, savePerson } from '../../features/masterdata/api'
 import type { Person } from '../../features/masterdata/api'
 import { ApiError } from '../../lib/api'
+import { useToastStore } from '../../stores/toastStore'
 import { tenantUser } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/render'
 import PeoplePage from './PeoplePage'
@@ -49,6 +50,23 @@ describe('tela de pessoas', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
 
     await waitFor(() => expect(vi.mocked(savePerson).mock.calls[0]?.[0]).toMatchObject({ kind: 'company', name: 'PADARIA SOL LTDA', document: '11.222.333/0001-81', state: 'SP', roles: ['customer'] }))
+  })
+
+  it('envia o indicador da IE e os dados fiscais e avisa IE que não confere', async () => {
+    vi.mocked(savePerson).mockResolvedValue({ ...sol, fiscal_warnings: ['A inscrição estadual não confere com o dígito verificador de DF. Confira o número.'] })
+    const user = userEvent.setup()
+    renderWithProviders(<PeoplePage />, { user: tenantUser(['people.view', 'people.manage']) })
+
+    await user.click(await screen.findByRole('button', { name: 'Nova pessoa' }))
+    const dialog = screen.getByRole('dialog', { name: 'Nova pessoa' })
+    await user.type(within(dialog).getByLabelText('Razão social'), 'Mercado Brasília')
+    await user.type(within(dialog).getByLabelText('Inscrição estadual'), '0730000100108')
+    await user.selectOptions(within(dialog).getByLabelText('Indicador da IE'), '1')
+    await user.click(within(dialog).getByLabelText('Optante pelo Simples Nacional (como fornecedor)'))
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(vi.mocked(savePerson).mock.calls[0]?.[0]).toMatchObject({ state_registration: '0730000100108', ie_indicator: 1, simples_optant: true, final_consumer: false, suframa: null }))
+    await waitFor(() => expect(useToastStore.getState().toasts.at(-1)).toMatchObject({ kind: 'info', description: 'A inscrição estadual não confere com o dígito verificador de DF. Confira o número.' }))
   })
 
   it('busca o endereço pelo CEP', async () => {

@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 ✔ em código; GO e DF primeiro)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -135,12 +135,23 @@ Decisão: docs/decisions/0009-financeiro.md (escopo definido com o usuário em 2
 - [x] Testes: 34 back-end e 13 front-end novos (294 e 151 no total)
 - [ ] Boleto/Pix/cartão integrados (→ Fase 10) · DRE e centros de custo
 
-## FASES 9–20 (Prompt Mestre) — todas [ ]
-9 Motor fiscal · 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
+## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 pronta em código · UFs iniciais: GO e DF
+Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisão 9.1: docs/decisions/0010-fundacao-fiscal.md
+- [x] 9.1 Tabelas oficiais com vigência e fonte: NCM (Siscomex), municípios (IBGE), CFOP, CST/CSOSN, ICMS interestadual 4/7/12%, interna GO 19% e DF 20% (a validar)
+- [x] 9.1 Comando erp:fiscal:reference (semeadura + importações com registro de versão)
+- [x] 9.1 Regime tributário com histórico (MEI, Simples, Presumido, Real) e CRT/PIS-COFINS/IRPJ derivados; tela "Regime tributário"
+- [x] 9.1 Campos fiscais: filial (CNPJ raiz, IE, IM, UF, município IBGE), produto (NCM validado, EX TIPI, tipo SPED, cClassTrib), pessoa (indIEDest, consumidor final, Simples, Suframa)
+- [x] 9.1 IE de GO e DF com dígito verificador (aviso, não bloqueia)
+- [x] 9.1 Testes: 42 back-end e 6 front-end novos (336 e 157 no total)
+- [ ] 9.1 Importar CEST e cClassTrib (CBS/IBS) dos arquivos oficiais · contador validar alíquotas internas GO/DF
+- [ ] 9.2 Motor de regras (GO/DF) · [ ] 9.3 Cálculo · [ ] 9.4 Emissão em homologação · [ ] 9.5 Entradas XML · [ ] 9.6 Apurações · [ ] 9.7 SPED
+
+## FASES 10–20 (Prompt Mestre) — todas [ ]
+10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim
 - Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (TLS na Fase 20) · [ ] backup · [ ] retenção/LGPD · [ ] gestão de segredos · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
-- Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [ ] financeiros · [ ] fiscais · [ ] offline · [ ] carga · [ ] segurança · [~] interface
+- Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [ ] financeiros · [~] fiscais (9.1) · [ ] offline · [ ] carga · [ ] segurança · [~] interface
 - Documentação: [~] /docs/{architecture,database,api,security,integrations,deployment,modules,decisions} · [ ] guia de instalação · [ ] guia de desenvolvimento · [ ] guia de implantação · [ ] manual administrativo · [ ] manual de revendedores · [ ] dicionário de dados · [~] OpenAPI
 - Estrutura: [x] /backend→raiz Laravel (decisão registrada) · [ ] /mobile · [ ] /apps/* (fases 16–18)
