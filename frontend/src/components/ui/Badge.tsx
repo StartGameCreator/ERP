@@ -19,6 +19,7 @@ const statusLabels: Record<string, [string, Tone]> = {
   active: ['Ativo', 'success'],
   suspended: ['Suspenso', 'danger'],
   inactive: ['Inativa', 'neutral'],
+  invited: ['Convite pendente', 'warning'],
 }
 
 export function StatusBadge({ status }: { status: string }) {

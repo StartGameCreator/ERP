@@ -93,6 +93,13 @@ return [
     */
 
     'passwords' => [
+        // Convite de usuário: mesmo mecanismo de token da redefinição de senha, com validade maior.
+        'invitations' => [
+            'provider' => 'users',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => (int) env('INVITATION_EXPIRE_MINUTES', 10080),
+            'throttle' => 0,
+        ],
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),

@@ -9,6 +9,7 @@ import { RedirectIfAuthenticated, RequireAuth, RequirePermission } from './compo
 import { LoadingState } from './components/ui/States'
 
 // Cada página vira um "chunk" carregado sob demanda (reduz o pacote inicial).
+const AcceptInvitationPage = lazy(() => import('./pages/AcceptInvitationPage'))
 const AuditPage = lazy(() => import('./pages/AuditPage'))
 const BranchesPage = lazy(() => import('./pages/BranchesPage'))
 const BrandSettingsPage = lazy(() => import('./pages/BrandSettingsPage'))
@@ -19,9 +20,11 @@ const LoginPage = lazy(() => import('./pages/LoginPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const ResellersPage = lazy(() => import('./pages/ResellersPage'))
+const RolesPage = lazy(() => import('./pages/RolesPage'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const TenantsPage = lazy(() => import('./pages/TenantsPage'))
+const UsersPage = lazy(() => import('./pages/UsersPage'))
 
 const page = (element: ReactNode) => <Suspense fallback={<LoadingState label="Carregando…" />}>{element}</Suspense>
 const guarded = (code: string, element: ReactNode) => <RequirePermission code={code}>{page(element)}</RequirePermission>
@@ -33,6 +36,7 @@ export const routes: RouteObject[] = [
       { path: '/login', element: page(<LoginPage />) },
       { path: '/forgot-password', element: page(<ForgotPasswordPage />) },
       { path: '/reset-password', element: page(<ResetPasswordPage />) },
+      { path: '/accept-invitation', element: page(<AcceptInvitationPage />) },
     ],
   },
   { path: '/email-verified', element: page(<EmailVerifiedPage />) },
@@ -51,6 +55,8 @@ export const routes: RouteObject[] = [
           { path: '/brand', element: guarded('brand.manage', <BrandSettingsPage />) },
           { path: '/tenants', element: guarded('tenants.view', <TenantsPage />) },
           { path: '/branches', element: guarded('branches.view', <BranchesPage />) },
+          { path: '/users', element: guarded('users.view', <UsersPage />) },
+          { path: '/roles', element: guarded('roles.manage', <RolesPage />) },
         ],
       },
     ],
