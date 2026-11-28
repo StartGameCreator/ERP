@@ -39,4 +39,20 @@ describe('menu lateral por nível de acesso', () => {
     expect(links(nav)).toContain('Filiais')
     expect(links(nav)).not.toContain('Marca')
   })
+
+  it('cobrança: quem vende vê planos e faturas; quem compra vê "Minha assinatura"', () => {
+    expect(links(renderNav(resellerUser(['billing.manage', 'billing.view'])))).toEqual(expect.arrayContaining(['Planos', 'Assinaturas', 'Faturas', 'Minha assinatura']))
+  })
+
+  it('empresa vê só "Minha assinatura"; plataforma não tem assinatura própria', () => {
+    const tenantLinks = links(renderNav(tenantUser(['billing.view', 'billing.manage'])))
+    expect(tenantLinks).toContain('Minha assinatura')
+    expect(tenantLinks).not.toContain('Planos')
+  })
+
+  it('plataforma não vê "Minha assinatura"', () => {
+    const platformLinks = links(renderNav(platformUser))
+    expect(platformLinks).toContain('Planos')
+    expect(platformLinks).not.toContain('Minha assinatura')
+  })
 })

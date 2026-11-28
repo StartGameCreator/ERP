@@ -11,6 +11,7 @@ export const fakeUser: User = {
   tenant_id: null,
   profile: { phone: null, locale: 'pt_BR', timezone: 'America/Sao_Paulo', preferences: { theme: 'system' } },
   permissions: [],
+  modules: [],
 }
 
 export const RESELLER_ID = '00000000-0000-4000-8000-0000000000aa'

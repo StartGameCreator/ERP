@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ (falta conferir no navegador) → **Fase 5 (assinaturas e planos)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ (falta conferir no navegador) → **Fase 6 (ERP central)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -79,8 +79,21 @@ Escopo definido com o usuário em 28/11/2026 (o texto original do Prompt Mestre 
 - [x] Suspensão/reativação de empresas em lote (com confirmação e auditoria)
 - [x] Testes: 41 back-end e 16 front-end novos (160 e 93 no total)
 
-## FASES 5–20 (Prompt Mestre) — todas [ ]
-5 Assinaturas e planos · 6 ERP central · 7 Estoque/compras/vendas · 8 Financeiro
+## FASE 5 — Assinaturas e planos [~] PRONTA EM CÓDIGO · falta conferir no navegador
+Decisão: docs/decisions/0006-cobranca.md (escopo definido com o usuário em 28/11/2026)
+- [x] Dois níveis: plataforma → revendedor e revendedor → empresa
+- [x] Planos com preço por ciclo (mensal/trimestral/anual), teste grátis, limites e módulos
+- [x] Assinaturas: assinar, trocar plano/ciclo, cancelar; limites e módulos aplicados ao cliente
+- [x] Faturas com numeração sequencial; baixa manual e anulação com motivo (gateway na Fase 10)
+- [x] Rotina diária: fim do teste, novos períodos, atraso (aviso) e suspensão após carência; reativação ao pagar só do que a cobrança suspendeu
+- [x] Módulos contratáveis: catálogo, middleware `module:<código>` e `modules` em /me
+- [x] RLS nas 4 tabelas (revendedor não altera a própria assinatura/faturas) com teste de mutação
+- [x] Telas: Planos, Assinaturas, Faturas (vendedor) e Minha assinatura (cliente)
+- [x] Testes: 28 back-end e 18 front-end novos (188 e 111 no total)
+- [ ] E-mail de fatura/atraso (hoje só na área de notificações)
+
+## FASES 6–20 (Prompt Mestre) — todas [ ]
+6 ERP central · 7 Estoque/compras/vendas · 8 Financeiro
 9 Motor fiscal · 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 

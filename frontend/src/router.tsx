@@ -18,6 +18,10 @@ const EmailVerifiedPage = lazy(() => import('./pages/EmailVerifiedPage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+const InvoicesPage = lazy(() => import('./pages/billing/InvoicesPage'))
+const MyBillingPage = lazy(() => import('./pages/billing/MyBillingPage'))
+const PlansPage = lazy(() => import('./pages/billing/PlansPage'))
+const SubscriptionsPage = lazy(() => import('./pages/billing/SubscriptionsPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const ResellersPage = lazy(() => import('./pages/ResellersPage'))
 const RolesPage = lazy(() => import('./pages/RolesPage'))
@@ -57,6 +61,10 @@ export const routes: RouteObject[] = [
           { path: '/branches', element: guarded('branches.view', <BranchesPage />) },
           { path: '/users', element: guarded('users.view', <UsersPage />) },
           { path: '/roles', element: guarded('roles.manage', <RolesPage />) },
+          { path: '/billing/plans', element: guarded('billing.manage', <PlansPage />) },
+          { path: '/billing/subscriptions', element: guarded('billing.manage', <SubscriptionsPage />) },
+          { path: '/billing/invoices', element: guarded('billing.manage', <InvoicesPage />) },
+          { path: '/billing/my', element: guarded('billing.view', <MyBillingPage />) },
         ],
       },
     ],

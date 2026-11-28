@@ -20,6 +20,14 @@ const statusLabels: Record<string, [string, Tone]> = {
   suspended: ['Suspenso', 'danger'],
   inactive: ['Inativa', 'neutral'],
   invited: ['Convite pendente', 'warning'],
+  trialing: ['Teste grátis', 'accent'],
+  past_due: ['Em atraso', 'warning'],
+  canceled: ['Cancelada', 'neutral'],
+  open: ['Em aberto', 'neutral'],
+  paid: ['Paga', 'success'],
+  void: ['Anulada', 'neutral'],
+  overdue: ['Vencida', 'danger'],
+  archived: ['Arquivado', 'neutral'],
 }
 
 export function StatusBadge({ status }: { status: string }) {

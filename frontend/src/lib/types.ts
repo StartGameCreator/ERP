@@ -42,4 +42,6 @@ export interface User {
     preferences: { theme?: ThemeMode }
   }
   permissions: string[]
+  /** Módulos liberados pelo plano (Fase 5). */
+  modules: string[]
 }
