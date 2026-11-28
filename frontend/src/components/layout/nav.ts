@@ -1,4 +1,4 @@
-import { KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { FileDown, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -34,6 +34,8 @@ export const navItems: NavItem[] = [
   { to: '/sales/quotes', label: 'Orçamentos', icon: FileSignature, permission: 'sales.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
   { to: '/sales/orders', label: 'Pedidos de venda', icon: ShoppingCart, permission: 'sales.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
   { to: '/purchases', label: 'Compras', icon: Truck, permission: 'purchases.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
+  // Notas de entrada (Fase 9.5): XML do fornecedor; módulos estoque + fiscal.
+  { to: '/purchases/inbound', label: 'Notas de entrada', icon: FileDown, permission: 'purchases.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') && u.modules.includes('fiscal') },
   // Financeiro (Fase 8): usuário de empresa com o módulo "financeiro" no plano.
   { to: '/finance/receivables', label: 'Contas a receber', icon: ArrowDownToLine, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
   { to: '/finance/payables', label: 'Contas a pagar', icon: ArrowUpFromLine, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },

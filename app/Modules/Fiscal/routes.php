@@ -4,6 +4,7 @@ use App\Modules\Fiscal\Http\Controllers\EmitterController;
 use App\Modules\Fiscal\Http\Controllers\FiscalDocumentController;
 use App\Modules\Fiscal\Http\Controllers\FiscalProfileController;
 use App\Modules\Fiscal\Http\Controllers\FiscalSettingsController;
+use App\Modules\Fiscal\Http\Controllers\InboundController;
 use App\Modules\Fiscal\Http\Controllers\OperationController;
 use App\Modules\Fiscal\Http\Controllers\ReferenceController;
 use App\Modules\Fiscal\Http\Controllers\RuleController;
@@ -65,4 +66,18 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal'])->prefix('fiscal')
     Route::get('documents/{id}', [FiscalDocumentController::class, 'show'])->whereUuid('id')->middleware($view);
     Route::get('documents/{id}/xml', [FiscalDocumentController::class, 'xml'])->whereUuid('id')->middleware($view);
     Route::get('documents/{id}/danfe', [FiscalDocumentController::class, 'danfe'])->whereUuid('id')->middleware($view);
+});
+
+// Notas de entrada (Fase 9.5): XML da NF-e do fornecedor → conferência → entrada no estoque e contas a pagar.
+Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal', 'module:estoque'])->prefix('fiscal/inbound')->group(function () {
+    $view = 'permission:purchases.view,purchases.manage';
+    $manage = 'permission:purchases.manage';
+
+    Route::get('/', [InboundController::class, 'index'])->middleware($view);
+    Route::post('/', [InboundController::class, 'store'])->middleware($manage);
+    Route::get('{id}', [InboundController::class, 'show'])->whereUuid('id')->middleware($view);
+    Route::put('{id}', [InboundController::class, 'update'])->whereUuid('id')->middleware($manage);
+    Route::post('{id}/receive', [InboundController::class, 'receive'])->whereUuid('id')->middleware($manage);
+    Route::post('{id}/discard', [InboundController::class, 'discard'])->whereUuid('id')->middleware($manage);
+    Route::get('{id}/xml', [InboundController::class, 'xml'])->whereUuid('id')->middleware($view);
 });

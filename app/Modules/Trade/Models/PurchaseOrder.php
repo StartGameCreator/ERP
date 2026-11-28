@@ -16,7 +16,7 @@ class PurchaseOrder extends Model
 {
     use Auditable, BelongsToTenant, HasUuids;
 
-    protected $fillable = ['tenant_id', 'branch_id', 'number', 'status', 'supplier_id', 'payment_term_id', 'issue_date', 'expected_date', 'total_cents', 'notes', 'user_id', 'received_at', 'canceled_at'];
+    protected $fillable = ['tenant_id', 'branch_id', 'number', 'status', 'supplier_id', 'payment_term_id', 'issue_date', 'expected_date', 'total_cents', 'notes', 'user_id', 'received_at', 'canceled_at', 'source', 'invoice_key', 'payable_cents'];
 
     protected function casts(): array
     {

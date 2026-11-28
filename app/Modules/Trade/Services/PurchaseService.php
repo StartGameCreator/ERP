@@ -33,7 +33,7 @@ class PurchaseService
             $order ??= new PurchaseOrder([
                 'tenant_id' => $tenantId, 'number' => DocumentNumbers::next($tenantId, 'purchase_order'), 'status' => 'draft', 'user_id' => Auth::id(),
             ]);
-            $order->fill(array_intersect_key($data, array_flip(['branch_id', 'supplier_id', 'payment_term_id', 'issue_date', 'expected_date', 'notes'])));
+            $order->fill(array_intersect_key($data, array_flip(['branch_id', 'supplier_id', 'payment_term_id', 'issue_date', 'expected_date', 'notes', 'source', 'invoice_key', 'payable_cents'])));
             $order->issue_date ??= now()->toDateString();
             $order->save();
 
@@ -83,7 +83,9 @@ class PurchaseService
                 $this->stock->move($product, $order->branch_id, 'in', 'purchase_receipt', (string) $item->quantity, $item->unit_cost_cents, $order, "Compra {$order->number}");
             }
             $order->forceFill(['status' => 'received', 'received_at' => now()])->save();
-            $this->titles->fromPurchase($order); // contas a pagar (módulo financeiro)
+            if ($order->source !== 'xml') {
+                $this->titles->fromPurchase($order); // contas a pagar; na entrada por XML, os títulos saem das duplicatas da nota
+            }
 
             return $order;
         });

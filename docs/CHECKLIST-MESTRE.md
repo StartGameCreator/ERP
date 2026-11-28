@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3 ✔ e 9.4A ✔ em código; GO e DF primeiro)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3, 9.4A e 9.5 ✔ em código; GO e DF primeiro)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -135,8 +135,8 @@ Decisão: docs/decisions/0009-financeiro.md (escopo definido com o usuário em 2
 - [x] Testes: 34 back-end e 13 front-end novos (294 e 151 no total)
 - [ ] Boleto/Pix/cartão integrados (→ Fase 10) · DRE e centros de custo
 
-## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 a 9.3 e 9.4A prontas em código · UFs iniciais: GO e DF
-Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 0011 (9.2 motor de regras) 0012 (9.3 cálculo) e 0013 (9.4 documentos) em docs/decisions
+## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 a 9.3, 9.4A e 9.5 prontas em código · UFs iniciais: GO e DF
+Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 0011 (9.2 motor de regras) 0012 (9.3 cálculo) 0013 (9.4 documentos) e 0015 (9.5 entradas) em docs/decisions
 - [x] 9.1 Tabelas oficiais com vigência e fonte: NCM (Siscomex), municípios (IBGE), CFOP, CST/CSOSN, ICMS interestadual 4/7/12%, interna GO 19% e DF 20% (a validar)
 - [x] 9.1 Comando erp:fiscal:reference (semeadura + importações com registro de versão)
 - [x] 9.1 Regime tributário com histórico (MEI, Simples, Presumido, Real) e CRT/PIS-COFINS/IRPJ derivados; tela "Regime tributário"
@@ -162,7 +162,13 @@ Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 00
 - [ ] 9.4B Envio à SEFAZ (fila), autorização/consulta, cancelamento, CC-e, inutilização, contingência (SVC, offline, EPEC)
 - [ ] 9.4C NFS-e (depende do motor de ISS)
 - [ ] Certificado A1 real + credenciamento na SEFAZ GO/DF + CSC (do lado do negócio) · instalar php8.4-soap no host
-- [ ] 9.5 Entradas XML · [ ] 9.6 Apurações · [ ] 9.7 SPED
+- [x] 9.5 Importação do XML (.xml ou .zip) com proteção contra XXE; fornecedor criado pela nota; recusa duplicada e de outra empresa
+- [x] 9.5 Vínculo item → produto (memória por fornecedor, GTIN) com fator de conversão; conferência com o pedido de compra
+- [x] 9.5 Créditos por regime e uso do item (ICMS, IPI, PIS/COFINS sem ICMS na base, CIAP, CBS/IBS) e custo líquido no estoque
+- [x] 9.5 Entrada: compra recebida, estoque, contas a pagar pelas duplicatas · telas "Notas de entrada" e conferência
+- [x] 9.5 Testes: 12 back-end e 3 front-end novos
+- [ ] 9.5 Distribuição DF-e e manifestação do destinatário (precisa do A1) · contador conferir a base de crédito de PIS/COFINS
+- [ ] 9.6 Apurações · [ ] 9.7 SPED
 
 ## PDV (antecipado a pedido do usuário) [~] PRIMEIRA VERSÃO ONLINE PRONTA EM CÓDIGO
 Decisão: docs/decisions/0014-pdv-frente-de-caixa.md

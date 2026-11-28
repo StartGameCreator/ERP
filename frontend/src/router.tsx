@@ -28,6 +28,8 @@ const FiscalSimulatorPage = lazy(() => import('./pages/fiscal/FiscalSimulatorPag
 const FiscalDocumentsPage = lazy(() => import('./pages/fiscal/FiscalDocumentsPage'))
 const EmitterSettingsPage = lazy(() => import('./pages/fiscal/EmitterSettingsPage'))
 const PosPage = lazy(() => import('./pages/pos/PosPage'))
+const InboundListPage = lazy(() => import('./pages/fiscal/InboundListPage'))
+const InboundDetailPage = lazy(() => import('./pages/fiscal/InboundDetailPage'))
 const ReconciliationPage = lazy(() => import('./pages/finance/ReconciliationPage'))
 const TitlesPage = lazy(() => import('./pages/finance/TitlesPage'))
 const PeoplePage = lazy(() => import('./pages/masterdata/PeoplePage'))
@@ -95,6 +97,8 @@ export const routes: RouteObject[] = [
           { path: '/sales/orders/new', element: guarded('sales.manage', <SalesEditorPage type="order" />) },
           { path: '/sales/orders/:id', element: guarded('sales.view', <SalesEditorPage type="order" />) },
           { path: '/purchases', element: guarded('purchases.view', <PurchasesListPage />) },
+          { path: '/purchases/inbound', element: guarded('purchases.view', <InboundListPage />) },
+          { path: '/purchases/inbound/:id', element: guarded('purchases.view', <InboundDetailPage />) },
           { path: '/purchases/new', element: guarded('purchases.manage', <PurchaseEditorPage />) },
           { path: '/purchases/:id', element: guarded('purchases.view', <PurchaseEditorPage />) },
           { path: '/finance/receivables', element: guarded('finance.view', <TitlesPage kind="receivable" />) },

@@ -201,3 +201,69 @@ export async function openDocumentFile(id: string, kind: 'xml' | 'danfe', filena
 export const STATUS_TONE: Record<DocumentStatus, 'neutral' | 'success' | 'warning' | 'danger' | 'accent'> = {
   signed: 'accent', processing: 'warning', authorized: 'success', rejected: 'danger', denied: 'danger', canceled: 'neutral', contingency: 'warning',
 }
+
+// ---------------------------------------------------------------- Notas de entrada (Fase 9.5)
+export type InboundStatus = 'pending' | 'received' | 'discarded'
+export interface InboundSummary {
+  id: string
+  access_key: string
+  series: number
+  number: number
+  supplier_name: string
+  supplier_document: string
+  total_cents: number
+  status: InboundStatus
+  status_label: string
+  authorized: boolean
+  purchase_order_id: string | null
+  issued_at: string | null
+  branch: { id: string; name: string | null }
+  divergences_count: number
+}
+export interface InboundCredits { icms: number; ipi: number; pis: number; cofins: number; icms_ciap: number; cbs: number; ibs: number; pis_cofins_base: number; nature: string | null; item_type: string }
+export interface InboundItem {
+  id: string
+  position: number
+  supplier_code: string
+  description: string
+  gtin: string | null
+  ncm: string | null
+  cfop: string
+  unit: string
+  quantity: string
+  conversion_factor: string
+  gross_cents: number
+  discount_cents: number
+  credits: InboundCredits | null
+  cost_cents: number | null
+  product: { id: string; code: string; name: string; unit: string | null; sped_item_type: string | null } | null
+}
+export interface InboundDetail extends InboundSummary {
+  operation_name: string | null
+  protocol: string | null
+  supplier_id: string
+  supplier_uf: string | null
+  products_cents: number
+  totals: Record<string, number>
+  installments: Array<{ number: string | null; due_date: string | null; amount_cents: number }>
+  divergences: string[]
+  received_at: string | null
+  open_purchase_orders: Array<{ id: string; number: number; issue_date: string | null; total_cents: number }>
+  items: InboundItem[]
+}
+export interface ImportResult { file: string; status: 'imported' | 'error'; id?: string; number?: number; supplier?: string; message?: string }
+
+export const listInbound = async (params: { status?: string; page?: number } = {}) => {
+  const { data: rows, meta } = await request<InboundSummary[]>({ method: 'GET', url: '/fiscal/inbound', params: Object.fromEntries(Object.entries(params).filter(([, v]) => v)) })
+  return { rows, pagination: meta.pagination }
+}
+export const uploadInbound = (files: File[]) => {
+  const form = new FormData()
+  files.forEach((f) => form.append('files[]', f))
+  return data<{ results: ImportResult[]; imported: number }>({ method: 'POST', url: '/fiscal/inbound', data: form })
+}
+export const getInbound = (id: string) => data<InboundDetail>({ method: 'GET', url: `/fiscal/inbound/${id}` })
+export const updateInbound = (id: string, input: { purchase_order_id: string | null; items: Array<{ item_id: string; product_id: string | null; conversion_factor?: string }> }) =>
+  data<InboundDetail>({ method: 'PUT', url: `/fiscal/inbound/${id}`, data: input })
+export const receiveInbound = (id: string, acceptDivergences: boolean) => data<InboundDetail>({ method: 'POST', url: `/fiscal/inbound/${id}/receive`, data: { accept_divergences: acceptDivergences } })
+export const discardInbound = (id: string) => data<InboundDetail>({ method: 'POST', url: `/fiscal/inbound/${id}/discard` })
