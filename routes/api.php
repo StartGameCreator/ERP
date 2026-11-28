@@ -1,0 +1,16 @@
+<?php
+
+use App\Modules\Shared\Support\ApiResponse;
+use Illuminate\Support\Facades\Route;
+
+// Todas as rotas da API ficam sob /api/v1 (o prefixo /api vem do bootstrap/app.php).
+Route::prefix('v1')->group(function () {
+    Route::get('health', fn () => ApiResponse::success([
+        'status' => 'ok',
+        'time' => now()->toIso8601String(),
+    ]));
+
+    // Cada módulo registra suas próprias rotas.
+    Route::group([], base_path('app/Modules/Identity/routes.php'));
+    Route::group([], base_path('app/Modules/Audit/routes.php'));
+});

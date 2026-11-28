@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: ERP White Label API
+  version: 1.0.0
+  description: Fundação (Fase 2A). Envelope padrão {success,data|error,meta}. SPA usa cookie (Sanctum); apps usam Bearer.
+servers:
+  - url: http://localhost:8001/api/v1
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+    cookie: { type: apiKey, in: cookie, name: laravel_session }
+  schemas:
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string }
+            details: { type: object }
+        meta: { type: object, properties: { requestId: { type: string }, version: { type: string } } }
+paths:
+  /health: { get: { summary: Saúde da API, responses: { '200': { description: OK } } } }
+  /auth/login:
+    post:
+      summary: Login SPA (sessão). Requer GET /sanctum/csrf-cookie antes.
+      requestBody: { content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string }, mfa_code: { type: string }, remember: { type: boolean } } } } } }
+      responses: { '200': { description: OK }, '401': { description: INVALID_CREDENTIALS / MFA_REQUIRED / INVALID_MFA_CODE }, '422': { description: VALIDATION_ERROR }, '429': { description: TOO_MANY_ATTEMPTS } }
+  /auth/token:
+    post:
+      summary: Login de aplicativo (token Bearer por dispositivo)
+      responses: { '201': { description: Token emitido }, '401': { description: Credenciais inválidas } }
+  /auth/logout: { post: { summary: Encerrar sessão/token, security: [{ cookie: [] }, { bearer: [] }], responses: { '200': { description: OK } } } }
+  /auth/forgot-password: { post: { summary: Solicitar redefinição (resposta sempre genérica), responses: { '200': { description: OK } } } }
+  /auth/reset-password: { post: { summary: Redefinir senha com token, responses: { '200': { description: OK }, '422': { description: INVALID_RESET_TOKEN } } } }
+  /auth/email/verify/{id}/{hash}: { get: { summary: Verificar e-mail (link assinado; redireciona ao frontend), responses: { '302': { description: Redirect }, '403': { description: Link inválido } } } }
+  /auth/email/resend: { post: { summary: Reenviar verificação, responses: { '200': { description: OK } } } }
+  /auth/mfa/setup: { post: { summary: Gerar segredo TOTP pendente, responses: { '200': { description: secret + otpauth_url } } } }
+  /auth/mfa/confirm: { post: { summary: Confirmar TOTP e receber códigos de recuperação, responses: { '200': { description: OK } } } }
+  /auth/mfa/disable: { post: { summary: Desativar MFA (senha + código), responses: { '200': { description: OK } } } }
+  /auth/devices: { get: { summary: Listar dispositivos (tokens), responses: { '200': { description: OK } } }, delete: { summary: Desconectar os outros dispositivos, responses: { '200': { description: OK } } } }
+  /auth/devices/{id}: { delete: { summary: Desconectar dispositivo, responses: { '200': { description: OK }, '404': { description: Não encontrado } } } }
+  /me: { get: { summary: Usuário autenticado + permissões, responses: { '200': { description: OK } } } }
+  /me/profile: { patch: { summary: Atualizar perfil e preferências (tema), responses: { '200': { description: OK } } } }
+  /me/password: { put: { summary: Alterar senha, responses: { '200': { description: OK } } } }
+  /me/notifications: { get: { summary: Listar notificações, responses: { '200': { description: OK } } } }
+  /me/notifications/read-all: { post: { summary: Marcar todas como lidas, responses: { '200': { description: OK } } } }
+  /me/notifications/{id}/read: { post: { summary: Marcar como lida, responses: { '200': { description: OK } } } }
+  /audit-logs: { get: { summary: Auditoria (permissão audit.view; escopo por tenant), responses: { '200': { description: OK }, '403': { description: FORBIDDEN } } } }

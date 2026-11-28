@@ -1,0 +1,2 @@
+# ADR 0004 – Front-end
+SPA React + TypeScript strict (Vite). Estado de servidor com TanStack Query; estado global mínimo com Zustand (sessão, tema, UI, toasts). Autenticação por cookie Sanctum (CSRF via /sanctum/csrf-cookie), proxy do Vite para a API (mesma origem). Tailwind v4 com tokens semânticos em CSS variables. Diálogos usam <dialog> nativo (foco, ESC e inércia do fundo vindos do navegador). Permissões no front só melhoram a UX; a API é a autoridade.

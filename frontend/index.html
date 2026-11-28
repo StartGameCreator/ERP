@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ERP White Label</title>
+    <script>
+      // Evita o "flash" de tema: aplica o tema salvo antes do React carregar.
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('erp.theme') || '{}');
+          var m = (s.state && s.state.mode) || 'system';
+          var d = m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = d ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
