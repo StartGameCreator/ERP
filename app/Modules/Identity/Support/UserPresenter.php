@@ -26,6 +26,10 @@ class UserPresenter
                 'preferences' => $profile?->preferences ?? ['theme' => 'system'],
             ],
             'permissions' => $user->is_platform_admin ? ['*'] : $user->permissionCodes()->values()->all(),
+            // Módulos liberados pelo plano (Fase 5): plataforma, todos; empresa/revendedor, os do plano.
+            'modules' => $user->is_platform_admin
+                ? array_keys((array) config('erp.modules'))
+                : array_values(($user->tenant_id ? $user->tenant?->modules : $user->reseller?->modules) ?? []),
         ];
     }
 }

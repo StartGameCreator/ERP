@@ -26,7 +26,24 @@ class Tenant extends Model
 
     protected function casts(): array
     {
-        return ['max_users' => 'integer', 'max_branches' => 'integer'];
+        return ['max_users' => 'integer', 'max_branches' => 'integer', 'modules' => 'array'];
+    }
+
+    /**
+     * Motivo da suspensão: "manual" por padrão; a cobrança grava "billing" e só reativa o que ela suspendeu.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $model) {
+            if (! $model->isDirty('status')) {
+                return;
+            }
+            if ($model->status === 'active') {
+                $model->suspended_reason = null;
+            } elseif (! $model->isDirty('suspended_reason')) {
+                $model->suspended_reason = 'manual';
+            }
+        });
     }
 
     public function reseller(): BelongsTo

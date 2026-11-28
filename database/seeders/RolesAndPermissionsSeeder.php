@@ -19,14 +19,15 @@ class RolesAndPermissionsSeeder extends Seeder
         'audit' => ['audit.view' => 'Ver auditoria'],
         'settings' => ['settings.manage' => 'Gerenciar configurações'],
         'brand' => ['brand.manage' => 'Gerenciar marca (White Label)'],
+        'billing' => ['billing.view' => 'Ver a própria assinatura e faturas', 'billing.manage' => 'Vender planos, assinaturas e dar baixa em faturas'],
     ];
 
     private const ROLES = [
         'platform_admin' => ['Administrador da plataforma', 'platform', ['*']],
         'reseller_admin' => ['Administrador do revendedor', 'reseller',
-            ['resellers.view', 'tenants.view', 'tenants.manage', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'brand.manage']],
+            ['resellers.view', 'tenants.view', 'tenants.manage', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'brand.manage', 'billing.view', 'billing.manage']],
         'tenant_admin' => ['Administrador da empresa', 'tenant',
-            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage']],
+            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view']],
         'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view']],
         'employee' => ['Funcionário', 'tenant', []],
     ];

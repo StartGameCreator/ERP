@@ -8,6 +8,26 @@ return [
     'invitation_expire' => (int) env('INVITATION_EXPIRE_MINUTES', 10080),
     'mfa_issuer' => env('MFA_ISSUER', 'ERP White Label'),
 
+    // Catálogo de módulos contratáveis (liberados pelo plano). Cada fase de negócio entra aqui.
+    'modules' => [
+        'estoque' => 'Estoque, compras e vendas',
+        'financeiro' => 'Financeiro',
+        'fiscal' => 'Fiscal (NF-e, NFC-e, NFS-e)',
+        'pagamentos' => 'HUB de pagamentos',
+        'food' => 'Food (restaurantes)',
+        'agenda' => 'Agenda',
+        'clinicas' => 'Clínicas',
+        'pet' => 'Pet',
+        'agro' => 'Agro',
+        'pdv' => 'PDV (SEUPOS / SEUPDV)',
+    ],
+
+    // Cobrança (Fase 5): prazo de pagamento após o início do período e carência antes da suspensão.
+    'billing' => [
+        'due_days' => (int) env('BILLING_DUE_DAYS', 5),
+        'grace_days' => (int) env('BILLING_GRACE_DAYS', 7),
+    ],
+
     // Papel restrito do PostgreSQL usado pela aplicação (sujeito ao RLS). Ver erp:db:app-role.
     'db_app_role' => [
         'username' => env('DB_APP_USERNAME'),
