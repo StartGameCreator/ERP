@@ -19,6 +19,8 @@ class RolesAndPermissionsSeeder extends Seeder
         'audit' => ['audit.view' => 'Ver auditoria'],
         'settings' => ['settings.manage' => 'Gerenciar configurações'],
         'brand' => ['brand.manage' => 'Gerenciar marca (White Label)'],
+        'people' => ['people.view' => 'Ver pessoas (clientes, fornecedores)', 'people.manage' => 'Cadastrar pessoas e importar'],
+        'products' => ['products.view' => 'Ver produtos, serviços e preços', 'products.manage' => 'Cadastrar produtos, categorias, unidades e preços'],
         'billing' => ['billing.view' => 'Ver a própria assinatura e faturas', 'billing.manage' => 'Vender planos, assinaturas e dar baixa em faturas'],
     ];
 
@@ -27,9 +29,9 @@ class RolesAndPermissionsSeeder extends Seeder
         'reseller_admin' => ['Administrador do revendedor', 'reseller',
             ['resellers.view', 'tenants.view', 'tenants.manage', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'brand.manage', 'billing.view', 'billing.manage']],
         'tenant_admin' => ['Administrador da empresa', 'tenant',
-            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view']],
-        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view']],
-        'employee' => ['Funcionário', 'tenant', []],
+            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view', 'people.view', 'people.manage', 'products.view', 'products.manage']],
+        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view', 'people.view', 'people.manage', 'products.view', 'products.manage']],
+        'employee' => ['Funcionário', 'tenant', ['people.view', 'products.view']],
     ];
 
     public function run(): void

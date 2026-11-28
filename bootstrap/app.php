@@ -4,6 +4,7 @@ use App\Modules\Billing\Http\Middleware\RequireModule;
 use App\Modules\Shared\Http\Middleware\AssignRequestId;
 use App\Modules\Shared\Http\Middleware\RequirePermission;
 use App\Modules\Shared\Support\ApiExceptions;
+use App\Modules\Tenants\Http\Middleware\RequireTenantContext;
 use App\Modules\Tenants\Http\Middleware\ResolveTenancy;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->api(prepend: [AssignRequestId::class], append: [ResolveTenancy::class]);
-        $middleware->alias(['permission' => RequirePermission::class, 'module' => RequireModule::class]);
+        $middleware->alias(['permission' => RequirePermission::class, 'module' => RequireModule::class, 'tenant' => RequireTenantContext::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         ApiExceptions::register($exceptions);

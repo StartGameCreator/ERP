@@ -22,6 +22,12 @@ return [
         'pdv' => 'PDV (SEUPOS / SEUPDV)',
     ],
 
+    // Consulta pública de CNPJ e CEP para preencher cadastros (Fase 6). Falhas não bloqueiam o cadastro manual.
+    'brasilapi' => [
+        'url' => env('BRASILAPI_URL', 'https://brasilapi.com.br/api'),
+        'timeout' => (int) env('BRASILAPI_TIMEOUT', 5),
+    ],
+
     // Cobrança (Fase 5): prazo de pagamento após o início do período e carência antes da suspensão.
     'billing' => [
         'due_days' => (int) env('BILLING_DUE_DAYS', 5),
