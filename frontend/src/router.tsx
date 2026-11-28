@@ -23,6 +23,8 @@ const AccountsPage = lazy(() => import('./pages/finance/AccountsPage'))
 const CashFlowPage = lazy(() => import('./pages/finance/CashFlowPage'))
 const FinanceSettingsPage = lazy(() => import('./pages/finance/FinanceSettingsPage'))
 const FiscalProfilePage = lazy(() => import('./pages/fiscal/FiscalProfilePage'))
+const FiscalRulesPage = lazy(() => import('./pages/fiscal/FiscalRulesPage'))
+const FiscalSimulatorPage = lazy(() => import('./pages/fiscal/FiscalSimulatorPage'))
 const ReconciliationPage = lazy(() => import('./pages/finance/ReconciliationPage'))
 const TitlesPage = lazy(() => import('./pages/finance/TitlesPage'))
 const PeoplePage = lazy(() => import('./pages/masterdata/PeoplePage'))
@@ -98,6 +100,8 @@ export const routes: RouteObject[] = [
           { path: '/finance/reconciliation', element: guarded('finance.view', <ReconciliationPage />) },
           { path: '/finance/settings', element: guarded('finance.view', <FinanceSettingsPage />) },
           { path: '/fiscal/profile', element: guarded('fiscal.view', <FiscalProfilePage />) },
+          { path: '/fiscal/rules', element: guarded('fiscal.view', <FiscalRulesPage />) },
+          { path: '/fiscal/simulator', element: guarded('fiscal.view', <FiscalSimulatorPage />) },
           { path: '/billing/plans', element: guarded('billing.manage', <PlansPage />) },
           { path: '/billing/subscriptions', element: guarded('billing.manage', <SubscriptionsPage />) },
           { path: '/billing/invoices', element: guarded('billing.manage', <InvoicesPage />) },

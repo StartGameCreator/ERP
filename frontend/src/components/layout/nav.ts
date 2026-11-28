@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUpFromLine, BookOpen, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -42,6 +42,9 @@ export const navItems: NavItem[] = [
   { to: '/finance/settings', label: 'Plano de contas', icon: BookOpen, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
   // Fiscal (Fase 9): regime tributário é dado cadastral da empresa, não depende do módulo "fiscal".
   { to: '/fiscal/profile', label: 'Regime tributário', icon: Scale, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null },
+  // Motor de regras (Fase 9.2): módulo "fiscal" no plano; a plataforma mantém as regras-base.
+  { to: '/fiscal/rules', label: 'Regras fiscais', icon: Gavel, permission: 'fiscal.view', visible: (u) => (u.tenant_id !== null && u.modules.includes('fiscal')) || (u.tenant_id === null && u.reseller_id === null) },
+  { to: '/fiscal/simulator', label: 'Simulador fiscal', icon: Calculator, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null && u.modules.includes('fiscal') },
   // Cobrança: quem vende (plataforma/revendedor) e quem compra (revendedor/empresa).
   { to: '/billing/plans', label: 'Planos', icon: Package, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/subscriptions', label: 'Assinaturas', icon: CreditCard, permission: 'billing.manage', visible: (u) => u.tenant_id === null },

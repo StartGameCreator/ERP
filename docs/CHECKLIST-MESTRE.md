@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 ✔ em código; GO e DF primeiro)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 e 9.2 ✔ em código; GO e DF primeiro)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -135,8 +135,8 @@ Decisão: docs/decisions/0009-financeiro.md (escopo definido com o usuário em 2
 - [x] Testes: 34 back-end e 13 front-end novos (294 e 151 no total)
 - [ ] Boleto/Pix/cartão integrados (→ Fase 10) · DRE e centros de custo
 
-## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 pronta em código · UFs iniciais: GO e DF
-Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisão 9.1: docs/decisions/0010-fundacao-fiscal.md
+## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 e 9.2 prontas em código · UFs iniciais: GO e DF
+Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação) e 0011 (9.2 motor de regras) em docs/decisions
 - [x] 9.1 Tabelas oficiais com vigência e fonte: NCM (Siscomex), municípios (IBGE), CFOP, CST/CSOSN, ICMS interestadual 4/7/12%, interna GO 19% e DF 20% (a validar)
 - [x] 9.1 Comando erp:fiscal:reference (semeadura + importações com registro de versão)
 - [x] 9.1 Regime tributário com histórico (MEI, Simples, Presumido, Real) e CRT/PIS-COFINS/IRPJ derivados; tela "Regime tributário"
@@ -144,7 +144,13 @@ Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisão 9.1: docs/decisions/0010-fu
 - [x] 9.1 IE de GO e DF com dígito verificador (aviso, não bloqueia)
 - [x] 9.1 Testes: 42 back-end e 6 front-end novos (336 e 157 no total)
 - [ ] 9.1 Importar CEST e cClassTrib (CBS/IBS) dos arquivos oficiais · contador validar alíquotas internas GO/DF
-- [ ] 9.2 Motor de regras (GO/DF) · [ ] 9.3 Cálculo · [ ] 9.4 Emissão em homologação · [ ] 9.5 Entradas XML · [ ] 9.6 Apurações · [ ] 9.7 SPED
+- [x] 9.2 Naturezas de operação (vendas, devoluções, transferências, remessas) com mapa de CFOP
+- [x] 9.2 Regras por tributo (CFOP, ICMS, ICMS-ST, IPI, PIS/COFINS, CBS/IBS) da plataforma + exceções da empresa, com vigência, especificidade e empate = erro
+- [x] 9.2 ICMS-ST com MVA ajustada, DIFAL, CST/CSOSN por regime; CBS 0,9% / IBS 0,1% (2026)
+- [x] 9.2 Regras-base GO/DF semeadas (a conferir) · telas "Regras fiscais" e "Simulador fiscal"
+- [x] 9.2 Testes: 21 back-end e 5 front-end novos
+- [ ] 9.2 Contador conferir as regras-base · cadastrar MVA/benefícios por produto
+- [ ] 9.3 Cálculo · [ ] 9.4 Emissão em homologação · [ ] 9.5 Entradas XML · [ ] 9.6 Apurações · [ ] 9.7 SPED
 
 ## FASES 10–20 (Prompt Mestre) — todas [ ]
 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro

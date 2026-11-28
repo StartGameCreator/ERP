@@ -96,6 +96,19 @@ return [
 
     // CFOP mais usados no comércio/indústria/serviços. A tabela oficial completa pode ser importada depois.
     'cfops' => [
+        // Fase 9.2: CFOPs usados pelas naturezas de operação (ST, transferências, remessas).
+        '1410' => 'Devolução de venda de produção do estabelecimento em operação com produto sujeito ao regime de substituição tributária',
+        '2410' => 'Devolução de venda de produção do estabelecimento em operação com produto sujeito ao regime de substituição tributária',
+        '5408' => 'Transferência de produção do estabelecimento em operação com produto sujeito ao regime de substituição tributária',
+        '5409' => 'Transferência de mercadoria adquirida ou recebida de terceiros em operação com mercadoria sujeita ao regime de substituição tributária',
+        '5410' => 'Devolução de compra para industrialização ou produção rural em operação com mercadoria sujeita ao regime de substituição tributária',
+        '5901' => 'Remessa para industrialização por encomenda',
+        '5912' => 'Remessa de mercadoria ou bem para demonstração, mostruário ou treinamento',
+        '6408' => 'Transferência de produção do estabelecimento em operação com produto sujeito ao regime de substituição tributária',
+        '6409' => 'Transferência de mercadoria adquirida ou recebida de terceiros em operação com mercadoria sujeita ao regime de substituição tributária',
+        '6410' => 'Devolução de compra para industrialização ou produção rural em operação com mercadoria sujeita ao regime de substituição tributária',
+        '6901' => 'Remessa para industrialização por encomenda',
+        '6912' => 'Remessa de mercadoria ou bem para demonstração, mostruário ou treinamento',
         // Entradas — estado (1), outro estado (2), exterior (3)
         '1101' => 'Compra para industrialização ou produção rural',
         '1102' => 'Compra para comercialização',
