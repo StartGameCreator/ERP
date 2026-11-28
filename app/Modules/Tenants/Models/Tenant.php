@@ -4,19 +4,43 @@ namespace App\Modules\Tenants\Models;
 
 use App\Models\User;
 use App\Modules\Audit\Concerns\Auditable;
+use App\Modules\Tenants\Scopes\TenantScope;
+use Database\Factories\TenantFactory;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+#[ScopedBy(TenantScope::class)]
+#[UseFactory(TenantFactory::class)]
 class Tenant extends Model
 {
-    use Auditable, HasUuids, SoftDeletes;
+    /** @use HasFactory<TenantFactory> */
+    use Auditable, HasFactory, HasUuids, SoftDeletes;
 
-    protected $fillable = ['reseller_id', 'legal_name', 'trade_name', 'tax_id', 'status', 'timezone'];
+    protected $fillable = ['reseller_id', 'legal_name', 'trade_name', 'tax_id', 'status', 'timezone', 'max_users', 'max_branches'];
 
-    public function reseller(): BelongsTo { return $this->belongsTo(Reseller::class); }
-    public function branches(): HasMany { return $this->hasMany(Branch::class); }
-    public function users(): HasMany { return $this->hasMany(User::class); }
+    protected function casts(): array
+    {
+        return ['max_users' => 'integer', 'max_branches' => 'integer'];
+    }
+
+    public function reseller(): BelongsTo
+    {
+        return $this->belongsTo(Reseller::class);
+    }
+
+    public function branches(): HasMany
+    {
+        return $this->hasMany(Branch::class);
+    }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
 }

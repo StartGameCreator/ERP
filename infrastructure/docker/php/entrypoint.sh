@@ -23,6 +23,8 @@ php artisan config:clear >/dev/null
 
 if [ "${ERP_BOOTSTRAP:-0}" = "1" ]; then
   echo "[erp] migrations..."
-  php artisan migrate --force --no-interaction
+  php artisan migrate --database=pgsql_owner --force --no-interaction
+  # Papel restrito do banco (RLS): criado/atualizado se DB_APP_USERNAME estiver no .env.
+  if [ -n "${DB_APP_USERNAME:-}" ]; then php artisan erp:db:app-role --no-interaction; fi
 fi
 exec "$@"

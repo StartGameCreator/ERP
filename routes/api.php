@@ -13,4 +13,5 @@ Route::prefix('v1')->group(function () {
     // Cada módulo registra suas próprias rotas.
     Route::group([], base_path('app/Modules/Identity/routes.php'));
     Route::group([], base_path('app/Modules/Audit/routes.php'));
+    Route::group([], base_path('app/Modules/Tenants/routes.php'));
 });

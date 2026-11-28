@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (2C aplicado em 28/11; falta só o e2e) → Fase 3A (back-end) → Fase 3B (painéis) → Fase 4 … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3A ✔ (falta ativar RLS no .env) → **Fase 3B (painéis)** → Fase 4 … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -43,17 +43,28 @@ Validação 28/11/2026: back-end 56/56 testes · front-end 50/50 testes · lint 
 - [x] Commit limpo do repositório (branch ambiente/docker-e-marca)
 - [ ] Atualizar symfony/http-kernel, mailer e routing (5 avisos do `composer audit`)
 
-## FASE 3 — Multi-tenancy e White Label [ ] NÃO INICIADA (3A back-end, 3B painéis)
-1 Proprietário principal · 2 Revendedores · 3 Empresas · 4 Filiais · 5 Domínios personalizados
-6 Marcas independentes · 7 Logotipos · 8 Cores · 9 Temas · 10 Configurações de marca
-11 Resolução do revendedor pelo domínio · 12 Resolução do tenant autenticado
-13 Permissões administrativas · 14 Limites por empresa · 15 Limites por revendedor · 16 Auditoria
-- [ ] TenantContext + ResellerContext + middlewares
-- [ ] Isolamento: tenant_id + policies + PostgreSQL RLS (papel sem superusuário)
-- [ ] Testes: uma empresa não acessa dados de outra · segurança · domínio · autorização · isolamento
-- [ ] Painel do proprietário · [ ] Painel dos revendedores · [ ] Interface de personalização White Label
-- [ ] Regra: personalização visual NÃO altera regras de segurança
-- [ ] Critério: dois revendedores, marcas e domínios diferentes, empresas totalmente isoladas
+## FASE 3 — Multi-tenancy e White Label [~] 3A (back-end) PRONTA · 3B (painéis) PENDENTE
+Decisão: docs/decisions/0005-multi-tenancy.md · Validação 28/11/2026: 119 testes back-end verdes (63 novos da 3A)
+- [x] 1 Proprietário principal (administrador da plataforma vê e gerencia tudo)
+- [x] 2 Revendedores (API; criar/alterar e limites só pela plataforma)
+- [x] 3 Empresas (API; revendedor cria/suspende; empresa edita só dados cadastrais)
+- [x] 4 Filiais (API; matriz única; código único por empresa)
+- [x] 5 Domínios personalizados (revendedor cadastra; só a plataforma verifica)
+- [x] 6 Marcas independentes · [x] 7 Logotipos (PNG/JPG/WebP, SVG recusado) · [x] 8 Cores (hex + contraste AA) · [x] 9 Temas (padrão claro/escuro/sistema) · [x] 10 Configurações de marca
+- [x] 11 Resolução do revendedor pelo domínio (só domínio verificado de revendedor ativo)
+- [x] 12 Resolução do tenant autenticado (+ bloqueio de conta de outro domínio e de empresa/revendedor suspenso)
+- [x] 13 Permissões administrativas (branches.view/manage; escopo por nível)
+- [x] 14 Limites por empresa (usuários, filiais) · [x] 15 Limites por revendedor (empresas)
+- [x] 16 Auditoria (alterações de revendedor/empresa/filial/domínio/marca registradas)
+- [x] TenantContext + middleware ResolveTenancy (contexto único de empresa e revendedor)
+- [x] Isolamento: escopos Eloquent + PostgreSQL RLS (resellers, tenants, branches, domains, brands, audit_logs)
+- [~] RLS em execução: código pronto (`erp:db:app-role`, conexão `pgsql_owner`); FALTA ativar no .env (DB_APP_USERNAME/DB_APP_PASSWORD) e rodar `bash scripts/04-preparar-ambiente.sh`
+- [x] Testes: empresa não acessa outra (404) · RLS em SQL direto (com teste de mutação) · domínio · autorização · limites · campos protegidos
+- [ ] Painel do proprietário · [ ] Painel dos revendedores · [ ] Interface de personalização White Label (→ 3B)
+- [ ] Front-end aplicar a marca do domínio (GET /api/v1/brand) na tela de login e no tema (→ 3B)
+- [x] Regra: personalização visual NÃO altera regras de segurança
+- [~] Critério: dois revendedores, marcas e domínios diferentes, empresas totalmente isoladas — coberto por testes de API; falta validar pelos painéis (3B)
+- Fora do RLS (isolados na aplicação): users, roles/permissions, tokens — ver ADR 0005
 
 ## FASES 4–20 (Prompt Mestre) — todas [ ]
 4 White Label/revendedores (aprofundamento) · 5 Assinaturas e planos · 6 ERP central · 7 Estoque/compras/vendas · 8 Financeiro
@@ -61,7 +72,7 @@ Validação 28/11/2026: back-end 56/56 testes · front-end 50/50 testes · lint 
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim
-- Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (TLS na Fase 20) · [ ] backup · [ ] retenção/LGPD · [ ] gestão de segredos · [ ] proteção de arquivos (Fase 3: logotipos)
-- Testes: [x] unitários/integração/API/autorização · [ ] multi-tenant (Fase 3) · [ ] financeiros · [ ] fiscais · [ ] offline · [ ] carga · [ ] segurança · [~] interface
+- Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (TLS na Fase 20) · [ ] backup · [ ] retenção/LGPD · [ ] gestão de segredos · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
+- Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [ ] financeiros · [ ] fiscais · [ ] offline · [ ] carga · [ ] segurança · [~] interface
 - Documentação: [~] /docs/{architecture,database,api,security,integrations,deployment,modules,decisions} · [ ] guia de instalação · [ ] guia de desenvolvimento · [ ] guia de implantação · [ ] manual administrativo · [ ] manual de revendedores · [ ] dicionário de dados · [~] OpenAPI
 - Estrutura: [x] /backend→raiz Laravel (decisão registrada) · [ ] /mobile · [ ] /apps/* (fases 16–18)

@@ -58,6 +58,8 @@ ensure LOG_CHANNEL stack; ensure LOG_LEVEL debug
 ensure BCRYPT_ROUNDS 12
 # infraestrutura (o docker compose le estas mesmas variaveis)
 ensure DB_DATABASE erp_dev; ensure DB_USERNAME erp_user; ensure DB_PASSWORD RANDOM; ensure DB_PORT 5432
+# papel restrito da aplicacao (sem superusuario, sujeito ao RLS da Fase 3)
+ensure DB_APP_USERNAME erp_app; ensure DB_APP_PASSWORD RANDOM
 ensure REDIS_PASSWORD RANDOM; ensure REDIS_PORT 6379
 ensure RABBITMQ_USER erp_mq; ensure RABBITMQ_PASSWORD RANDOM; ensure RABBITMQ_VHOST erp
 ensure RABBITMQ_PORT 5672; ensure RABBITMQ_MANAGEMENT_PORT 15672; ensure RABBITMQ_HOST 127.0.0.1
@@ -97,8 +99,9 @@ fi
 
 echo "== 6/8 Migrations e permissoes =="
 php artisan config:clear >/dev/null
-php artisan migrate --force --no-interaction
-php artisan db:seed --class=RolesAndPermissionsSeeder --force --no-interaction
+php artisan migrate --database=pgsql_owner --force --no-interaction
+php artisan db:seed --database=pgsql_owner --class=RolesAndPermissionsSeeder --force --no-interaction
+php artisan erp:db:app-role --no-interaction
 
 echo "== 7/8 Dependencias do front-end =="
 if node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit((a>22||(a===22&&b>=12))?0:1)'; then

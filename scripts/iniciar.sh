@@ -26,7 +26,8 @@ if [ -f .run/api.pid ] && kill -0 "$(cat .run/api.pid)" 2>/dev/null; then
 elif porta_em_uso $PORT; then
   echo "ERRO: porta $PORT ocupada por outro processo:"; ss -tlnp | grep ":$PORT "; exit 1
 else
-  (cd "$BACKEND" && php artisan migrate --force --no-interaction >/dev/null 2>&1)
+  (cd "$BACKEND" && php artisan migrate --database=pgsql_owner --force --no-interaction >/dev/null) \
+    || { echo "ERRO nas migrations (rode: php artisan migrate --database=pgsql_owner)"; exit 1; }
   nohup bash -c "cd $BACKEND && exec php artisan serve --host=127.0.0.1 --port=$PORT" > .run/api.log 2>&1 &
   echo $! > .run/api.pid
 fi

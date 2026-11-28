@@ -1,6 +1,11 @@
 <?php
 
+use App\Modules\Shared\SharedServiceProvider;
+use App\Modules\Tenants\TenantsServiceProvider;
+use App\Providers\AppServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Modules\Shared\SharedServiceProvider::class,
+    AppServiceProvider::class,
+    SharedServiceProvider::class,
+    TenantsServiceProvider::class,
 ];

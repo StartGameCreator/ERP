@@ -502,6 +502,211 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
       x-rate-limit: '30,1'
+  /branches:
+    get:
+      tags:
+        - branches
+      summary: 'BranchController::index'
+      operationId: get_branches
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: branches.view
+    post:
+      tags:
+        - branches
+      summary: 'BranchController::store'
+      operationId: post_branches
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: branches.manage
+  '/branches/{id}':
+    get:
+      tags:
+        - branches
+      summary: 'BranchController::show'
+      operationId: get_branches_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: branches.view
+    patch:
+      tags:
+        - branches
+      summary: 'BranchController::update'
+      operationId: patch_branches_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: branches.manage
+    delete:
+      tags:
+        - branches
+      summary: 'BranchController::destroy'
+      operationId: delete_branches_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: branches.manage
+  /brand:
+    get:
+      tags:
+        - brand
+      summary: 'BrandController::current'
+      operationId: get_brand
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: '60,1'
   /health:
     get:
       tags:
@@ -690,6 +895,614 @@ paths:
           cookie: {}
         -
           bearer: {}
+  /resellers:
+    get:
+      tags:
+        - resellers
+      summary: 'ResellerController::index'
+      operationId: get_resellers
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: resellers.view
+    post:
+      tags:
+        - resellers
+      summary: 'ResellerController::store'
+      operationId: post_resellers
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: resellers.manage
+  '/resellers/{id}':
+    get:
+      tags:
+        - resellers
+      summary: 'ResellerController::show'
+      operationId: get_resellers_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: resellers.view
+    patch:
+      tags:
+        - resellers
+      summary: 'ResellerController::update'
+      operationId: patch_resellers_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: resellers.manage
+  '/resellers/{id}/brand':
+    get:
+      tags:
+        - resellers
+      summary: 'BrandController::show'
+      operationId: get_resellers_id_brand
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: brand.manage
+    put:
+      tags:
+        - resellers
+      summary: 'BrandController::update'
+      operationId: put_resellers_id_brand
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: brand.manage
+  '/resellers/{id}/brand/{asset}':
+    post:
+      tags:
+        - resellers
+      summary: 'BrandController::uploadAsset'
+      operationId: post_resellers_id_brand_asset
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        -
+          name: asset
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: brand.manage
+      x-rate-limit: '20,1'
+  '/resellers/{id}/domains':
+    get:
+      tags:
+        - resellers
+      summary: 'DomainController::index'
+      operationId: get_resellers_id_domains
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: brand.manage
+    post:
+      tags:
+        - resellers
+      summary: 'DomainController::store'
+      operationId: post_resellers_id_domains
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: brand.manage
+  '/resellers/{id}/domains/{domainId}':
+    patch:
+      tags:
+        - resellers
+      summary: 'DomainController::update'
+      operationId: patch_resellers_id_domains_domainId
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        -
+          name: domainId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: brand.manage
+    delete:
+      tags:
+        - resellers
+      summary: 'DomainController::destroy'
+      operationId: delete_resellers_id_domains_domainId
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        -
+          name: domainId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: brand.manage
+  /tenants:
+    get:
+      tags:
+        - tenants
+      summary: 'TenantController::index'
+      operationId: get_tenants
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: tenants.view
+    post:
+      tags:
+        - tenants
+      summary: 'TenantController::store'
+      operationId: post_tenants
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: tenants.manage
+  '/tenants/{id}':
+    get:
+      tags:
+        - tenants
+      summary: 'TenantController::show'
+      operationId: get_tenants_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: tenants.view
+    patch:
+      tags:
+        - tenants
+      summary: 'TenantController::update'
+      operationId: patch_tenants_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: tenants.manage
 components:
   securitySchemes:
     cookie:

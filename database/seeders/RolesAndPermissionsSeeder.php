@@ -13,6 +13,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'platform' => ['platform.manage' => 'Administrar a plataforma'],
         'resellers' => ['resellers.view' => 'Ver revendedores', 'resellers.manage' => 'Gerenciar revendedores'],
         'tenants' => ['tenants.view' => 'Ver empresas', 'tenants.manage' => 'Gerenciar empresas'],
+        'branches' => ['branches.view' => 'Ver filiais', 'branches.manage' => 'Gerenciar filiais'],
         'users' => ['users.view' => 'Ver usuários', 'users.manage' => 'Gerenciar usuários'],
         'roles' => ['roles.manage' => 'Gerenciar papéis e permissões'],
         'audit' => ['audit.view' => 'Ver auditoria'],
@@ -23,10 +24,10 @@ class RolesAndPermissionsSeeder extends Seeder
     private const ROLES = [
         'platform_admin' => ['Administrador da plataforma', 'platform', ['*']],
         'reseller_admin' => ['Administrador do revendedor', 'reseller',
-            ['resellers.view', 'tenants.view', 'tenants.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'brand.manage']],
+            ['resellers.view', 'tenants.view', 'tenants.manage', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'brand.manage']],
         'tenant_admin' => ['Administrador da empresa', 'tenant',
-            ['users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage']],
-        'manager' => ['Gerente', 'tenant', ['users.view', 'audit.view']],
+            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage']],
+        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view']],
         'employee' => ['Funcionário', 'tenant', []],
     ];
 

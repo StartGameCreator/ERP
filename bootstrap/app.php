@@ -3,6 +3,7 @@
 use App\Modules\Shared\Http\Middleware\AssignRequestId;
 use App\Modules\Shared\Http\Middleware\RequirePermission;
 use App\Modules\Shared\Support\ApiExceptions;
+use App\Modules\Tenants\Http\Middleware\ResolveTenancy;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->api(prepend: [AssignRequestId::class]);
+        $middleware->api(prepend: [AssignRequestId::class], append: [ResolveTenancy::class]);
         $middleware->alias(['permission' => RequirePermission::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

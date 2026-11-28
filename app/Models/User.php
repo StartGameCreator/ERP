@@ -8,6 +8,7 @@ use App\Modules\Identity\Models\Role;
 use App\Modules\Identity\Models\UserProfile;
 use App\Modules\Tenants\Models\Reseller;
 use App\Modules\Tenants\Models\Tenant;
+use App\Modules\Tenants\Services\TenancyLimits;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +33,28 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected ?Collection $permissionCodesCache = null;
 
+    /**
+     * Ao criar usuário de empresa, respeita o limite de usuários contratado.
+     * Usuário de empresa sempre carrega o revendedor da empresa (usado no login por domínio).
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if ($user->tenant_id !== null) {
+                $tenant = Tenant::withoutGlobalScopes()->find($user->tenant_id);
+                if ($tenant !== null) {
+                    app(TenancyLimits::class)->ensureCanAddUser($tenant);
+                }
+            }
+        });
+
+        static::saving(function (User $user) {
+            if ($user->tenant_id !== null && $user->isDirty('tenant_id')) {
+                $user->reseller_id = Tenant::withoutGlobalScopes()->whereKey($user->tenant_id)->value('reseller_id');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -50,10 +73,25 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->attributes['email'] = mb_strtolower(trim($value));
     }
 
-    public function profile(): HasOne { return $this->hasOne(UserProfile::class); }
-    public function reseller(): BelongsTo { return $this->belongsTo(Reseller::class); }
-    public function tenant(): BelongsTo { return $this->belongsTo(Tenant::class); }
-    public function roles(): BelongsToMany { return $this->belongsToMany(Role::class, 'user_roles'); }
+    public function profile(): HasOne
+    {
+        return $this->hasOne(UserProfile::class);
+    }
+
+    public function reseller(): BelongsTo
+    {
+        return $this->belongsTo(Reseller::class);
+    }
+
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'user_roles');
+    }
 
     public function hasMfa(): bool
     {
