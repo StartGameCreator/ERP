@@ -4,6 +4,7 @@ namespace App\Modules\Identity\Notifications;
 
 use App\Models\User;
 use App\Modules\Tenants\Services\BrandLinks;
+use App\Modules\Tenants\Services\BrandMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -32,11 +33,14 @@ class UserInvitation extends Notification implements ShouldQueue
     {
         $days = intdiv((int) config('erp.invitation_expire'), 1440);
 
-        return (new MailMessage)
-            ->subject('Você foi convidado(a) para o sistema')
+        $brand = app(BrandMail::class)->brandFor($notifiable)['name'];
+        $message = (new MailMessage)
+            ->subject("Convite para acessar {$brand}")
             ->greeting("Olá, {$notifiable->name}!")
-            ->line("{$this->invitedBy} convidou você para acessar o sistema.")
+            ->line("{$this->invitedBy} convidou você para acessar {$brand}.")
             ->action('Criar minha senha', $this->acceptUrl($notifiable))
             ->line("O convite vale por {$days} dias. Se você não esperava este e-mail, ignore-o.");
+
+        return app(BrandMail::class)->apply($message, $notifiable);
     }
 }

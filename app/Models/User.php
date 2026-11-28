@@ -6,6 +6,8 @@ use App\Modules\Audit\Concerns\Auditable;
 use App\Modules\Identity\Models\Permission;
 use App\Modules\Identity\Models\Role;
 use App\Modules\Identity\Models\UserProfile;
+use App\Modules\Identity\Notifications\ResetPasswordNotification;
+use App\Modules\Identity\Notifications\VerifyEmailNotification;
 use App\Modules\Tenants\Models\Reseller;
 use App\Modules\Tenants\Models\Tenant;
 use App\Modules\Tenants\Services\TenancyLimits;
@@ -91,6 +93,18 @@ class User extends Authenticatable implements MustVerifyEmail
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'user_roles');
+    }
+
+    /** Redefinição de senha com a marca e o domínio do revendedor. */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
+
+    /** Confirmação de e-mail com a marca do revendedor. */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailNotification);
     }
 
     public function hasMfa(): bool

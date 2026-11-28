@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Modules\Identity\Notifications\ResetPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -22,7 +22,7 @@ class PasswordTest extends TestCase
         $this->postJson('/api/v1/auth/forgot-password', ['email' => 'ana@example.com'])->assertOk();
         $this->postJson('/api/v1/auth/forgot-password', ['email' => 'ninguem@example.com'])->assertOk();
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, ResetPasswordNotification::class);
         Notification::assertCount(1);
     }
 
