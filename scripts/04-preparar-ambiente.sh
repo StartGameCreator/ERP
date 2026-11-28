@@ -102,6 +102,8 @@ php artisan config:clear >/dev/null
 php artisan migrate --database=pgsql_owner --force --no-interaction
 php artisan db:seed --database=pgsql_owner --class=RolesAndPermissionsSeeder --force --no-interaction
 php artisan erp:db:app-role --no-interaction
+# arquivos publicos (logotipos das marcas); link relativo vale no host e no Docker
+mkdir -p storage/app/public; [ -e public/storage ] || ln -s ../storage/app/public public/storage
 
 echo "== 7/8 Dependencias do front-end =="
 if node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit((a>22||(a===22&&b>=12))?0:1)'; then

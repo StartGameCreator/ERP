@@ -36,3 +36,6 @@ erp_dev
 # Playwright
 /frontend/test-results/
 /frontend/playwright-report/
+
+# Link para storage/app/public (criado pelos scripts)
+/public/storage

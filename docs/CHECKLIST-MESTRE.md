@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3A ✔ (falta ativar RLS no .env) → **Fase 3B (painéis)** → Fase 4 … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3A ✔ + 3B ✔ (falta ativar RLS no .env e conferir no navegador) → **Fase 4** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -43,7 +43,7 @@ Validação 28/11/2026: back-end 56/56 testes · front-end 50/50 testes · lint 
 - [x] Commit limpo do repositório (branch ambiente/docker-e-marca)
 - [ ] Atualizar symfony/http-kernel, mailer e routing (5 avisos do `composer audit`)
 
-## FASE 3 — Multi-tenancy e White Label [~] 3A (back-end) PRONTA · 3B (painéis) PENDENTE
+## FASE 3 — Multi-tenancy e White Label [~] 3A e 3B PRONTAS · falta ativar RLS no .env e validar no navegador com usuário real
 Decisão: docs/decisions/0005-multi-tenancy.md · Validação 28/11/2026: 119 testes back-end verdes (63 novos da 3A)
 - [x] 1 Proprietário principal (administrador da plataforma vê e gerencia tudo)
 - [x] 2 Revendedores (API; criar/alterar e limites só pela plataforma)
@@ -60,10 +60,13 @@ Decisão: docs/decisions/0005-multi-tenancy.md · Validação 28/11/2026: 119 te
 - [x] Isolamento: escopos Eloquent + PostgreSQL RLS (resellers, tenants, branches, domains, brands, audit_logs)
 - [~] RLS em execução: código pronto (`erp:db:app-role`, conexão `pgsql_owner`); FALTA ativar no .env (DB_APP_USERNAME/DB_APP_PASSWORD) e rodar `bash scripts/04-preparar-ambiente.sh`
 - [x] Testes: empresa não acessa outra (404) · RLS em SQL direto (com teste de mutação) · domínio · autorização · limites · campos protegidos
-- [ ] Painel do proprietário · [ ] Painel dos revendedores · [ ] Interface de personalização White Label (→ 3B)
-- [ ] Front-end aplicar a marca do domínio (GET /api/v1/brand) na tela de login e no tema (→ 3B)
+- [x] Painel do proprietário (Revendedores: criar, limites, suspender; marca e domínios de qualquer revendedor; verificar domínio)
+- [x] Painel dos revendedores (Empresas: criar, suspender, limites · Filiais · Marca)
+- [x] Interface de personalização White Label (cores com prévia e contraste AA, tema padrão, logotipo/favicon, domínios)
+- [x] Painel da empresa (Minha empresa: só dados cadastrais · Filiais)
+- [x] Front-end aplica a marca do domínio (GET /api/v1/brand): cores, título, favicon, logotipo e tema padrão; sem revendedor, marca padrão
 - [x] Regra: personalização visual NÃO altera regras de segurança
-- [~] Critério: dois revendedores, marcas e domínios diferentes, empresas totalmente isoladas — coberto por testes de API; falta validar pelos painéis (3B)
+- [~] Critério: dois revendedores, marcas e domínios diferentes, empresas totalmente isoladas — coberto por testes de API e de telas (77 front); falta conferir no navegador com usuários reais
 - Fora do RLS (isolados na aplicação): users, roles/permissions, tokens — ver ADR 0005
 
 ## FASES 4–20 (Prompt Mestre) — todas [ ]

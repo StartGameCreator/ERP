@@ -1,0 +1,27 @@
+import type { ReactNode } from 'react'
+import { cn } from '../../lib/cn'
+
+type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent'
+
+const tones: Record<Tone, string> = {
+  neutral: 'bg-surface-2 text-muted',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
+  danger: 'bg-danger-soft text-danger',
+  accent: 'bg-accent-soft text-accent',
+}
+
+export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+  return <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', tones[tone])}>{children}</span>
+}
+
+const statusLabels: Record<string, [string, Tone]> = {
+  active: ['Ativo', 'success'],
+  suspended: ['Suspenso', 'danger'],
+  inactive: ['Inativa', 'neutral'],
+}
+
+export function StatusBadge({ status }: { status: string }) {
+  const [label, tone] = statusLabels[status] ?? [status, 'neutral']
+  return <Badge tone={tone}>{label}</Badge>
+}

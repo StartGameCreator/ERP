@@ -18,7 +18,9 @@ if [ "${ERP_BOOTSTRAP:-0}" = "1" ]; then
     echo "$lock" > vendor/.lockhash
   fi
 fi
-mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache storage/app/public
+# Arquivos públicos (logotipos das marcas). Link relativo: vale no host e no contêiner.
+[ -e public/storage ] || ln -s ../storage/app/public public/storage
 php artisan config:clear >/dev/null
 
 if [ "${ERP_BOOTSTRAP:-0}" = "1" ]; then

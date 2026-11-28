@@ -12,7 +12,9 @@ interface SidebarContentProps {
 
 export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
   const user = useAuthStore((s) => s.user)
-  const items = navItems.filter((item) => !item.permission || can(user, item.permission))
+  const items = navItems.filter(
+    (item) => (!item.permission || can(user, item.permission)) && (!item.visible || (user !== null && item.visible(user))),
+  )
 
   return (
     <div className="flex h-full flex-col gap-2 p-2">

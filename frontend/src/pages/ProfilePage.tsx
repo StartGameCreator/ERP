@@ -1,21 +1,10 @@
-import type { ReactNode } from 'react'
 import { PageHeader } from '../components/ui/PageHeader'
+import { Section } from '../components/ui/Section'
 import { DevicesPanel } from '../features/profile/DevicesPanel'
 import { MfaPanel } from '../features/profile/MfaPanel'
 import { PasswordForm } from '../features/profile/PasswordForm'
 import { ProfileForm } from '../features/profile/ProfileForm'
 import { SessionsPanel } from '../features/profile/SessionsPanel'
-
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="rounded-card border border-line bg-surface p-5 shadow-card">
-      <h2 className="text-base font-semibold">{title}</h2>
-      {description && <p className="mb-4 text-sm text-muted">{description}</p>}
-      {!description && <div className="mb-4" />}
-      {children}
-    </section>
-  )
-}
 
 export default function ProfilePage() {
   return (
