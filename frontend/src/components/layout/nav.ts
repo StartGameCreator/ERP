@@ -1,4 +1,4 @@
-import { Boxes, Building2, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, BookOpen, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -32,6 +32,14 @@ export const navItems: NavItem[] = [
   { to: '/sales/quotes', label: 'Orçamentos', icon: FileSignature, permission: 'sales.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
   { to: '/sales/orders', label: 'Pedidos de venda', icon: ShoppingCart, permission: 'sales.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
   { to: '/purchases', label: 'Compras', icon: Truck, permission: 'purchases.view', visible: (u) => u.tenant_id !== null && u.modules.includes('estoque') },
+  // Financeiro (Fase 8): usuário de empresa com o módulo "financeiro" no plano.
+  { to: '/finance/receivables', label: 'Contas a receber', icon: ArrowDownToLine, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
+  { to: '/finance/payables', label: 'Contas a pagar', icon: ArrowUpFromLine, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
+  { to: '/finance/accounts', label: 'Contas e caixa', icon: Landmark, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
+  { to: '/finance/cash', label: 'Caixa', icon: Landmark, permission: 'cash.operate', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') && !u.permissions.includes('finance.view') && !u.permissions.includes('*') },
+  { to: '/finance/cash-flow', label: 'Fluxo de caixa', icon: ChartNoAxesColumn, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
+  { to: '/finance/reconciliation', label: 'Conciliação', icon: FileCheck2, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
+  { to: '/finance/settings', label: 'Plano de contas', icon: BookOpen, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
   // Cobrança: quem vende (plataforma/revendedor) e quem compra (revendedor/empresa).
   { to: '/billing/plans', label: 'Planos', icon: Package, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/subscriptions', label: 'Assinaturas', icon: CreditCard, permission: 'billing.manage', visible: (u) => u.tenant_id === null },

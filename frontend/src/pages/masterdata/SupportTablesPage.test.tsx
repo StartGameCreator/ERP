@@ -20,6 +20,7 @@ describe('tabelas de apoio', () => {
         categories: [{ id: 'c1', name: 'Padaria', parent_id: null, active: true }, { id: 'c2', name: 'Pães', parent_id: 'c1', active: true }],
         'payment-methods': [{ id: 'm1', name: 'Pix', type: 'pix', active: true }],
         'payment-terms': [{ id: 't1', name: '30/60', installments: [30, 60], active: false }],
+        'finance/categories': [],
       })[resource] as never,
     )
   })

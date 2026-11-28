@@ -79,7 +79,7 @@ export const saveProduct = (input: ProductInput, id?: string) => save<Product>('
 export const deleteProduct = (id: string) => remove('/products', id)
 
 // Tabelas de apoio (genérico)
-export type SupportResource = 'units' | 'categories' | 'payment-methods' | 'payment-terms'
+export type SupportResource = 'units' | 'categories' | 'payment-methods' | 'payment-terms' | 'finance/categories'
 export async function listSupport<T>(resource: SupportResource): Promise<T[]> {
   return (await request<T[]>({ method: 'get', url: `/${resource}` })).data
 }

@@ -23,7 +23,8 @@ class FinancialCategoryController extends SupportTableController
         $tenantId = app(TenantContext::class)->tenantId();
 
         return [
-            'type' => [$record?->getAttribute('system_key') ? 'prohibited' : 'required', Rule::in(['income', 'expense'])],
+            // Categoria do sistema não muda de tipo (a geração automática depende dele).
+            'type' => ['required', Rule::in($record?->getAttribute('system_key') ? [$record->getAttribute('type')] : ['income', 'expense'])],
             'name' => ['required', 'string', 'max:80'],
             'parent_id' => ['nullable', 'uuid', Rule::exists('financial_categories', 'id')->where('tenant_id', $tenantId)->whereNull('parent_id'), Rule::notIn(array_filter([$record?->getKey()]))],
             'active' => ['boolean'],

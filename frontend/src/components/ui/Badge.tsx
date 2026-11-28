@@ -36,6 +36,11 @@ const statusLabels: Record<string, [string, Tone]> = {
   converted: ['Virou pedido', 'accent'],
   sent: ['Enviado', 'accent'],
   received: ['Recebido', 'success'],
+  partial: ['Parcial', 'accent'],
+  closed: ['Fechado', 'neutral'],
+  matched: ['Conciliado', 'success'],
+  unmatched: ['Pendente', 'warning'],
+  ignored: ['Ignorado', 'neutral'],
 }
 
 export function StatusBadge({ status }: { status: string }) {

@@ -86,4 +86,13 @@ class AccountsAndCashTest extends FinanceTestCase
         $this->postJson('/api/v1/finance/cash-sessions', ['account_id' => $this->cash->id])->assertCreated();
         $this->settle($this->title(), ['principal_cents' => 100])->assertStatus(403);
     }
+
+    public function test_categoria_do_sistema_muda_o_nome_mas_nao_o_tipo(): void
+    {
+        $sales = $this->category('sales');
+
+        $this->putJson("/api/v1/finance/categories/{$sales}", ['name' => 'Vendas de balcão', 'type' => 'income'])->assertOk()->assertJsonPath('data.name', 'Vendas de balcão');
+        $this->putJson("/api/v1/finance/categories/{$sales}", ['name' => 'Vendas', 'type' => 'expense'])->assertStatus(422);
+        $this->deleteJson("/api/v1/finance/categories/{$sales}")->assertStatus(422);
+    }
 }

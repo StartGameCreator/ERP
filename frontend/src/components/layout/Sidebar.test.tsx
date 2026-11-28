@@ -72,4 +72,15 @@ describe('menu lateral por nível de acesso', () => {
     const withModule = { ...tenantUser(['stock.view', 'sales.view', 'purchases.view']), modules: ['estoque'] }
     expect(links(renderNav(withModule))).toEqual(expect.arrayContaining(['Estoque', 'Orçamentos', 'Pedidos de venda', 'Compras']))
   })
+
+  it('financeiro completo para quem tem finance.view e o módulo', () => {
+    const user = { ...tenantUser(['finance.view']), modules: ['financeiro'] }
+    expect(links(renderNav(user))).toEqual(expect.arrayContaining(['Contas a receber', 'Contas a pagar', 'Contas e caixa', 'Fluxo de caixa', 'Conciliação', 'Plano de contas']))
+  })
+
+  it('operador de caixa vê só "Caixa"', () => {
+    const links_ = links(renderNav({ ...tenantUser(['cash.operate']), modules: ['financeiro'] }))
+    expect(links_).toContain('Caixa')
+    expect(links_).not.toContain('Contas a receber')
+  })
 })

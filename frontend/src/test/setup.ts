@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
+
+// findBy*/waitFor esperam até 5 s (padrão 1 s): em máquina carregada as respostas simuladas demoram mais.
+configure({ asyncUtilTimeout: 5000 })
 
 // jsdom não implementa <dialog>.showModal/close nem matchMedia.
 if (typeof HTMLDialogElement !== 'undefined') {

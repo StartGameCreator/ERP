@@ -24,5 +24,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // Testes de tela digitam como uma pessoa (user-event); numa máquina carregada passam dos 5 s padrão.
+    testTimeout: 15_000,
   },
 })
