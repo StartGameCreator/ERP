@@ -51,6 +51,9 @@ export interface Domain {
   is_primary: boolean
   verified: boolean
   verified_at: string | null
+  last_checked_at: string | null
+  /** Registro DNS a criar enquanto o domínio não estiver verificado. */
+  verification: { type: 'TXT'; name: string; value: string } | null
 }
 
 export type ColorKey = 'accent' | 'accent_hover' | 'accent_fg' | 'accent_soft'

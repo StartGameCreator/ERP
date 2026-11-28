@@ -48,7 +48,7 @@ export default function BrandSettingsPage() {
         <Section title="Logotipo e favicon">
           <BrandAssets resellerId={resellerId} brand={query.data} />
         </Section>
-        <Section title="Domínios" description="Endereços que abrem o sistema com esta marca. Aponte o DNS do domínio para o servidor antes de pedir a verificação.">
+        <Section title="Domínios" description="Endereços que abrem o sistema com esta marca. Aponte o domínio para o servidor e crie o registro TXT de verificação; a conferência também é automática, a cada hora.">
           <DomainsPanel resellerId={resellerId} isPlatform={isPlatform} />
         </Section>
       </div>

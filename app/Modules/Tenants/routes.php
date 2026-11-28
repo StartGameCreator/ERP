@@ -22,6 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('{id}/domains', [DomainController::class, 'store']);
             Route::patch('{id}/domains/{domainId}', [DomainController::class, 'update'])->whereUuid('domainId');
             Route::delete('{id}/domains/{domainId}', [DomainController::class, 'destroy'])->whereUuid('domainId');
+            Route::post('{id}/domains/{domainId}/verify', [DomainController::class, 'verify'])->whereUuid('domainId')->middleware('throttle:10,1');
 
             Route::get('{id}/brand', [BrandController::class, 'show']);
             Route::put('{id}/brand', [BrandController::class, 'update']);

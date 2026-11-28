@@ -7,6 +7,7 @@ use App\Modules\Tenants\Models\Brand;
 use App\Modules\Tenants\Models\Domain;
 use App\Modules\Tenants\Models\Reseller;
 use App\Modules\Tenants\Models\Tenant;
+use App\Modules\Tenants\Services\DomainVerifier;
 use Illuminate\Support\Facades\Storage;
 
 /** Formato público (JSON) das entidades de multi-tenancy. */
@@ -66,6 +67,13 @@ class TenancyPresenter
             'is_primary' => $domain->is_primary,
             'verified' => $domain->verified_at !== null,
             'verified_at' => $domain->verified_at?->toIso8601String(),
+            'last_checked_at' => $domain->last_checked_at?->toIso8601String(),
+            // Instruções de DNS enquanto o domínio não estiver verificado.
+            'verification' => $domain->verified_at === null ? [
+                'type' => 'TXT',
+                'name' => DomainVerifier::recordName($domain),
+                'value' => DomainVerifier::recordValue($domain),
+            ] : null,
         ];
     }
 

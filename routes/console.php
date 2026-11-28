@@ -5,3 +5,4 @@ use Illuminate\Support\Facades\Schedule;
 
 // Agendador (rodando via `php artisan schedule:work` em dev ou cron `schedule:run` em produção).
 Schedule::job(new PurgeExpiredTokensJob)->name('purge-expired-tokens')->dailyAt('03:00');
+Schedule::command('erp:domains:verify')->hourly()->withoutOverlapping();

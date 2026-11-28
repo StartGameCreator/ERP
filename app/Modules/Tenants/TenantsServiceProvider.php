@@ -2,6 +2,8 @@
 
 namespace App\Modules\Tenants;
 
+use App\Modules\Tenants\Contracts\DnsResolver;
+use App\Modules\Tenants\Services\SystemDnsResolver;
 use App\Modules\Tenants\Support\TenantContext;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -13,6 +15,7 @@ class TenantsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+        $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
     }
 
     public function boot(): void

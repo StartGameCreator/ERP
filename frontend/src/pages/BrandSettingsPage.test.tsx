@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchBrand, listDomains, updateBrand, updateDomain, uploadBrandAsset } from '../features/tenancy/api'
+import { fetchBrand, listDomains, updateBrand, updateDomain, uploadBrandAsset, verifyDomain } from '../features/tenancy/api'
 import type { BrandSettings } from '../features/tenancy/types'
 import { platformUser, RESELLER_ID, resellerUser } from '../test/fixtures'
 import { renderWithProviders } from '../test/render'
@@ -10,7 +10,7 @@ import BrandSettingsPage from './BrandSettingsPage'
 
 vi.mock('../features/tenancy/api', () => ({
   fetchBrand: vi.fn(), updateBrand: vi.fn(), uploadBrandAsset: vi.fn(),
-  listDomains: vi.fn(), createDomain: vi.fn(), updateDomain: vi.fn(), deleteDomain: vi.fn(),
+  listDomains: vi.fn(), createDomain: vi.fn(), updateDomain: vi.fn(), deleteDomain: vi.fn(), verifyDomain: vi.fn(),
 }))
 
 const brand: BrandSettings = {
@@ -33,7 +33,13 @@ describe('personalização da marca', () => {
     vi.mocked(updateBrand).mockReset().mockResolvedValue(brand)
     vi.mocked(uploadBrandAsset).mockReset().mockResolvedValue(brand)
     vi.mocked(updateDomain).mockReset()
-    vi.mocked(listDomains).mockReset().mockResolvedValue([{ id: 'd1', hostname: 'erp.lojaazul.com.br', is_primary: true, verified: false, verified_at: null }])
+    vi.mocked(verifyDomain).mockReset()
+    vi.mocked(listDomains).mockReset().mockResolvedValue([
+      {
+        id: 'd1', hostname: 'erp.lojaazul.com.br', is_primary: true, verified: false, verified_at: null, last_checked_at: null,
+        verification: { type: 'TXT', name: '_erp-verify.erp.lojaazul.com.br', value: 'erp-verify=abc123' },
+      },
+    ])
   })
 
   it('revendedor abre a própria marca e salva cores em maiúsculas', async () => {
@@ -77,6 +83,19 @@ describe('personalização da marca', () => {
     const table = await screen.findByRole('table', { name: 'Domínios' })
     expect(within(table).getByText('Aguardando verificação')).toBeInTheDocument()
     expect(within(table).queryByRole('button', { name: 'Marcar como verificado' })).not.toBeInTheDocument()
+  })
+
+  it('mostra o registro DNS do domínio pendente e verifica pelo DNS', async () => {
+    vi.mocked(verifyDomain).mockResolvedValue({ id: 'd1', hostname: 'erp.lojaazul.com.br', is_primary: true, verified: true, verified_at: null, last_checked_at: null, verification: null })
+    const user = userEvent.setup()
+    renderPage()
+
+    const table = await screen.findByRole('table', { name: 'Domínios' })
+    expect(within(table).getByText('_erp-verify.erp.lojaazul.com.br')).toBeInTheDocument()
+    expect(within(table).getByText('erp-verify=abc123')).toBeInTheDocument()
+    await user.click(within(table).getByRole('button', { name: 'Verificar agora' }))
+
+    await waitFor(() => expect(verifyDomain).toHaveBeenCalledWith(RESELLER_ID, 'd1'))
   })
 
   it('plataforma abre a marca de um revendedor e verifica o domínio', async () => {

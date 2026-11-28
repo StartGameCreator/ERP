@@ -68,6 +68,9 @@ export async function createDomain(resellerId: string, input: { hostname: string
 export async function updateDomain(resellerId: string, domainId: string, input: { is_primary?: boolean; verified?: boolean }): Promise<Domain> {
   return (await request<Domain>({ method: 'patch', url: `/resellers/${resellerId}/domains/${domainId}`, data: input })).data
 }
+export async function verifyDomain(resellerId: string, domainId: string): Promise<Domain> {
+  return (await request<Domain>({ method: 'post', url: `/resellers/${resellerId}/domains/${domainId}/verify` })).data
+}
 export async function deleteDomain(resellerId: string, domainId: string): Promise<void> {
   await request({ method: 'delete', url: `/resellers/${resellerId}/domains/${domainId}` })
 }

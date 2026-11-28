@@ -5,6 +5,7 @@ namespace App\Modules\Tenants\Http\Controllers;
 use App\Modules\Shared\Support\ApiResponse;
 use App\Modules\Tenants\Models\Domain;
 use App\Modules\Tenants\Models\Reseller;
+use App\Modules\Tenants\Services\DomainVerifier;
 use App\Modules\Tenants\Support\TenancyPresenter;
 use App\Modules\Tenants\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -12,8 +13,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Domínios personalizados do revendedor. O revendedor cadastra; só a plataforma marca como
- * verificado — e só domínio verificado passa a identificar o revendedor (erp_resolve_domain).
+ * Domínios personalizados do revendedor. A posse é verificada por registro DNS TXT (verify ou
+ * agendador); a plataforma também pode marcar manualmente. Só domínio verificado identifica o
+ * revendedor (erp_resolve_domain).
  */
 class DomainController
 {
@@ -74,6 +76,20 @@ class DomainController
             $domain->save();
             $this->keepSinglePrimary($domain);
         });
+
+        return ApiResponse::success(TenancyPresenter::domain($domain));
+    }
+
+    /** Confere agora o registro TXT do domínio no DNS. */
+    public function verify(DomainVerifier $verifier, string $resellerId, string $domainId): JsonResponse
+    {
+        $domain = Reseller::findOrFail($resellerId)->domains()->findOrFail($domainId);
+
+        if (! $verifier->check($domain)) {
+            return ApiResponse::error('DOMAIN_NOT_VERIFIED', 'O registro de verificação ainda não foi encontrado no DNS. A propagação pode levar algumas horas.', 422, [
+                'record' => ['type' => 'TXT', 'name' => DomainVerifier::recordName($domain), 'value' => DomainVerifier::recordValue($domain)],
+            ]);
+        }
 
         return ApiResponse::success(TenancyPresenter::domain($domain));
     }
