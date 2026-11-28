@@ -733,6 +733,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
       x-rate-limit: '60,1'
+  /dashboard/reseller:
+    get:
+      tags:
+        - dashboard
+      summary: Closure
+      operationId: get_dashboard_reseller
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: tenants.view
   /health:
     get:
       tags:
@@ -1653,6 +1684,43 @@ paths:
         - tenants
       summary: 'TenantController::store'
       operationId: post_tenants
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: tenants.manage
+  /tenants/bulk-status:
+    post:
+      tags:
+        - tenants
+      summary: 'TenantController::bulkStatus'
+      operationId: post_tenants_bulk_status
       responses:
         200:
           description: Sucesso

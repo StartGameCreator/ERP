@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTenant, listResellers, listTenants, updateTenant } from '../features/tenancy/api'
+import { bulkTenantStatus, createTenant, listResellers, listTenants, updateTenant } from '../features/tenancy/api'
 import type { Tenant } from '../features/tenancy/types'
 import { ApiError } from '../lib/api'
 import { useToastStore } from '../stores/toastStore'
@@ -9,7 +9,7 @@ import { RESELLER_ID, resellerUser, TENANT_ID, tenantUser } from '../test/fixtur
 import { renderWithProviders } from '../test/render'
 import TenantsPage from './TenantsPage'
 
-vi.mock('../features/tenancy/api', () => ({ listTenants: vi.fn(), listResellers: vi.fn(), createTenant: vi.fn(), updateTenant: vi.fn() }))
+vi.mock('../features/tenancy/api', () => ({ listTenants: vi.fn(), listResellers: vi.fn(), createTenant: vi.fn(), updateTenant: vi.fn(), bulkTenantStatus: vi.fn() }))
 
 const padaria: Tenant = {
   id: TENANT_ID, reseller_id: RESELLER_ID, legal_name: 'Padaria Sol LTDA', trade_name: 'Padaria Sol', tax_id: '12345678000199',
@@ -87,5 +87,25 @@ describe('tela de empresas', () => {
 
     expect(await within(dialog).findByText('Informe só os números do CPF (11) ou CNPJ (14).')).toBeInTheDocument()
     expect(createTenant).not.toHaveBeenCalled()
+  })
+
+  it('suspende empresas selecionadas após confirmar', async () => {
+    vi.mocked(bulkTenantStatus).mockReset().mockResolvedValue(1)
+    const user = userEvent.setup()
+    renderWithProviders(<TenantsPage />, { user: resellerUser(['tenants.view', 'tenants.manage']) })
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Selecionar Padaria Sol' }))
+    await user.click(screen.getByRole('button', { name: 'Suspender selecionadas' }))
+    expect(bulkTenantStatus).not.toHaveBeenCalled()
+    await user.click(within(screen.getByRole('dialog', { name: 'Suspender empresas' })).getByRole('button', { name: 'Suspender' }))
+
+    await waitFor(() => expect(bulkTenantStatus).toHaveBeenCalledWith([TENANT_ID], 'suspended'))
+  })
+
+  it('a própria empresa não tem seleção em lote', async () => {
+    renderWithProviders(<TenantsPage />, { user: tenantUser(['tenants.view', 'tenants.manage']) })
+
+    await screen.findByRole('button', { name: 'Editar Padaria Sol' })
+    expect(screen.queryByRole('checkbox', { name: 'Selecionar Padaria Sol' })).not.toBeInTheDocument()
   })
 })

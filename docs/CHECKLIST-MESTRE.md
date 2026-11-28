@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3A ✔ + 3B ✔ (falta ativar RLS no .env e conferir no navegador) → **Fase 4** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ (falta conferir no navegador) → **Fase 5 (assinaturas e planos)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -43,7 +43,7 @@ Validação 28/11/2026: back-end 56/56 testes · front-end 50/50 testes · lint 
 - [x] Commit limpo do repositório (branch ambiente/docker-e-marca)
 - [ ] Atualizar symfony/http-kernel, mailer e routing (5 avisos do `composer audit`)
 
-## FASE 3 — Multi-tenancy e White Label [~] 3A e 3B PRONTAS · falta ativar RLS no .env e validar no navegador com usuário real
+## FASE 3 — Multi-tenancy e White Label [~] 3A e 3B PRONTAS · RLS ativo · falta conferir no navegador com usuários reais
 Decisão: docs/decisions/0005-multi-tenancy.md · Validação 28/11/2026: 119 testes back-end verdes (63 novos da 3A)
 - [x] 1 Proprietário principal (administrador da plataforma vê e gerencia tudo)
 - [x] 2 Revendedores (API; criar/alterar e limites só pela plataforma)
@@ -58,7 +58,7 @@ Decisão: docs/decisions/0005-multi-tenancy.md · Validação 28/11/2026: 119 te
 - [x] 16 Auditoria (alterações de revendedor/empresa/filial/domínio/marca registradas)
 - [x] TenantContext + middleware ResolveTenancy (contexto único de empresa e revendedor)
 - [x] Isolamento: escopos Eloquent + PostgreSQL RLS (resellers, tenants, branches, domains, brands, audit_logs)
-- [~] RLS em execução: código pronto (`erp:db:app-role`, conexão `pgsql_owner`); FALTA ativar no .env (DB_APP_USERNAME/DB_APP_PASSWORD) e rodar `bash scripts/04-preparar-ambiente.sh`
+- [x] RLS em execução: API, fila e agendador conectam como `erp_app` (sem superusuário) desde 28/11/2026
 - [x] Testes: empresa não acessa outra (404) · RLS em SQL direto (com teste de mutação) · domínio · autorização · limites · campos protegidos
 - [x] Painel do proprietário (Revendedores: criar, limites, suspender; marca e domínios de qualquer revendedor; verificar domínio)
 - [x] Painel dos revendedores (Empresas: criar, suspender, limites · Filiais · Marca)
@@ -69,8 +69,18 @@ Decisão: docs/decisions/0005-multi-tenancy.md · Validação 28/11/2026: 119 te
 - [~] Critério: dois revendedores, marcas e domínios diferentes, empresas totalmente isoladas — coberto por testes de API e de telas (77 front); falta conferir no navegador com usuários reais
 - Fora do RLS (isolados na aplicação): users, roles/permissions, tokens — ver ADR 0005
 
-## FASES 4–20 (Prompt Mestre) — todas [ ]
-4 White Label/revendedores (aprofundamento) · 5 Assinaturas e planos · 6 ERP central · 7 Estoque/compras/vendas · 8 Financeiro
+## FASE 4 — White Label e revendedores (aprofundamento) [~] PRONTA EM CÓDIGO · falta conferir no navegador
+Escopo definido com o usuário em 28/11/2026 (o texto original do Prompt Mestre não está disponível).
+- [x] Usuários: convidar (e-mail com link para criar a senha, 7 dias), editar, suspender (encerra acessos), reenviar convite; limite de usuários da empresa
+- [x] Papéis: de sistema (somente leitura) e personalizados por empresa/revendedor; nunca concede permissão que o usuário atual não tem; papel só no nível certo; sem alterar a si mesmo
+- [x] Verificação de domínio por registro DNS TXT (`_erp-verify.<domínio>`), na hora e de hora em hora (`erp:domains:verify`); verificação manual pela plataforma mantida
+- [x] E-mails com a marca do revendedor (remetente, responder-para, logotipo, cor) e links no domínio verificado: convite, redefinição de senha, confirmação de e-mail
+- [x] Painel do revendedor: empresas (ativas/suspensas/limite), usuários (convites pendentes), filiais, empresas a ≥80% do limite, acessos recentes; plataforma vê o total
+- [x] Suspensão/reativação de empresas em lote (com confirmação e auditoria)
+- [x] Testes: 41 back-end e 16 front-end novos (160 e 93 no total)
+
+## FASES 5–20 (Prompt Mestre) — todas [ ]
+5 Assinaturas e planos · 6 ERP central · 7 Estoque/compras/vendas · 8 Financeiro
 9 Motor fiscal · 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 

@@ -4,6 +4,7 @@ use App\Modules\Tenants\Http\Controllers\BranchController;
 use App\Modules\Tenants\Http\Controllers\BrandController;
 use App\Modules\Tenants\Http\Controllers\DomainController;
 use App\Modules\Tenants\Http\Controllers\ResellerController;
+use App\Modules\Tenants\Http\Controllers\ResellerDashboardController;
 use App\Modules\Tenants\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,7 +36,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/', [TenantController::class, 'store'])->middleware('permission:tenants.manage');
         Route::get('{id}', [TenantController::class, 'show'])->whereUuid('id')->middleware('permission:tenants.view');
         Route::patch('{id}', [TenantController::class, 'update'])->whereUuid('id')->middleware('permission:tenants.manage');
+        Route::post('bulk-status', [TenantController::class, 'bulkStatus'])->middleware('permission:tenants.manage');
     });
+
+    Route::get('dashboard/reseller', ResellerDashboardController::class)->middleware('permission:tenants.view');
 
     Route::prefix('branches')->group(function () {
         Route::get('/', [BranchController::class, 'index'])->middleware('permission:branches.view');

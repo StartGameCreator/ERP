@@ -87,6 +87,28 @@ class TenantController
         return ApiResponse::success(TenancyPresenter::tenant($tenant));
     }
 
+    /**
+     * Suspende ou reativa várias empresas de uma vez (revendedor/plataforma).
+     * Empresas fora do escopo são ignoradas; cada alteração entra na auditoria.
+     */
+    public function bulkStatus(Request $request): JsonResponse
+    {
+        abort_if($this->context->tenantId() !== null, 403);
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['uuid'],
+            'status' => ['required', Rule::in(['active', 'suspended'])],
+        ]);
+
+        $updated = 0;
+        Tenant::query()->whereIn('id', $data['ids'])->where('status', '!=', $data['status'])->each(function (Tenant $tenant) use ($data, &$updated) {
+            $tenant->update(['status' => $data['status']]);
+            $updated++;
+        });
+
+        return ApiResponse::success(['updated' => $updated]);
+    }
+
     /** @return array<string, array<int, mixed>> */
     private function rules(): array
     {

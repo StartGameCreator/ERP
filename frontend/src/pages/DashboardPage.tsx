@@ -6,9 +6,10 @@ import { DashboardCard } from '../components/ui/DashboardCard'
 import { PageHeader } from '../components/ui/PageHeader'
 import { resendVerification } from '../features/auth/api'
 import { listNotifications } from '../features/notifications/api'
+import { ResellerOverview } from '../features/tenancy/ResellerOverview'
 import { listDevices } from '../features/profile/api'
 import { toApiError } from '../lib/api'
-import { can } from '../lib/permissions'
+import { accessLevel, can } from '../lib/permissions'
 import { useAuthStore } from '../stores/authStore'
 import { toast } from '../stores/toastStore'
 import { AuditTable } from './AuditPage'
@@ -25,6 +26,8 @@ export default function DashboardPage() {
 
   if (!user) return null
   const showAudit = can(user, 'audit.view')
+  const level = accessLevel(user)
+  const showReseller = (level === 'reseller' || level === 'platform') && can(user, 'tenants.view')
 
   return (
     <>
@@ -71,6 +74,8 @@ export default function DashboardPage() {
           hint="Aplicativos com sessão ativa."
         />
       </div>
+
+      {showReseller && <ResellerOverview />}
 
       {showAudit && (
         <section className="mt-8" aria-label="Atividade recente">

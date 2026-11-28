@@ -91,3 +91,19 @@ export async function uploadBrandAsset(resellerId: string, asset: 'logo' | 'favi
   form.append('file', file)
   return (await request<BrandSettings>({ method: 'post', url: `/resellers/${resellerId}/brand/${asset}`, data: form })).data
 }
+
+// Painel do revendedor
+export interface ResellerDashboard {
+  reseller: { id: string; name: string; max_tenants: number | null } | null
+  tenants: { total: number; active: number; suspended: number; limit: number | null }
+  users: { total: number; active: number; invited: number }
+  branches: number
+  near_limit: Array<{ id: string; name: string; users: number; max_users: number | null; branches: number; max_branches: number | null }>
+  recent_logins: Array<{ id: string; name: string; tenant: string | null; last_login_at: string | null }>
+}
+export async function fetchResellerDashboard(): Promise<ResellerDashboard> {
+  return (await request<ResellerDashboard>({ method: 'get', url: '/dashboard/reseller' })).data
+}
+export async function bulkTenantStatus(ids: string[], status: 'active' | 'suspended'): Promise<number> {
+  return (await request<{ updated: number }>({ method: 'post', url: '/tenants/bulk-status', data: { ids, status } })).data.updated
+}
