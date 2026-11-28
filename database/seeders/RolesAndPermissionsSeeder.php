@@ -21,6 +21,9 @@ class RolesAndPermissionsSeeder extends Seeder
         'brand' => ['brand.manage' => 'Gerenciar marca (White Label)'],
         'people' => ['people.view' => 'Ver pessoas (clientes, fornecedores)', 'people.manage' => 'Cadastrar pessoas e importar'],
         'products' => ['products.view' => 'Ver produtos, serviços e preços', 'products.manage' => 'Cadastrar produtos, categorias, unidades e preços'],
+        'stock' => ['stock.view' => 'Ver estoque e movimentos', 'stock.manage' => 'Ajustar estoque, inventário e transferências'],
+        'sales' => ['sales.view' => 'Ver orçamentos e pedidos de venda', 'sales.manage' => 'Criar, confirmar, faturar e devolver vendas'],
+        'purchases' => ['purchases.view' => 'Ver pedidos de compra', 'purchases.manage' => 'Criar, receber e devolver compras'],
         'billing' => ['billing.view' => 'Ver a própria assinatura e faturas', 'billing.manage' => 'Vender planos, assinaturas e dar baixa em faturas'],
     ];
 
@@ -29,9 +32,9 @@ class RolesAndPermissionsSeeder extends Seeder
         'reseller_admin' => ['Administrador do revendedor', 'reseller',
             ['resellers.view', 'tenants.view', 'tenants.manage', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'brand.manage', 'billing.view', 'billing.manage']],
         'tenant_admin' => ['Administrador da empresa', 'tenant',
-            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view', 'people.view', 'people.manage', 'products.view', 'products.manage']],
-        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view', 'people.view', 'people.manage', 'products.view', 'products.manage']],
-        'employee' => ['Funcionário', 'tenant', ['people.view', 'products.view']],
+            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage']],
+        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage']],
+        'employee' => ['Funcionário', 'tenant', ['people.view', 'products.view', 'stock.view', 'sales.view', 'sales.manage', 'purchases.view']],
     ];
 
     public function run(): void
