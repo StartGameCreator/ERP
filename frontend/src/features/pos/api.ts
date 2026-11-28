@@ -1,0 +1,54 @@
+import { request } from '../../lib/api'
+import type { FiscalDocumentRow } from '../fiscal/api'
+
+const data = async <T>(config: Parameters<typeof request>[0]) => (await request<T>(config)).data
+
+export interface PosLine {
+  product_id: string
+  code: string
+  name: string
+  barcode: string | null
+  unit: string | null
+  decimals: number
+  unit_price_cents: number
+  quantity: string
+  discount_cents: number
+  label_price_cents?: number
+  from_scale?: boolean
+}
+export interface PosBootstrap {
+  branches: Array<{ id: string; name: string; uf: string | null; nfce_ready: boolean }>
+  payment_methods: Array<{ id: string; name: string; type: string }>
+  cash_sessions: Array<{ id: string; account_id: string; account: { name: string; branch_id: string | null } | null; opened_at: string | null }>
+  requires_cash_session: boolean
+  fiscal: boolean
+  quick_products: PosLine[]
+}
+export interface PosSaleInput {
+  branch_id: string
+  cash_session_id: string | null
+  customer_document?: string
+  customer_name?: string
+  document?: 'nfce' | 'nfe' | 'none'
+  items: Array<{ product_id: string; quantity: string; discount_cents: number }>
+  payments: Array<{ payment_method_id: string; amount_cents: number }>
+}
+export interface PosReceipt {
+  id: string
+  number: number
+  invoiced_at: string | null
+  customer: { name: string | null; document: string | null }
+  items: Array<{ description: string; quantity: string; unit_price_cents: number; total_cents: number }>
+  subtotal_cents: number
+  discount_cents: number
+  taxes_added_cents: number
+  total_cents: number
+  payments: Array<{ method: string | null; type: string; amount_cents: number; change_cents: number }>
+  change_cents: number
+  document: FiscalDocumentRow | null
+  document_error: string | null
+}
+
+export const posBootstrap = () => data<PosBootstrap>({ method: 'GET', url: '/pos/bootstrap' })
+export const posLookup = (q: string) => data<PosLine[]>({ method: 'GET', url: '/pos/lookup', params: { q } })
+export const posSell = (input: PosSaleInput) => data<PosReceipt>({ method: 'POST', url: '/pos/sales', data: input })

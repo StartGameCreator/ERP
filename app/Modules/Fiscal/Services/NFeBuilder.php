@@ -53,7 +53,8 @@ class NFeBuilder
         $taxes = DB::table('document_taxes')->where('document_type', 'sales_order')->where('document_id', $order->id)->get()->groupBy('item_id');
         $customer = $order->customer;
         $homologation = $emitter->environment === 2;
-        $interstate = $customer->state !== null && $customer->state !== $branch->uf;
+        // NFC-e e venda do PDV são presenciais: operação interna.
+        $interstate = $model === 55 && $order->channel !== 'pos' && $customer->state !== null && $customer->state !== $branch->uf;
         $finalConsumer = (int) $customer->ie_indicator !== 1 || (bool) $customer->final_consumer;
 
         $make = new Make(EmitterService::SCHEMA);

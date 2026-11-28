@@ -19,4 +19,5 @@ Route::prefix('v1')->group(function () {
     Route::group([], base_path('app/Modules/Trade/routes.php'));
     Route::group([], base_path('app/Modules/Finance/routes.php'));
     Route::group([], base_path('app/Modules/Fiscal/routes.php'));
+    Route::group([], base_path('app/Modules/Pos/routes.php'));
 });

@@ -164,6 +164,14 @@ Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 00
 - [ ] Certificado A1 real + credenciamento na SEFAZ GO/DF + CSC (do lado do negócio) · instalar php8.4-soap no host
 - [ ] 9.5 Entradas XML · [ ] 9.6 Apurações · [ ] 9.7 SPED
 
+## PDV (antecipado a pedido do usuário) [~] PRIMEIRA VERSÃO ONLINE PRONTA EM CÓDIGO
+Decisão: docs/decisions/0014-pdv-frente-de-caixa.md
+- [x] Tela /pdv responsiva (celular, tablet, computador): leitor USB/Bluetooth, câmera, busca, atalhos, balança
+- [x] Venda com várias formas de pagamento e troco; caixa aberto; dinheiro no caixa e Pix/cartão a receber
+- [x] NFC-e por padrão (NF-e para cliente com CNPJ); venda não se perde se a nota falhar
+- [x] Testes: 10 back-end e 8 front-end novos
+- [ ] Offline com sincronização (Fase 18 — SEUPDV) · TEF/maquininha e Pix automático (Fase 10) · impressora térmica · PWA instalável
+
 ## FASES 10–20 (Prompt Mestre) — todas [ ]
 10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção

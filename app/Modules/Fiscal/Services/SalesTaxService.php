@@ -129,7 +129,7 @@ class SalesTaxService
     private function item(SalesOrder $order, SalesOrderItem $item, FiscalOperation $operation, Carbon $date, int $share, array $settings): array
     {
         try {
-            $context = $this->contexts->build($operation, $order->branch, $item->product, $order->customer, $date);
+            $context = $this->contexts->build($operation, $order->branch, $item->product, $order->customer, $date, $order->channel === 'pos');
         } catch (ValidationException $e) {
             return [['errors' => array_values(array_map(fn ($m) => $m[0], $e->errors()))], [], 0, null, array_values(array_map(fn ($m) => $m[0], $e->errors())), []];
         }

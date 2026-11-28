@@ -21,8 +21,11 @@ class FiscalContextBuilder
 
     public function __construct(private FiscalProfileService $profiles) {}
 
-    /** Destinatário: pessoa (cliente/fornecedor) ou, na transferência, outra filial da empresa. */
-    public function build(FiscalOperation $operation, Branch $branch, Product $product, Person|Branch $recipient, Carbon $date): FiscalContext
+    /**
+     * Destinatário: pessoa (cliente/fornecedor) ou, na transferência, outra filial da empresa.
+     * $presential: venda presencial no PDV — a operação é interna, na UF da loja, qualquer que seja o endereço do cliente.
+     */
+    public function build(FiscalOperation $operation, Branch $branch, Product $product, Person|Branch $recipient, Carbon $date, bool $presential = false): FiscalContext
     {
         $errors = [];
         $profile = $this->profiles->current($branch->tenant_id, $date);
@@ -45,6 +48,9 @@ class FiscalContextBuilder
         [$ufDestination, $type, $finalConsumer] = $recipient instanceof Branch
             ? [$recipient->uf, 'contributor', false]
             : $this->person($recipient);
+        if ($presential) {
+            $ufDestination = $branch->uf;
+        }
         if ($ufDestination === null) {
             $errors[$recipient instanceof Branch ? 'destination_branch_id' : 'person_id'] = 'Informe a UF do destinatário.';
         }

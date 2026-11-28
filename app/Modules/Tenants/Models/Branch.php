@@ -18,7 +18,7 @@ class Branch extends Model
     /** @use HasFactory<BranchFactory> */
     use Auditable, BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
-    protected $fillable = ['tenant_id', 'name', 'code', 'is_headquarters', 'address', 'status', 'cnpj', 'state_registration', 'municipal_registration', 'uf', 'city_ibge'];
+    protected $fillable = ['tenant_id', 'name', 'code', 'is_headquarters', 'address', 'status', 'cnpj', 'state_registration', 'municipal_registration', 'uf', 'city_ibge', 'pos_customer_id'];
 
     protected function casts(): array
     {

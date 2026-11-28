@@ -16,7 +16,7 @@ class SalesOrder extends Model
 {
     use Auditable, BelongsToTenant, HasUuids;
 
-    protected $fillable = ['tenant_id', 'branch_id', 'type', 'number', 'status', 'customer_id', 'price_table_id', 'payment_method_id', 'payment_term_id', 'quote_id', 'issue_date', 'valid_until', 'subtotal_cents', 'discount_cents', 'total_cents', 'notes', 'user_id', 'confirmed_at', 'invoiced_at', 'canceled_at', 'fiscal_operation_id'];
+    protected $fillable = ['tenant_id', 'branch_id', 'type', 'number', 'status', 'customer_id', 'price_table_id', 'payment_method_id', 'payment_term_id', 'quote_id', 'issue_date', 'valid_until', 'subtotal_cents', 'discount_cents', 'total_cents', 'notes', 'user_id', 'confirmed_at', 'invoiced_at', 'canceled_at', 'fiscal_operation_id', 'channel'];
 
     protected function casts(): array
     {

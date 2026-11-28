@@ -27,6 +27,7 @@ const FiscalRulesPage = lazy(() => import('./pages/fiscal/FiscalRulesPage'))
 const FiscalSimulatorPage = lazy(() => import('./pages/fiscal/FiscalSimulatorPage'))
 const FiscalDocumentsPage = lazy(() => import('./pages/fiscal/FiscalDocumentsPage'))
 const EmitterSettingsPage = lazy(() => import('./pages/fiscal/EmitterSettingsPage'))
+const PosPage = lazy(() => import('./pages/pos/PosPage'))
 const ReconciliationPage = lazy(() => import('./pages/finance/ReconciliationPage'))
 const TitlesPage = lazy(() => import('./pages/finance/TitlesPage'))
 const PeoplePage = lazy(() => import('./pages/masterdata/PeoplePage'))
@@ -66,6 +67,8 @@ export const routes: RouteObject[] = [
   {
     element: <RequireAuth />,
     children: [
+      // PDV em tela cheia (sem menu lateral), pensado para o celular.
+      { path: '/pdv', element: guarded('pos.sell', <PosPage />) },
       {
         element: <AppShell />,
         children: [

@@ -45,7 +45,7 @@ class SalesService
                 'status' => 'draft',
                 'user_id' => Auth::id(),
             ]);
-            $order->fill(array_intersect_key($data, array_flip(['branch_id', 'customer_id', 'price_table_id', 'payment_method_id', 'payment_term_id', 'issue_date', 'valid_until', 'notes', 'fiscal_operation_id'])));
+            $order->fill(array_intersect_key($data, array_flip(['branch_id', 'customer_id', 'price_table_id', 'payment_method_id', 'payment_term_id', 'issue_date', 'valid_until', 'notes', 'fiscal_operation_id', 'channel'])));
             $order->issue_date ??= now()->toDateString();
             $order->save();
 
@@ -105,7 +105,9 @@ class SalesService
                 $this->stock->move($item->product, $order->branch_id, 'out', 'sale_invoice', (string) $item->quantity, $item->product->cost_cents, $order, "Pedido {$order->number}");
             }
             $order->forceFill(['status' => 'invoiced', 'invoiced_at' => now()])->save();
-            $this->titles->fromSale($order); // contas a receber (módulo financeiro)
+            if ($order->channel !== 'pos') {
+                $this->titles->fromSale($order); // contas a receber (módulo financeiro); no PDV os títulos saem dos pagamentos
+            }
 
             return $order;
         });
