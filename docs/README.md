@@ -8,8 +8,6 @@ Linguagem simples primeiro; detalhes técnicos depois. Atualizado em 28/11/2026.
 |---|---|
 | Entender o sistema em 5 minutos | [Visão geral](#visão-geral) (abaixo) |
 | Ligar o sistema e cadastrar a primeira empresa | [Primeiros passos](guias/primeiros-passos.md) |
-| Saber o que significa CFOP, CST, ST, DIFAL… | [Glossário fiscal](guias/glossario-fiscal.md) |
-| Programar no projeto | [Guia de desenvolvimento](guias/desenvolvimento.md) |
 | Rodar em Docker | [Aplicação em Docker](guias/docker-app.md) |
 
 ## Manuais por módulo
@@ -21,7 +19,7 @@ Linguagem simples primeiro; detalhes técnicos depois. Atualizado em 28/11/2026.
 | [Estoque, vendas e compras](modules/estoque-vendas-compras.md) | Estoque por filial, orçamentos, pedidos, faturamento, compras, devoluções |
 | [Financeiro](modules/financeiro.md) | Contas a receber/pagar, baixas, caixa, contas, fluxo de caixa, conciliação |
 | [Fiscal](modules/fiscal.md) | Regime tributário, regras, cálculo de impostos, NF-e/NFC-e, notas de entrada |
-| [PDV — frente de caixa](modules/pdv.md) | Venda no balcão pelo celular ou computador, pagamento, troco, NFC-e |
+| PDV — frente de caixa | [ADR 0014](decisions/0014-pdv-frente-de-caixa.md) |
 | Planos e cobrança | [ADR 0006](decisions/0006-cobranca.md) |
 
 ## Visão geral

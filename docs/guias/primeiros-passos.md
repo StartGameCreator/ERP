@@ -64,7 +64,7 @@ Entre com o administrador da empresa.
 **Pelo PDV (loja)**
 
 1. Menu **PDV (frente de caixa)** → leia os produtos (leitor, câmera ou busca) → **Pagar** → escolha as formas de
-   pagamento → **Finalizar venda**. A NFC-e sai junto. Veja o [manual do PDV](../modules/pdv.md).
+   pagamento → **Finalizar venda**. A NFC-e sai junto.
 
 ## 5. Comprar
 

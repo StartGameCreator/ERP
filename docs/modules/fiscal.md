@@ -2,7 +2,7 @@
 
 Módulo do plano: **fiscal** (o *Regime tributário* aparece para qualquer empresa). Permissões: `fiscal.view`
 (consultar), `fiscal.manage` (regime, regras, emissor), `fiscal.issue` (emitir notas). UFs atendidas hoje:
-**Goiás (GO)** e **Distrito Federal (DF)**. Termos técnicos: veja o [glossário](../guias/glossario-fiscal.md).
+**Goiás (GO)** e **Distrito Federal (DF)**.
 
 > **Importante.** O sistema implementa o **mecanismo** (regras com vigência, cálculo, notas, créditos). Os
 > **parâmetros** (alíquotas, benefícios, MVA) precisam ser conferidos por um **contador**. Tudo que ainda não foi
