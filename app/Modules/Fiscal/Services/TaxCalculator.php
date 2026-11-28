@@ -104,7 +104,7 @@ class TaxCalculator
 
         $deferred = isset($icms['deferral_pct']) ? $this->pct($own, $icms['deferral_pct']) : 0;
         $amount = $own - $deferred;
-        $details = array_filter(['base_before_reduction_cents' => $base !== $gross ? $gross : null, 'reduction_pct' => $icms['base_reduction_pct'] ?? null, 'deferred_cents' => $deferred ?: null, 'ipi_in_base' => $gross !== $net ?: null]);
+        $details = array_filter(['base_before_reduction_cents' => $base !== $gross ? $gross : null, 'reduction_pct' => $icms['base_reduction_pct'] ?? null, 'deferred_cents' => $deferred ?: null, 'deferral_pct' => $deferred ? $icms['deferral_pct'] : null, 'ipi_in_base' => $gross !== $net ?: null]);
         $this->row('icms', $icms['code'], $base, $rate, $amount, $details, $icms['rule']['id'] ?? null);
         $this->memory[] = 'ICMS: base '.$this->money($base).($base !== $gross ? ' (redução de '.$this->rate($icms['base_reduction_pct']).' sobre '.$this->money($gross).')' : '')
             ." × {$this->rate($rate)} = {$this->money($own)}".($deferred ? ' − diferido '.$this->money($deferred).' = '.$this->money($amount) : '');

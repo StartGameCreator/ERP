@@ -10,6 +10,8 @@
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
+        "nfephp-org/sped-da": "^1.1",
+        "nfephp-org/sped-nfe": "^5.2",
         "pragmarx/google2fa": "^9.1",
         "symfony/yaml": "^8.1",
         "vladimir-yuldashev/laravel-queue-rabbitmq": "^15.0"

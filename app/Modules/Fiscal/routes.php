@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Fiscal\Http\Controllers\EmitterController;
+use App\Modules\Fiscal\Http\Controllers\FiscalDocumentController;
 use App\Modules\Fiscal\Http\Controllers\FiscalProfileController;
 use App\Modules\Fiscal\Http\Controllers\FiscalSettingsController;
 use App\Modules\Fiscal\Http\Controllers\OperationController;
@@ -45,4 +47,22 @@ Route::middleware(['auth:sanctum', 'module:fiscal'])->prefix('fiscal')->group(fu
     Route::get('settings', [FiscalSettingsController::class, 'show'])->middleware(['tenant', $view]);
     Route::put('settings', [FiscalSettingsController::class, 'update'])->middleware(['tenant', $manage]);
     Route::put('simples-credit-rates', [FiscalSettingsController::class, 'creditRate'])->middleware(['tenant', $manage]);
+});
+
+// Documentos eletrônicos (Fase 9.4): configuração do emissor por filial e notas (NF-e 55 / NFC-e 65).
+Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal'])->prefix('fiscal')->group(function () {
+    $view = 'permission:fiscal.view,fiscal.manage,fiscal.issue';
+    $manage = 'permission:fiscal.manage';
+    $issue = 'permission:fiscal.issue';
+
+    Route::get('emitters/{branchId}', [EmitterController::class, 'show'])->whereUuid('branchId')->middleware($view);
+    Route::put('emitters/{branchId}', [EmitterController::class, 'update'])->whereUuid('branchId')->middleware($manage);
+    Route::post('emitters/{branchId}/certificate', [EmitterController::class, 'certificate'])->whereUuid('branchId')->middleware($manage);
+    Route::post('emitters/{branchId}/test-certificate', [EmitterController::class, 'testCertificate'])->whereUuid('branchId')->middleware($manage);
+
+    Route::get('documents', [FiscalDocumentController::class, 'index'])->middleware($view);
+    Route::post('documents', [FiscalDocumentController::class, 'store'])->middleware($issue);
+    Route::get('documents/{id}', [FiscalDocumentController::class, 'show'])->whereUuid('id')->middleware($view);
+    Route::get('documents/{id}/xml', [FiscalDocumentController::class, 'xml'])->whereUuid('id')->middleware($view);
+    Route::get('documents/{id}/danfe', [FiscalDocumentController::class, 'danfe'])->whereUuid('id')->middleware($view);
 });

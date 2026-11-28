@@ -18,6 +18,7 @@ import { ProductPicker } from '../../features/trade/pickers'
 import { ReturnModal } from '../../features/trade/ReturnModal'
 import { listOperations } from '../../features/fiscal/api'
 import { DocumentTaxes } from '../../features/fiscal/DocumentTaxes'
+import { OrderDocuments } from '../../features/fiscal/OrderDocuments'
 import { toApiError } from '../../lib/api'
 import { centsToField, formatCents, parseMoney } from '../../lib/money'
 import { can } from '../../lib/permissions'
@@ -247,6 +248,7 @@ function SalesEditor({ type, doc }: { type: SalesType; doc?: SalesOrder }) {
           )}
         </Section>
 
+        {fiscalOn && doc?.status === 'invoiced' && doc.fiscal?.frozen_at && <OrderDocuments orderId={doc.id} canIssue={can(user, 'fiscal.issue')} />}
         {doc?.fiscal && <DocumentTaxes fiscal={doc.fiscal} items={doc.items} subtotal={doc.subtotal_cents} discount={doc.discount_cents} total={doc.total_cents} />}
 
         {doc && doc.returns.length > 0 && (

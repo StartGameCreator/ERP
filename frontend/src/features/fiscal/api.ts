@@ -1,4 +1,4 @@
-import { request } from '../../lib/api'
+import { http, request } from '../../lib/api'
 
 const data = async <T>(config: Parameters<typeof request>[0]) => (await request<T>(config)).data
 
@@ -132,4 +132,72 @@ export const saveCreditRate = (input: { period: string; rate: string }) => data<
 export const TAX_NAMES: Record<string, string> = {
   icms: 'ICMS', icms_st: 'ICMS-ST', fcp: 'FCP', fcp_st: 'FCP-ST', icms_sn_credit: 'Crédito ICMS (Simples)', difal: 'DIFAL', difal_fcp: 'FCP do destino',
   ipi: 'IPI', pis: 'PIS', cofins: 'COFINS', cbs: 'CBS', ibs_uf: 'IBS estadual', ibs_mun: 'IBS municipal',
+}
+
+// ---------------------------------------------------------------- Documentos eletrônicos (Fase 9.4)
+export interface Emitter {
+  branch_id: string
+  environment: 1 | 2
+  nfe_series: number
+  nfe_next_number: number
+  nfce_series: number
+  nfce_next_number: number
+  csc_id: string | null
+  has_csc: boolean
+  certificate: null | { subject: string | null; cnpj: string | null; valid_from: string | null; valid_until: string | null; days_left: number | null; expiring: boolean }
+  contingency: null | { type: number; reason: string | null; started_at: string | null }
+}
+export interface EmitterInput { nfe_series: number; nfe_next_number: number; nfce_series: number; nfce_next_number: number; csc_id: string | null; csc_token?: string }
+export type DocumentStatus = 'signed' | 'processing' | 'authorized' | 'rejected' | 'denied' | 'canceled' | 'contingency'
+export interface FiscalDocumentRow {
+  id: string
+  model: 55 | 65
+  series: number
+  number: number
+  access_key: string
+  environment: 1 | 2
+  status: DocumentStatus
+  status_label: string
+  source_type: string | null
+  source_id: string | null
+  recipient_name: string | null
+  total_cents: number
+  protocol: string | null
+  status_code: number | null
+  status_message: string | null
+  branch: { id: string; name: string | null }
+  issued_at: string | null
+  authorized_at: string | null
+  canceled_at: string | null
+}
+
+export const getEmitter = (branchId: string) => data<Emitter>({ method: 'GET', url: `/fiscal/emitters/${branchId}` })
+export const saveEmitter = (branchId: string, input: EmitterInput) => data<Emitter>({ method: 'PUT', url: `/fiscal/emitters/${branchId}`, data: input })
+export const uploadCertificate = (branchId: string, file: File, password: string) => {
+  const form = new FormData()
+  form.append('certificate', file)
+  form.append('password', password)
+  return data<Emitter>({ method: 'POST', url: `/fiscal/emitters/${branchId}/certificate`, data: form })
+}
+export const createTestCertificate = (branchId: string) => data<Emitter>({ method: 'POST', url: `/fiscal/emitters/${branchId}/test-certificate` })
+export const listDocuments = async (params: { status?: string; model?: number; sales_order_id?: string; page?: number } = {}) => {
+  const { data: rows, meta } = await request<FiscalDocumentRow[]>({ method: 'GET', url: '/fiscal/documents', params: Object.fromEntries(Object.entries(params).filter(([, v]) => v)) })
+  return { rows, pagination: meta.pagination }
+}
+export const issueDocument = (salesOrderId: string, model: 55 | 65) => data<FiscalDocumentRow>({ method: 'POST', url: '/fiscal/documents', data: { sales_order_id: salesOrderId, model } })
+/** Baixa o arquivo pela API (com a sessão) e abre/salva no navegador. */
+export async function openDocumentFile(id: string, kind: 'xml' | 'danfe', filename: string): Promise<void> {
+  const response = await http.get<Blob>(`/fiscal/documents/${id}/${kind}`, { responseType: 'blob' })
+  const url = URL.createObjectURL(response.data)
+  const link = document.createElement('a')
+  link.href = url
+  if (kind === 'xml') link.download = filename
+  else link.target = '_blank'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+/** Cor do selo de situação da nota. */
+export const STATUS_TONE: Record<DocumentStatus, 'neutral' | 'success' | 'warning' | 'danger' | 'accent'> = {
+  signed: 'accent', processing: 'warning', authorized: 'success', rejected: 'danger', denied: 'danger', canceled: 'neutral', contingency: 'warning',
 }
