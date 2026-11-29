@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { checkoutAppointments, createAppointment, createProfessional, getAvailability, getDay, getOnlineSettings, saveOnlineSettings, listBlocks, listProfessionals, listServices, saveHours, searchCustomers, setAppointmentStatus, zonedIso } from '../../features/agenda/api'
 import type { AgendaDay, Appointment, Professional } from '../../features/agenda/api'
+import { concludeByInsurance } from '../../features/clinic/api'
 import { listBranches } from '../../features/tenancy/api'
 import type { Branch } from '../../features/tenancy/types'
 import { TENANT_ID, tenantUser } from '../../test/fixtures'
@@ -17,6 +18,10 @@ vi.mock('../../features/agenda/api', async (original) => ({
   saveHours: vi.fn(), saveProfessionalServices: vi.fn(), listBlocks: vi.fn(), createBlock: vi.fn(), deleteBlock: vi.fn(), saveServiceDuration: vi.fn(), saveSlot: vi.fn(), getOnlineSettings: vi.fn(), saveOnlineSettings: vi.fn(), listAgendaUsers: vi.fn().mockResolvedValue([]),
 }))
 vi.mock('../../features/tenancy/api', () => ({ listBranches: vi.fn() }))
+vi.mock('../../features/clinic/api', async (original) => ({
+  ...(await original<typeof import('../../features/clinic/api')>()),
+  concludeByInsurance: vi.fn(), cardsOfPerson: vi.fn().mockResolvedValue([]), patientFromAppointment: vi.fn(),
+}))
 
 const TZ = 'America/Sao_Paulo'
 const at = (time: string) => zonedIso('2026-12-07', time, TZ)
@@ -73,6 +78,20 @@ describe('Agenda', () => {
     await user.click(within(pay).getByRole('button', { name: 'Dinheiro' }))
     await user.click(within(pay).getByRole('button', { name: 'Finalizar venda' }))
     await waitFor(() => expect(vi.mocked(checkoutAppointments).mock.calls[0][0]).toMatchObject({ appointment_ids: ['a1', 'a2'], cash_session_id: 'cx', document: 'none', payments: [{ payment_method_id: 'cash', amount_cents: 6500 }] }))
+  })
+
+  it('convênio sem coparticipação: conclui sem passar pelo caixa', async () => {
+    vi.mocked(getDay).mockResolvedValue({ ...day, professionals: [{ ...day.professionals[0], appointments: [appointment({ card_id: 'card', price_cents: 0, insurer_price_cents: 12000 })] }] })
+    vi.mocked(concludeByInsurance).mockResolvedValue({} as Awaited<ReturnType<typeof concludeByInsurance>>)
+    const clinicStaff = { ...tenantUser(['agenda.book', 'clinic.patients']), modules: ['agenda', 'clinicas'] }
+    const user = userEvent.setup()
+    renderWithProviders(<AgendaPage />, { user: clinicStaff })
+
+    await user.click(await screen.findByRole('button', { name: '10:00 Ana — Corte, Agendado' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Ana — Corte' })
+    expect(within(dialog).queryByRole('button', { name: /Cobrar/ })).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Concluir pelo convênio' }))
+    await waitFor(() => expect(vi.mocked(concludeByInsurance)).toHaveBeenCalledWith('a1'))
   })
 
   it('configuração: cadastra profissional e salva expediente com pausa', async () => {

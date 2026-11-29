@@ -7,6 +7,7 @@ const data = async <T>(config: Parameters<typeof request>[0]) => (await request<
 export type AppointmentStatus = 'booked' | 'confirmed' | 'arrived' | 'in_service' | 'done' | 'canceled' | 'no_show'
 export interface Appointment {
   id: string; branch_id: string; professional_id: string; product_id: string; customer_id: string | null; customer_name: string; customer_phone: string | null; customer_email?: string | null
+  card_id?: string | null; authorization?: string | null; insurer_price_cents?: number | null
   price_cents: number; status: AppointmentStatus; source: 'internal' | 'online'; notes: string | null; cancel_reason: string | null; sales_order_id: string | null
   service: string | null; starts_at: string; ends_at: string
 }
@@ -18,7 +19,7 @@ export interface AgendaDay {
 }
 export interface AgendaService { id: string; code: string; name: string; duration_minutes: number; price_cents: number }
 export interface AgendaCustomer { id: string; name: string; phone: string | null; document: string | null; email: string | null }
-export interface AppointmentInput { professional_id: string; product_id: string; starts_at: string; customer_id?: string | null; customer_name?: string; customer_phone?: string; customer_email?: string; notes?: string; price_cents?: number; outside_hours?: boolean }
+export interface AppointmentInput { professional_id: string; product_id: string; starts_at: string; customer_id?: string | null; customer_name?: string; customer_phone?: string; customer_email?: string; card_id?: string | null; authorization?: string; notes?: string; price_cents?: number; outside_hours?: boolean }
 export interface WorkingHour { weekday: number; starts: string; ends: string }
 export interface Professional { id: string; branch_id: string; user_id: string | null; name: string; color: string; active: boolean; online: boolean; position: number;
   council?: string | null; council_number?: string | null; council_uf?: string | null; specialty?: string | null; hours: WorkingHour[]; services: Array<{ product_id: string; duration_minutes: number | null; price_cents: number | null }> }

@@ -25,6 +25,7 @@ const AgendaPage = lazy(() => import('./pages/agenda/AgendaPage'))
 const AgendaSettingsPage = lazy(() => import('./pages/agenda/AgendaSettingsPage'))
 const PatientsPage = lazy(() => import('./pages/clinic/PatientsPage'))
 const PatientPage = lazy(() => import('./pages/clinic/PatientPage'))
+const InsurancePage = lazy(() => import('./pages/clinic/InsurancePage'))
 const PrintRecordPage = lazy(() => import('./pages/clinic/PrintRecordPage'))
 const PublicBookingPage = lazy(() => import('./pages/agenda/PublicBookingPage'))
 const PublicBookingStatusPage = lazy(() => import('./pages/agenda/PublicBookingPage').then((m) => ({ default: m.PublicBookingStatusPage })))
@@ -150,6 +151,7 @@ export const routes: RouteObject[] = [
           { path: '/food/reservations', element: guarded('pos.sell', <ReservationsPage />) },
           { path: '/clinic/patients', element: guarded('clinic.patients', <PatientsPage />) },
           { path: '/clinic/patients/:id', element: guarded('clinic.patients', <PatientPage />) },
+          { path: '/clinic/insurance', element: guarded('clinic.billing', <InsurancePage />) },
           { path: '/agenda', element: guarded('agenda.book', <AgendaPage />) },
           { path: '/agenda/settings', element: guarded('agenda.manage', <AgendaSettingsPage />) },
           { path: '/food/settings', element: guarded('products.manage', <FoodSettingsPage />) },

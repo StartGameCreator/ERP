@@ -3,6 +3,7 @@
 namespace App\Modules\Agenda\Services;
 
 use App\Modules\Agenda\Models\Appointment;
+use App\Modules\Clinic\Services\InsuranceService;
 use App\Modules\Fiscal\Nfse\NfseIssuer;
 use App\Modules\Pos\Services\PosService;
 use App\Modules\Tenants\Models\Tenant;
@@ -16,7 +17,7 @@ use Throwable;
  */
 class AgendaCheckout
 {
-    public function __construct(private PosService $pos, private NfseIssuer $nfse) {}
+    public function __construct(private PosService $pos, private NfseIssuer $nfse, private InsuranceService $insurance) {}
 
     /**
      * @param  list<string>  $appointmentIds
@@ -48,6 +49,8 @@ class AgendaCheckout
                 'items' => $appointments->map(fn (Appointment $a) => ['product_id' => $a->product_id, 'quantity' => '1', 'unit_price_cents' => $a->price_cents, 'discount_cents' => 0])->values()->all(),
             ]);
             Appointment::query()->whereIn('id', $appointments->pluck('id'))->update(['status' => 'done', 'sales_order_id' => $result['order']->id, 'updated_at' => now()]);
+            // Atendimentos por convênio: a coparticipação foi cobrada aqui; a operadora paga pela guia (Clínicas 13B).
+            $this->insurance->claimsFor($appointments);
 
             return $result;
         });

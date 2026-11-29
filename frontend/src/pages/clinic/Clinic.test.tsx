@@ -13,6 +13,7 @@ import PrintRecordPage from './PrintRecordPage'
 vi.mock('../../features/clinic/api', async (original) => ({
   ...(await original<typeof import('../../features/clinic/api')>()),
   listPatients: vi.fn(), createPatient: vi.fn(), getPatient: vi.fn(), updatePatient: vi.fn(), listRecords: vi.fn(), addRecord: vi.fn(), getPrintable: vi.fn(),
+  listCards: vi.fn().mockResolvedValue([]), listInsurers: vi.fn().mockResolvedValue([]), createCard: vi.fn(), updateCard: vi.fn(),
 }))
 
 const doctor = { ...tenantUser(['clinic.patients', 'clinic.records']), modules: ['clinicas', 'agenda'] }

@@ -8,6 +8,7 @@ use App\Modules\Agenda\Models\Professional;
 use App\Modules\Agenda\Models\ProfessionalService;
 use App\Modules\Agenda\Models\WorkingHour;
 use App\Modules\Audit\Services\AuditService;
+use App\Modules\Clinic\Services\InsuranceService;
 use App\Modules\MasterData\Models\Person;
 use App\Modules\MasterData\Models\Product;
 use App\Modules\MasterData\Services\PriceResolver;
@@ -107,7 +108,8 @@ class AgendaService
      * Agenda ou remarca. Fora do expediente só com $outsideHours (encaixe); conflito nunca.
      *
      * @param  array{professional_id: string, product_id: string, starts_at: string, customer_id?: ?string, customer_name?: ?string,
-     *               customer_phone?: ?string, customer_email?: ?string, notes?: ?string, price_cents?: ?int, outside_hours?: bool, source?: string}  $data
+     *               customer_phone?: ?string, customer_email?: ?string, notes?: ?string, price_cents?: ?int, outside_hours?: bool, source?: string,
+     *               card_id?: ?string, authorization?: ?string}  $data
      */
     public function save(Tenant $tenant, array $data, ?Appointment $appointment = null): Appointment
     {
@@ -129,8 +131,15 @@ class AgendaService
         if ($appointment === null && $start->lt(now()->subMinutes(5))) {
             throw ValidationException::withMessages(['starts_at' => 'Esse horário já passou.']);
         }
+        // Convênio (Clínicas 13B): o preço é o da operadora e o paciente paga só a coparticipação.
+        $insurance = ['card_id' => null, 'authorization' => null, 'insurer_price_cents' => null];
+        if (! empty($data['card_id'])) {
+            $insurance = app(InsuranceService::class)->appointmentTerms($data['card_id'], $customer?->id, $service->id, $start) + ['authorization' => $data['authorization'] ?? null];
+            $terms['price_cents'] = $insurance['price_cents'];
+            unset($insurance['price_cents']);
+        }
 
-        return DB::transaction(function () use ($tenant, $data, $appointment, $professional, $service, $terms, $start, $end, $customer, $name) {
+        return DB::transaction(function () use ($tenant, $data, $appointment, $professional, $service, $terms, $start, $end, $customer, $name, $insurance) {
             // Uma fila por profissional: dois agendamentos simultâneos não pegam o mesmo horário.
             DB::select('select pg_advisory_xact_lock(hashtext(?))', ['agenda:'.$professional->id]);
             if (! ($data['outside_hours'] ?? false)) {
@@ -150,8 +159,8 @@ class AgendaService
                 'professional_id' => $professional->id, 'branch_id' => $professional->branch_id, 'product_id' => $service->id, 'starts_at' => $start, 'ends_at' => $end,
                 'customer_id' => $customer?->id, 'customer_name' => mb_substr($name, 0, 120), 'customer_phone' => $data['customer_phone'] ?? $customer?->phone,
                 'customer_email' => $data['customer_email'] ?? $customer?->email,
-                'notes' => $data['notes'] ?? null, 'price_cents' => $data['price_cents'] ?? $terms['price_cents'],
-            ];
+                'notes' => $data['notes'] ?? null, 'price_cents' => $insurance['card_id'] ? $terms['price_cents'] : ($data['price_cents'] ?? $terms['price_cents']),
+            ] + $insurance;
             if ($appointment === null) {
                 return Appointment::create($values + ['tenant_id' => $tenant->id, 'status' => 'booked', 'source' => $data['source'] ?? 'internal', 'user_id' => Auth::id()]);
             }

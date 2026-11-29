@@ -1,6 +1,6 @@
 # 0025 — Clínicas (Fase 13)
 
-Data: 29/11/2026 · Situação: aceita (13A)
+Data: 29/11/2026 · Situação: aceita (13A e 13B)
 
 ## Contexto
 
@@ -45,7 +45,43 @@ conselhos (guarda mínima de 20 anos, autoria e integridade; CFM 1.638/2002 e 1.
   (CPF), data por extenso, cidade e linha de assinatura.
 - **RLS** nas duas tabelas novas, testado em SQL direto.
 
-## Próximo (13B)
+## 13B — Convênios
 
-Convênios: operadoras, planos, preços por procedimento, carteirinha do paciente, atendimento por convênio e conta a
-receber da operadora (lote/guia simplificada; TISS completo depois).
+- **Operadoras** (`clinic_insurers`): nome, registro ANS (6 dígitos), prazo de pagamento.
+  - Ligadas a uma pessoa do cadastro (criada como empresa ao cadastrar), que é quem deve os títulos.
+- **Planos** por operadora e **tabela de procedimentos** (`clinic_insurer_prices`), com:
+  - valor pago pela operadora;
+  - coparticipação do paciente (não passa do valor);
+  - código TUSS (8 dígitos).
+  - Procedimento sem preço na tabela = a operadora não cobre.
+- **Carteirinhas** do paciente (`clinic_patient_cards`): plano, número e validade; podem ser desativadas.
+- **Agendar por convênio** (Agenda): escolhe a carteirinha do cliente e a senha/autorização.
+  - A carteirinha precisa ser do cliente do agendamento, estar ativa e válida na data, com plano e operadora ativos
+    e preço para o procedimento.
+  - `price_cents` vira o que o **paciente paga** (coparticipação; 0 se nada) e `insurer_price_cents`, o que a
+    operadora paga.
+- **Guias** (`clinic_claims`, uma por atendimento): nascem ao concluir.
+  - Com coparticipação, pelo caixa (a coparticipação é a venda).
+  - Sem coparticipação, pelo botão "Concluir pelo convênio", sem passar pelo caixa.
+- **Lote** (`clinic_claim_batches`): junta as guias a enviar da operadora (até uma data, opcional).
+  - Numeração própria.
+  - Lança o **título a receber da operadora** no financeiro, com vencimento no prazo dela.
+  - Planilha CSV (data, paciente, carteirinha, autorização, TUSS, procedimento, valor) para conferir e lançar no
+    portal da operadora.
+- **Retorno do lote**: quanto foi pago de cada guia (sem informar = paga inteira).
+  - Pago a menos exige o motivo da glosa; a guia fica paga, paga em parte ou glosada.
+  - Enquanto o título não tiver recebimento, ele é ajustado ao valor reconhecido (cancelado se nada for pago).
+  - Depois do primeiro recebimento, a diferença fica para acerto no financeiro.
+  - O retorno fica na auditoria.
+- **Acesso**:
+  - nova permissão `clinic.billing` (operadoras, tabela, guias e lotes), dada a administrador, gerente e
+    funcionário;
+  - a recepção (`clinic.patients`) consulta operadoras, cadastra carteirinhas e conclui atendimento por convênio.
+- **RLS** nas seis tabelas novas, testado em SQL direto.
+
+## Fica para depois
+
+- **TISS completo**: XML das guias e do lote no padrão ANS, envio por webservice e demonstrativo de retorno
+  automático. A planilha CSV cobre a conferência manual até lá.
+- Assinatura digital ICP-Brasil nos documentos clínicos (receita digital).
+- Odontograma e campos específicos por especialidade.

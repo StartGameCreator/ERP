@@ -12,7 +12,7 @@ import {
   STATUS_LABEL, STATUS_TONE, updateAppointment, whatsappLink, zonedIso,
 } from '../../features/agenda/api'
 import type { AgendaCustomer, AgendaDay, Appointment, AppointmentInput, DayProfessional } from '../../features/agenda/api'
-import { patientFromAppointment } from '../../features/clinic/api'
+import { cardsOfPerson, concludeByInsurance, patientFromAppointment } from '../../features/clinic/api'
 import { PaymentDialog } from '../../features/pos/PaymentDialog'
 import { useBranches } from '../../features/trade/hooks'
 import { toApiError } from '../../lib/api'
@@ -51,6 +51,12 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
   const [phone, setPhone] = useState(editing?.customer_phone ?? '')
   const [email, setEmail] = useState(editing?.customer_email ?? '')
   const [notes, setNotes] = useState(editing?.notes ?? '')
+  // Convênio (Clínicas): carteirinhas ativas do cliente escolhido.
+  const authUser = useAuthStore((st) => st.user)
+  const clinicOn = Boolean(authUser?.modules.includes('clinicas')) && can(authUser, 'clinic.patients')
+  const cards = useQuery({ queryKey: ['clinic', 'cards-of', customer?.id], queryFn: () => cardsOfPerson(customer!.id), enabled: clinicOn && Boolean(customer) })
+  const [cardId, setCardId] = useState(editing?.card_id ?? '')
+  const [authorization, setAuthorization] = useState(editing?.authorization ?? '')
   const term = useDebounced(name, 300)
   const found = useQuery({ queryKey: ['agenda', 'customers', term], queryFn: () => searchCustomers(term), enabled: !customer && !editing && term.trim().length >= 2 })
   const slots = useQuery({
@@ -62,6 +68,7 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
       const input: AppointmentInput = {
         professional_id: professionalId, product_id: service!.id, starts_at: zonedIso(day.date, time, day.timezone), outside_hours: outside, notes: notes.trim() || undefined,
         customer_phone: phone.trim() || undefined, customer_email: email.trim() || undefined,
+        card_id: customer && cardId ? cardId : null, authorization: customer && cardId ? authorization.trim() || undefined : undefined,
         ...(customer ? { customer_id: customer.id } : { customer_name: name.trim() }),
       }
       return editing ? updateAppointment(editing.id, input) : createAppointment(input)
@@ -112,6 +119,13 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField label="Telefone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
           <TextField label="E-mail (lembrete)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          {clinicOn && customer && (cards.data ?? []).length > 0 && (
+            <>
+              <SelectField label="Atendimento" value={cardId} onChange={(e) => setCardId(e.target.value)}
+                options={[{ value: '', label: 'Particular' }, ...cards.data!.map((c) => ({ value: c.id, label: `${c.insurer} — ${c.plan} (${c.number})` }))]} />
+              {cardId && <TextField label="Senha/autorização (se exigida)" value={authorization} onChange={(e) => setAuthorization(e.target.value)} />}
+            </>
+          )}
           <div className="sm:col-span-2"><TextField label="Observação" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
         </div>
       </div>
@@ -151,6 +165,11 @@ function AppointmentDetails({ day, appointment, onEdit, onClose }: { day: Agenda
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const clinic = Boolean(user?.modules.includes('clinicas')) && can(user, 'clinic.patients')
+  const conclude = useMutation({
+    mutationFn: () => concludeByInsurance(appointment.id),
+    onSuccess: () => { done(); toast.success('Atendimento concluído', 'Guia gerada para o faturamento do convênio.'); onClose() },
+    onError: fail('Não foi possível concluir'),
+  })
   const chart = useMutation({
     mutationFn: () => patientFromAppointment(appointment.id),
     onSuccess: (r) => navigate(`/clinic/patients/${r.patient_id}?appointment=${appointment.id}`),
@@ -194,7 +213,12 @@ function AppointmentDetails({ day, appointment, onEdit, onClose }: { day: Agenda
                     onChange={(e) => setTogether((list) => (e.target.checked ? [...list, a.id] : list.filter((x) => x !== a.id)))} />
                 ))}
                 {day.checkout.fiscal && <CheckboxField label="Emitir NFS-e" checked={nfse} onChange={(e) => setNfse(e.target.checked)} />}
-                <Button variant="primary" disabled={day.checkout.requires_cash_session && !session} onClick={() => setPaying(true)}>Cobrar {formatCents(total)}</Button>
+                {appointment.card_id && total === 0 ? (
+                  <Button variant="primary" loading={conclude.isPending} onClick={() => conclude.mutate()}>Concluir pelo convênio</Button>
+                ) : (
+                  <Button variant="primary" disabled={day.checkout.requires_cash_session && !session} onClick={() => setPaying(true)}>
+                    Cobrar {formatCents(total)}{appointment.card_id ? ' (coparticipação)' : ''}</Button>
+                )}
                 {day.checkout.requires_cash_session && !session && <p className="text-xs text-danger">Abra o caixa para cobrar.</p>}
               </section>
             </>

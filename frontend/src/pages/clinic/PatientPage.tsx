@@ -9,7 +9,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
 import { ErrorState, LoadingState } from '../../components/ui/States'
 import { STATUS_LABEL } from '../../features/agenda/api'
-import { addRecord, age, getPatient, KIND_LABEL, listRecords, PRINTABLE, SEX_LABEL, updatePatient } from '../../features/clinic/api'
+import { addRecord, age, createCard, getPatient, KIND_LABEL, listCards, listInsurers, listRecords, PRINTABLE, SEX_LABEL, updateCard, updatePatient } from '../../features/clinic/api'
 import type { ClinicalRecord, PatientDetail, PatientInput, PrescriptionItem, RecordBody, RecordKind, Sex } from '../../features/clinic/api'
 import { toApiError } from '../../lib/api'
 import { can } from '../../lib/permissions'
@@ -186,6 +186,49 @@ function Timeline({ patientId, records, onSaved }: { patientId: string; records:
   )
 }
 
+/** Carteirinhas de convênio do paciente (para agendar por convênio). */
+function Cards({ patientId }: { patientId: string }) {
+  const client = useQueryClient()
+  const cards = useQuery({ queryKey: ['clinic', 'cards', patientId], queryFn: () => listCards(patientId) })
+  const insurers = useQuery({ queryKey: ['clinic', 'insurers'], queryFn: listInsurers })
+  const [f, setF] = useState({ insurer: '', plan: '', number: '', valid: '' })
+  const refresh = () => void client.invalidateQueries({ queryKey: ['clinic', 'cards'] })
+  const add = useMutation({
+    mutationFn: () => createCard(patientId, { plan_id: f.plan, number: f.number.trim(), valid_until: f.valid || null }),
+    onSuccess: () => { refresh(); setF({ insurer: '', plan: '', number: '', valid: '' }); toast.success('Carteirinha cadastrada') }, onError: fail('Não foi possível cadastrar'),
+  })
+  const toggle = useMutation({ mutationFn: (v: { id: string; active: boolean }) => updateCard(v.id, { active: v.active }), onSuccess: refresh, onError: fail('Não foi possível salvar') })
+  const active = (insurers.data ?? []).filter((i) => i.active)
+  const plans = active.find((i) => i.id === f.insurer)?.plans.filter((p) => p.active) ?? []
+  return (
+    <div className="flex flex-col gap-3 text-sm">
+      {(cards.data ?? []).length === 0 ? <p className="text-muted">Particular (sem convênio).</p> : (
+        <ul aria-label="Carteirinhas" className="flex flex-col gap-1">
+          {cards.data!.map((c) => (
+            <li key={c.id} className={`flex flex-wrap items-center gap-2 ${c.active ? '' : 'opacity-60'}`}>
+              <strong>{c.insurer}</strong> {c.plan} · nº {c.number}{c.valid_until && ` · validade ${new Date(`${c.valid_until}T12:00:00`).toLocaleDateString('pt-BR')}`}
+              <Button size="sm" variant="ghost" onClick={() => toggle.mutate({ id: c.id, active: !c.active })}>{c.active ? 'Desativar' : 'Reativar'}</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {active.length > 0 && (
+        <div className="grid items-end gap-2">
+          <SelectField label="Operadora" value={f.insurer} onChange={(e) => setF({ ...f, insurer: e.target.value, plan: '' })} options={[{ value: '', label: 'Escolha' }, ...active.map((i) => ({ value: i.id, label: i.name }))]} />
+          {f.insurer && <SelectField label="Plano" value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value })} options={[{ value: '', label: 'Escolha' }, ...plans.map((p) => ({ value: p.id, label: p.name }))]} />}
+          {f.plan && (
+            <>
+              <TextField label="Número da carteirinha" value={f.number} onChange={(e) => setF({ ...f, number: e.target.value })} />
+              <TextField label="Validade" type="date" value={f.valid} onChange={(e) => setF({ ...f, valid: e.target.value })} />
+              <Button variant="primary" disabled={!f.number.trim()} loading={add.isPending} onClick={() => add.mutate()}>Adicionar carteirinha</Button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** Paciente: ficha, atendimentos da agenda e prontuário (para quem tem acesso). */
 export default function PatientPage() {
   const { id = '' } = useParams()
@@ -221,6 +264,8 @@ export default function PatientPage() {
           )}
           <Section title="Ficha"><PatientForm key={p.id} patient={p} onSaved={(next) => client.setQueryData(['clinic', 'patient', id], next)} /></Section>
         </div>
+        <div className="flex flex-col gap-6">
+        <Section title="Convênio"><Cards patientId={p.id} /></Section>
         <Section title="Atendimentos">
           {p.appointments.length === 0 ? <p className="text-sm text-muted">Nenhum agendamento.</p> : (
             <ul className="flex flex-col gap-2 text-sm">
@@ -228,6 +273,7 @@ export default function PatientPage() {
             </ul>
           )}
         </Section>
+        </div>
       </div>
     </>
   )
