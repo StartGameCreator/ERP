@@ -7,6 +7,1299 @@ servers:
   -
     url: 'http://localhost:8001/api/v1'
 paths:
+  /agenda/appointments:
+    post:
+      tags:
+        - agenda
+      summary: 'AgendaController::store'
+      operationId: post_agenda_appointments
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.book
+  '/agenda/appointments/{id}':
+    put:
+      tags:
+        - agenda
+      summary: 'AgendaController::update'
+      operationId: put_agenda_appointments_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.book
+  '/agenda/appointments/{id}/status':
+    post:
+      tags:
+        - agenda
+      summary: 'AgendaController::status'
+      operationId: post_agenda_appointments_id_status
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.book
+  /agenda/availability:
+    get:
+      tags:
+        - agenda
+      summary: 'AgendaController::availability'
+      operationId: get_agenda_availability
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.book
+  '/agenda/blocks/{blockId}':
+    delete:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::destroyBlock'
+      operationId: delete_agenda_blocks_blockId
+      parameters:
+        -
+          name: blockId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  /agenda/checkout:
+    post:
+      tags:
+        - agenda
+      summary: 'AgendaController::checkout'
+      operationId: post_agenda_checkout
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.book
+  /agenda/customers:
+    get:
+      tags:
+        - agenda
+      summary: 'AgendaController::customers'
+      operationId: get_agenda_customers
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.book
+  /agenda/day:
+    get:
+      tags:
+        - agenda
+      summary: 'AgendaController::day'
+      operationId: get_agenda_day
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.book
+  /agenda/online:
+    get:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::online'
+      operationId: get_agenda_online
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+    put:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::saveOnline'
+      operationId: put_agenda_online
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  /agenda/professionals:
+    get:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::professionals'
+      operationId: get_agenda_professionals
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+    post:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::store'
+      operationId: post_agenda_professionals
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  '/agenda/professionals/{id}':
+    patch:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::update'
+      operationId: patch_agenda_professionals_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  '/agenda/professionals/{id}/blocks':
+    get:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::blocks'
+      operationId: get_agenda_professionals_id_blocks
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+    post:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::storeBlock'
+      operationId: post_agenda_professionals_id_blocks
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  '/agenda/professionals/{id}/hours':
+    put:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::hours'
+      operationId: put_agenda_professionals_id_hours
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  '/agenda/professionals/{id}/services':
+    put:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::services'
+      operationId: put_agenda_professionals_id_services
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  /agenda/services:
+    get:
+      tags:
+        - agenda
+      summary: 'AgendaController::services'
+      operationId: get_agenda_services
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.book
+  '/agenda/services/{productId}/duration':
+    put:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::serviceDuration'
+      operationId: put_agenda_services_productId_duration
+      parameters:
+        -
+          name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  /agenda/slot:
+    put:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::slot'
+      operationId: put_agenda_slot
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  /agenda/users:
+    get:
+      tags:
+        - agenda
+      summary: 'AgendaSettingsController::users'
+      operationId: get_agenda_users
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agenda.manage
+  /agro/farms:
+    get:
+      tags:
+        - agro
+      summary: 'AgroController::farms'
+      operationId: get_agro_farms
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+    post:
+      tags:
+        - agro
+      summary: 'AgroController::storeFarm'
+      operationId: post_agro_farms
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  '/agro/farms/{id}':
+    patch:
+      tags:
+        - agro
+      summary: 'AgroController::updateFarm'
+      operationId: patch_agro_farms_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  '/agro/farms/{id}/fields':
+    post:
+      tags:
+        - agro
+      summary: 'AgroController::storeField'
+      operationId: post_agro_farms_id_fields
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  '/agro/fields/{fieldId}':
+    patch:
+      tags:
+        - agro
+      summary: 'AgroController::updateField'
+      operationId: patch_agro_fields_fieldId
+      parameters:
+        -
+          name: fieldId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  '/agro/operations/{operationId}/cancel':
+    post:
+      tags:
+        - agro
+      summary: 'AgroController::cancelOperation'
+      operationId: post_agro_operations_operationId_cancel
+      parameters:
+        -
+          name: operationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  '/agro/plantings/{plantingId}/operations':
+    post:
+      tags:
+        - agro
+      summary: 'AgroController::storeOperation'
+      operationId: post_agro_plantings_plantingId_operations
+      parameters:
+        -
+          name: plantingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  /agro/products:
+    get:
+      tags:
+        - agro
+      summary: 'AgroController::products'
+      operationId: get_agro_products
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  /agro/seasons:
+    get:
+      tags:
+        - agro
+      summary: 'AgroController::seasons'
+      operationId: get_agro_seasons
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+    post:
+      tags:
+        - agro
+      summary: 'AgroController::storeSeason'
+      operationId: post_agro_seasons
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  '/agro/seasons/{id}':
+    get:
+      tags:
+        - agro
+      summary: 'AgroController::showSeason'
+      operationId: get_agro_seasons_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+    patch:
+      tags:
+        - agro
+      summary: 'AgroController::updateSeason'
+      operationId: patch_agro_seasons_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
+  '/agro/seasons/{id}/plantings':
+    post:
+      tags:
+        - agro
+      summary: 'AgroController::storePlanting'
+      operationId: post_agro_seasons_id_plantings
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: agro.manage
   /audit-logs:
     get:
       tags:
@@ -1371,6 +2664,1009 @@ paths:
         -
           bearer: {}
       x-required-permission: products.manage
+  '/clinic/appointments/{appointmentId}/conclude':
+    post:
+      tags:
+        - clinic
+      summary: 'InsuranceController::conclude'
+      operationId: post_clinic_appointments_appointmentId_conclude
+      parameters:
+        -
+          name: appointmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+  '/clinic/appointments/{appointmentId}/patient':
+    post:
+      tags:
+        - clinic
+      summary: 'ClinicController::fromAppointment'
+      operationId: post_clinic_appointments_appointmentId_patient
+      parameters:
+        -
+          name: appointmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+  /clinic/batches:
+    get:
+      tags:
+        - clinic
+      summary: 'InsuranceController::batches'
+      operationId: get_clinic_batches
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+    post:
+      tags:
+        - clinic
+      summary: 'InsuranceController::storeBatch'
+      operationId: post_clinic_batches
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  '/clinic/batches/{id}':
+    get:
+      tags:
+        - clinic
+      summary: 'InsuranceController::showBatch'
+      operationId: get_clinic_batches_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  '/clinic/batches/{id}/export':
+    get:
+      tags:
+        - clinic
+      summary: 'InsuranceController::export'
+      operationId: get_clinic_batches_id_export
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  '/clinic/batches/{id}/settle':
+    post:
+      tags:
+        - clinic
+      summary: 'InsuranceController::settle'
+      operationId: post_clinic_batches_id_settle
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  /clinic/cards:
+    get:
+      tags:
+        - clinic
+      summary: 'InsuranceController::cardsOfPerson'
+      operationId: get_clinic_cards
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+  '/clinic/cards/{cardId}':
+    patch:
+      tags:
+        - clinic
+      summary: 'InsuranceController::updateCard'
+      operationId: patch_clinic_cards_cardId
+      parameters:
+        -
+          name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+  /clinic/claims:
+    get:
+      tags:
+        - clinic
+      summary: 'InsuranceController::claims'
+      operationId: get_clinic_claims
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  /clinic/insurers:
+    get:
+      tags:
+        - clinic
+      summary: 'InsuranceController::insurers'
+      operationId: get_clinic_insurers
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+    post:
+      tags:
+        - clinic
+      summary: 'InsuranceController::storeInsurer'
+      operationId: post_clinic_insurers
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  '/clinic/insurers/{id}':
+    patch:
+      tags:
+        - clinic
+      summary: 'InsuranceController::updateInsurer'
+      operationId: patch_clinic_insurers_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  '/clinic/insurers/{id}/plans':
+    post:
+      tags:
+        - clinic
+      summary: 'InsuranceController::storePlan'
+      operationId: post_clinic_insurers_id_plans
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  '/clinic/insurers/{id}/prices':
+    put:
+      tags:
+        - clinic
+      summary: 'InsuranceController::prices'
+      operationId: put_clinic_insurers_id_prices
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  /clinic/patients:
+    get:
+      tags:
+        - clinic
+      summary: 'ClinicController::index'
+      operationId: get_clinic_patients
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+    post:
+      tags:
+        - clinic
+      summary: 'ClinicController::store'
+      operationId: post_clinic_patients
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+  '/clinic/patients/{id}':
+    get:
+      tags:
+        - clinic
+      summary: 'ClinicController::show'
+      operationId: get_clinic_patients_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+    put:
+      tags:
+        - clinic
+      summary: 'ClinicController::update'
+      operationId: put_clinic_patients_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+  '/clinic/patients/{id}/cards':
+    get:
+      tags:
+        - clinic
+      summary: 'InsuranceController::cards'
+      operationId: get_clinic_patients_id_cards
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+    post:
+      tags:
+        - clinic
+      summary: 'InsuranceController::storeCard'
+      operationId: post_clinic_patients_id_cards
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.patients
+  '/clinic/patients/{id}/records':
+    get:
+      tags:
+        - clinic
+      summary: 'ClinicController::records'
+      operationId: get_clinic_patients_id_records
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.records
+    post:
+      tags:
+        - clinic
+      summary: 'ClinicController::storeRecord'
+      operationId: post_clinic_patients_id_records
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.records
+  '/clinic/plans/{planId}':
+    patch:
+      tags:
+        - clinic
+      summary: 'InsuranceController::updatePlan'
+      operationId: patch_clinic_plans_planId
+      parameters:
+        -
+          name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.billing
+  '/clinic/records/{recordId}':
+    get:
+      tags:
+        - clinic
+      summary: 'ClinicController::printable'
+      operationId: get_clinic_records_recordId
+      parameters:
+        -
+          name: recordId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: clinic.records
+  /dashboard/client-map:
+    get:
+      tags:
+        - dashboard
+      summary: Closure
+      operationId: get_dashboard_client_map
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: tenants.view
   /dashboard/reseller:
     get:
       tags:
@@ -2664,6 +4960,3293 @@ paths:
         -
           bearer: {}
       x-required-permission: finance.manage
+  /fiscal/assessments:
+    get:
+      tags:
+        - fiscal
+      summary: 'AssessmentController::show'
+      operationId: get_fiscal_assessments
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+  /fiscal/assessments/close:
+    post:
+      tags:
+        - fiscal
+      summary: 'AssessmentController::close'
+      operationId: post_fiscal_assessments_close
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/assessments/history:
+    get:
+      tags:
+        - fiscal
+      summary: 'AssessmentController::history'
+      operationId: get_fiscal_assessments_history
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+  /fiscal/assessments/inputs:
+    get:
+      tags:
+        - fiscal
+      summary: 'AssessmentController::inputs'
+      operationId: get_fiscal_assessments_inputs
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+    put:
+      tags:
+        - fiscal
+      summary: 'AssessmentController::saveInputs'
+      operationId: put_fiscal_assessments_inputs
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/assessments/lalur:
+    get:
+      tags:
+        - fiscal
+      summary: 'LalurController::index'
+      operationId: get_fiscal_assessments_lalur
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+    post:
+      tags:
+        - fiscal
+      summary: 'LalurController::store'
+      operationId: post_fiscal_assessments_lalur
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  '/fiscal/assessments/lalur/{id}':
+    delete:
+      tags:
+        - fiscal
+      summary: 'LalurController::destroy'
+      operationId: delete_fiscal_assessments_lalur_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  '/fiscal/assessments/{id}/reopen':
+    post:
+      tags:
+        - fiscal
+      summary: 'AssessmentController::reopen'
+      operationId: post_fiscal_assessments_id_reopen
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/documents:
+    get:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::index'
+      operationId: get_fiscal_documents
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,fiscal.issue'
+    post:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::store'
+      operationId: post_fiscal_documents
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.issue
+  '/fiscal/documents/{id}':
+    get:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::show'
+      operationId: get_fiscal_documents_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,fiscal.issue'
+  '/fiscal/documents/{id}/cancel':
+    post:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::cancel'
+      operationId: post_fiscal_documents_id_cancel
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.issue
+  '/fiscal/documents/{id}/consult':
+    post:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::consult'
+      operationId: post_fiscal_documents_id_consult
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.issue
+  '/fiscal/documents/{id}/correction':
+    post:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::correction'
+      operationId: post_fiscal_documents_id_correction
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.issue
+  '/fiscal/documents/{id}/danfe':
+    get:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::danfe'
+      operationId: get_fiscal_documents_id_danfe
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,fiscal.issue'
+  '/fiscal/documents/{id}/events/{eventId}/xml':
+    get:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::eventXml'
+      operationId: get_fiscal_documents_id_events_eventId_xml
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        -
+          name: eventId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,fiscal.issue'
+  '/fiscal/documents/{id}/transmit':
+    post:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::transmit'
+      operationId: post_fiscal_documents_id_transmit
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.issue
+  '/fiscal/documents/{id}/xml':
+    get:
+      tags:
+        - fiscal
+      summary: 'FiscalDocumentController::xml'
+      operationId: get_fiscal_documents_id_xml
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,fiscal.issue'
+  '/fiscal/emitters/{branchId}':
+    get:
+      tags:
+        - fiscal
+      summary: 'EmitterController::show'
+      operationId: get_fiscal_emitters_branchId
+      parameters:
+        -
+          name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,fiscal.issue'
+    put:
+      tags:
+        - fiscal
+      summary: 'EmitterController::update'
+      operationId: put_fiscal_emitters_branchId
+      parameters:
+        -
+          name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  '/fiscal/emitters/{branchId}/certificate':
+    post:
+      tags:
+        - fiscal
+      summary: 'EmitterController::certificate'
+      operationId: post_fiscal_emitters_branchId_certificate
+      parameters:
+        -
+          name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  '/fiscal/emitters/{branchId}/contingency':
+    post:
+      tags:
+        - fiscal
+      summary: 'EmitterController::activateContingency'
+      operationId: post_fiscal_emitters_branchId_contingency
+      parameters:
+        -
+          name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+    delete:
+      tags:
+        - fiscal
+      summary: 'EmitterController::deactivateContingency'
+      operationId: delete_fiscal_emitters_branchId_contingency
+      parameters:
+        -
+          name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  '/fiscal/emitters/{branchId}/status':
+    get:
+      tags:
+        - fiscal
+      summary: 'EmitterController::status'
+      operationId: get_fiscal_emitters_branchId_status
+      parameters:
+        -
+          name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,fiscal.issue'
+  '/fiscal/emitters/{branchId}/test-certificate':
+    post:
+      tags:
+        - fiscal
+      summary: 'EmitterController::testCertificate'
+      operationId: post_fiscal_emitters_branchId_test_certificate
+      parameters:
+        -
+          name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/inbound:
+    get:
+      tags:
+        - fiscal
+      summary: 'InboundController::index'
+      operationId: get_fiscal_inbound
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'purchases.view,purchases.manage'
+    post:
+      tags:
+        - fiscal
+      summary: 'InboundController::store'
+      operationId: post_fiscal_inbound
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: purchases.manage
+  '/fiscal/inbound/{id}':
+    get:
+      tags:
+        - fiscal
+      summary: 'InboundController::show'
+      operationId: get_fiscal_inbound_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'purchases.view,purchases.manage'
+    put:
+      tags:
+        - fiscal
+      summary: 'InboundController::update'
+      operationId: put_fiscal_inbound_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: purchases.manage
+  '/fiscal/inbound/{id}/discard':
+    post:
+      tags:
+        - fiscal
+      summary: 'InboundController::discard'
+      operationId: post_fiscal_inbound_id_discard
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: purchases.manage
+  '/fiscal/inbound/{id}/receive':
+    post:
+      tags:
+        - fiscal
+      summary: 'InboundController::receive'
+      operationId: post_fiscal_inbound_id_receive
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: purchases.manage
+  '/fiscal/inbound/{id}/xml':
+    get:
+      tags:
+        - fiscal
+      summary: 'InboundController::xml'
+      operationId: get_fiscal_inbound_id_xml
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'purchases.view,purchases.manage'
+  /fiscal/number-gaps:
+    get:
+      tags:
+        - fiscal
+      summary: 'NumberGapController::index'
+      operationId: get_fiscal_number_gaps
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,fiscal.issue'
+    post:
+      tags:
+        - fiscal
+      summary: 'NumberGapController::store'
+      operationId: post_fiscal_number_gaps
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/operations:
+    get:
+      tags:
+        - fiscal
+      summary: 'OperationController::index'
+      operationId: get_fiscal_operations
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+    post:
+      tags:
+        - fiscal
+      summary: 'OperationController::store'
+      operationId: post_fiscal_operations
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  '/fiscal/operations/{id}':
+    put:
+      tags:
+        - fiscal
+      summary: 'OperationController::update'
+      operationId: put_fiscal_operations_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/parameters:
+    get:
+      tags:
+        - fiscal
+      summary: 'ParameterController::index'
+      operationId: get_fiscal_parameters
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage,platform.manage'
+    post:
+      tags:
+        - fiscal
+      summary: 'ParameterController::store'
+      operationId: post_fiscal_parameters
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: platform.manage
+  /fiscal/profile:
+    get:
+      tags:
+        - fiscal
+      summary: 'FiscalProfileController::show'
+      operationId: get_fiscal_profile
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+    post:
+      tags:
+        - fiscal
+      summary: 'FiscalProfileController::store'
+      operationId: post_fiscal_profile
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/reference/cfops:
+    get:
+      tags:
+        - fiscal
+      summary: 'ReferenceController::cfops'
+      operationId: get_fiscal_reference_cfops
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /fiscal/reference/csts:
+    get:
+      tags:
+        - fiscal
+      summary: 'ReferenceController::csts'
+      operationId: get_fiscal_reference_csts
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /fiscal/reference/icms-rate:
+    get:
+      tags:
+        - fiscal
+      summary: 'ReferenceController::icmsRate'
+      operationId: get_fiscal_reference_icms_rate
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /fiscal/reference/imports:
+    get:
+      tags:
+        - fiscal
+      summary: 'ReferenceController::imports'
+      operationId: get_fiscal_reference_imports
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /fiscal/reference/municipalities:
+    get:
+      tags:
+        - fiscal
+      summary: 'ReferenceController::municipalities'
+      operationId: get_fiscal_reference_municipalities
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /fiscal/reference/ncms:
+    get:
+      tags:
+        - fiscal
+      summary: 'ReferenceController::ncms'
+      operationId: get_fiscal_reference_ncms
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+  /fiscal/rules:
+    get:
+      tags:
+        - fiscal
+      summary: 'RuleController::index'
+      operationId: get_fiscal_rules
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+    post:
+      tags:
+        - fiscal
+      summary: 'RuleController::store'
+      operationId: post_fiscal_rules
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  '/fiscal/rules/{id}':
+    put:
+      tags:
+        - fiscal
+      summary: 'RuleController::update'
+      operationId: put_fiscal_rules_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+    delete:
+      tags:
+        - fiscal
+      summary: 'RuleController::destroy'
+      operationId: delete_fiscal_rules_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/settings:
+    get:
+      tags:
+        - fiscal
+      summary: 'FiscalSettingsController::show'
+      operationId: get_fiscal_settings
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+    put:
+      tags:
+        - fiscal
+      summary: 'FiscalSettingsController::update'
+      operationId: put_fiscal_settings
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/simples-credit-rates:
+    put:
+      tags:
+        - fiscal
+      summary: 'FiscalSettingsController::creditRate'
+      operationId: put_fiscal_simples_credit_rates
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/simulate:
+    post:
+      tags:
+        - fiscal
+      summary: Closure
+      operationId: post_fiscal_simulate
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+  /fiscal/sped:
+    get:
+      tags:
+        - fiscal
+      summary: 'SpedController::index'
+      operationId: get_fiscal_sped
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+    post:
+      tags:
+        - fiscal
+      summary: 'SpedController::store'
+      operationId: post_fiscal_sped
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  /fiscal/sped/settings:
+    get:
+      tags:
+        - fiscal
+      summary: 'SpedController::settings'
+      operationId: get_fiscal_sped_settings
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+    put:
+      tags:
+        - fiscal
+      summary: 'SpedController::updateSettings'
+      operationId: put_fiscal_sped_settings
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: fiscal.manage
+  '/fiscal/sped/{id}':
+    get:
+      tags:
+        - fiscal
+      summary: 'SpedController::show'
+      operationId: get_fiscal_sped_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+  '/fiscal/sped/{id}/download':
+    get:
+      tags:
+        - fiscal
+      summary: 'SpedController::download'
+      operationId: get_fiscal_sped_id_download
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'fiscal.view,fiscal.manage'
+  /food/delivery:
+    get:
+      tags:
+        - food
+      summary: 'DeliveryController::index'
+      operationId: get_food_delivery
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /food/delivery-fee:
+    put:
+      tags:
+        - food
+      summary: 'FoodSettingsController::deliveryFee'
+      operationId: put_food_delivery_fee
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: products.manage
+  /food/floor:
+    get:
+      tags:
+        - food
+      summary: 'FoodController::floor'
+      operationId: get_food_floor
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/items/{itemId}/cancel':
+    post:
+      tags:
+        - food
+      summary: 'FoodController::cancelItem'
+      operationId: post_food_items_itemId_cancel
+      parameters:
+        -
+          name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /food/kitchen:
+    get:
+      tags:
+        - food
+      summary: 'KitchenController::index'
+      operationId: get_food_kitchen
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/kitchen/{itemId}/advance':
+    post:
+      tags:
+        - food
+      summary: 'KitchenController::advance'
+      operationId: post_food_kitchen_itemId_advance
+      parameters:
+        -
+          name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /food/menu:
+    get:
+      tags:
+        - food
+      summary: 'FoodController::menu'
+      operationId: get_food_menu
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/products/{productId}/modifiers':
+    get:
+      tags:
+        - food
+      summary: 'FoodSettingsController::modifiers'
+      operationId: get_food_products_productId_modifiers
+      parameters:
+        -
+          name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+    put:
+      tags:
+        - food
+      summary: 'FoodSettingsController::saveModifiers'
+      operationId: put_food_products_productId_modifiers
+      parameters:
+        -
+          name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: products.manage
+  /food/reservations:
+    get:
+      tags:
+        - food
+      summary: 'ReservationController::index'
+      operationId: get_food_reservations
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+    post:
+      tags:
+        - food
+      summary: 'ReservationController::store'
+      operationId: post_food_reservations
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/reservations/{id}':
+    put:
+      tags:
+        - food
+      summary: 'ReservationController::update'
+      operationId: put_food_reservations_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/reservations/{id}/finish':
+    post:
+      tags:
+        - food
+      summary: 'ReservationController::finish'
+      operationId: post_food_reservations_id_finish
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/reservations/{id}/seat':
+    post:
+      tags:
+        - food
+      summary: 'ReservationController::seat'
+      operationId: post_food_reservations_id_seat
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /food/service-fee:
+    put:
+      tags:
+        - food
+      summary: 'FoodSettingsController::serviceFee'
+      operationId: put_food_service_fee
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: products.manage
+  /food/tables:
+    get:
+      tags:
+        - food
+      summary: 'FoodSettingsController::tables'
+      operationId: get_food_tables
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: products.manage
+    post:
+      tags:
+        - food
+      summary: 'FoodSettingsController::storeTables'
+      operationId: post_food_tables
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: products.manage
+  '/food/tables/{id}':
+    patch:
+      tags:
+        - food
+      summary: 'FoodSettingsController::updateTable'
+      operationId: patch_food_tables_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: products.manage
+  /food/tabs:
+    post:
+      tags:
+        - food
+      summary: 'FoodController::open'
+      operationId: post_food_tabs
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/tabs/{id}':
+    get:
+      tags:
+        - food
+      summary: 'FoodController::show'
+      operationId: get_food_tabs_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/tabs/{id}/bill':
+    get:
+      tags:
+        - food
+      summary: 'FoodController::bill'
+      operationId: get_food_tabs_id_bill
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/tabs/{id}/cancel':
+    post:
+      tags:
+        - food
+      summary: 'FoodController::cancel'
+      operationId: post_food_tabs_id_cancel
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/tabs/{id}/close':
+    post:
+      tags:
+        - food
+      summary: 'FoodController::close'
+      operationId: post_food_tabs_id_close
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/tabs/{id}/delivery-status':
+    post:
+      tags:
+        - food
+      summary: 'DeliveryController::advance'
+      operationId: post_food_tabs_id_delivery_status
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/tabs/{id}/items':
+    post:
+      tags:
+        - food
+      summary: 'FoodController::addItems'
+      operationId: post_food_tabs_id_items
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/tabs/{id}/send':
+    post:
+      tags:
+        - food
+      summary: 'FoodController::send'
+      operationId: post_food_tabs_id_send
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/food/tabs/{id}/transfer':
+    post:
+      tags:
+        - food
+      summary: 'FoodController::transfer'
+      operationId: post_food_tabs_id_transfer
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
   /health:
     get:
       tags:
@@ -3443,6 +9026,414 @@ paths:
         -
           bearer: {}
       x-required-permission: settings.manage
+  /payments/account:
+    get:
+      tags:
+        - payments
+      summary: 'PaymentAccountController::show'
+      operationId: get_payments_account
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.manage,billing.manage'
+    put:
+      tags:
+        - payments
+      summary: 'PaymentAccountController::update'
+      operationId: put_payments_account
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.manage,billing.manage'
+  /payments/account/check:
+    post:
+      tags:
+        - payments
+      summary: 'PaymentAccountController::check'
+      operationId: post_payments_account_check
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.manage,billing.manage'
+  /payments/charges:
+    get:
+      tags:
+        - payments
+      summary: 'ChargeController::index'
+      operationId: get_payments_charges
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.view,billing.view,billing.manage'
+  /payments/charges/invoice:
+    post:
+      tags:
+        - payments
+      summary: 'ChargeController::forInvoice'
+      operationId: post_payments_charges_invoice
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: billing.manage
+  /payments/charges/title:
+    post:
+      tags:
+        - payments
+      summary: 'ChargeController::forTitle'
+      operationId: post_payments_charges_title
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/payments/charges/{id}/cancel':
+    post:
+      tags:
+        - payments
+      summary: 'ChargeController::cancel'
+      operationId: post_payments_charges_id_cancel
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.manage,billing.manage'
+  '/payments/charges/{id}/refresh':
+    post:
+      tags:
+        - payments
+      summary: 'ChargeController::refresh'
+      operationId: post_payments_charges_id_refresh
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: 'finance.manage,billing.manage'
+  /payments/terminals:
+    get:
+      tags:
+        - payments
+      summary: 'TerminalController::index'
+      operationId: get_payments_terminals
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+    post:
+      tags:
+        - payments
+      summary: 'TerminalController::store'
+      operationId: post_payments_terminals
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
+  '/payments/terminals/{id}':
+    patch:
+      tags:
+        - payments
+      summary: 'TerminalController::update'
+      operationId: patch_payments_terminals_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: finance.manage
   /people:
     get:
       tags:
@@ -3671,6 +9662,95 @@ paths:
         -
           bearer: {}
       x-required-permission: people.view
+  '/people/{id}/anonymize':
+    post:
+      tags:
+        - people
+      summary: 'PrivacyController::anonymize'
+      operationId: post_people_id_anonymize
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: people.manage
+      x-rate-limit: '10,1'
+  '/people/{id}/privacy-export':
+    get:
+      tags:
+        - people
+      summary: 'PrivacyController::export'
+      operationId: get_people_id_privacy_export
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: people.manage
   /permissions:
     get:
       tags:
@@ -3702,6 +9782,528 @@ paths:
         -
           bearer: {}
       x-required-permission: roles.manage
+  /pet/pets:
+    get:
+      tags:
+        - pet
+      summary: 'PetController::index'
+      operationId: get_pet_pets
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pet.manage
+    post:
+      tags:
+        - pet
+      summary: 'PetController::store'
+      operationId: post_pet_pets
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pet.manage
+  '/pet/pets/{id}':
+    get:
+      tags:
+        - pet
+      summary: 'PetController::show'
+      operationId: get_pet_pets_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pet.manage
+    put:
+      tags:
+        - pet
+      summary: 'PetController::update'
+      operationId: put_pet_pets_id
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pet.manage
+  '/pet/pets/{id}/records':
+    post:
+      tags:
+        - pet
+      summary: 'PetController::storeRecord'
+      operationId: post_pet_pets_id_records
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pet.manage
+  /pet/vaccines/due:
+    get:
+      tags:
+        - pet
+      summary: 'PetController::due'
+      operationId: get_pet_vaccines_due
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pet.manage
+  /pos/bootstrap:
+    get:
+      tags:
+        - pos
+      summary: 'PosController::bootstrap'
+      operationId: get_pos_bootstrap
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /pos/catalog:
+    get:
+      tags:
+        - pos
+      summary: 'PosController::catalog'
+      operationId: get_pos_catalog
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /pos/charges:
+    post:
+      tags:
+        - pos
+      summary: 'PosChargeController::store'
+      operationId: post_pos_charges
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/pos/charges/{id}/cancel':
+    post:
+      tags:
+        - pos
+      summary: 'PosChargeController::cancel'
+      operationId: post_pos_charges_id_cancel
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  '/pos/charges/{id}/refresh':
+    post:
+      tags:
+        - pos
+      summary: 'PosChargeController::refresh'
+      operationId: post_pos_charges_id_refresh
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /pos/lookup:
+    get:
+      tags:
+        - pos
+      summary: 'PosController::lookup'
+      operationId: get_pos_lookup
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /pos/sales:
+    post:
+      tags:
+        - pos
+      summary: 'PosController::sell'
+      operationId: post_pos_sales
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+  /pos/sync:
+    post:
+      tags:
+        - pos
+      summary: 'PosController::sync'
+      operationId: post_pos_sync
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        401:
+          description: 'Não autenticado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        403:
+          description: 'Sem permissão'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      security:
+        -
+          cookie: {}
+        -
+          bearer: {}
+      x-required-permission: pos.sell
+      x-rate-limit: '30,1'
   /price-tables:
     get:
       tags:
@@ -4240,6 +10842,153 @@ paths:
         -
           bearer: {}
       x-required-permission: products.view
+  '/public/agenda/bookings/{token}':
+    get:
+      tags:
+        - public
+      summary: 'PublicBookingController::booking'
+      operationId: get_public_agenda_bookings_token
+      parameters:
+        -
+          name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: agenda-public
+  '/public/agenda/bookings/{token}/cancel':
+    post:
+      tags:
+        - public
+      summary: 'PublicBookingController::cancel'
+      operationId: post_public_agenda_bookings_token_cancel
+      parameters:
+        -
+          name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: agenda-public
+  '/public/agenda/{slug}':
+    get:
+      tags:
+        - public
+      summary: 'PublicBookingController::show'
+      operationId: get_public_agenda_slug
+      parameters:
+        -
+          name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: agenda-public
+  '/public/agenda/{slug}/appointments':
+    post:
+      tags:
+        - public
+      summary: 'PublicBookingController::store'
+      operationId: post_public_agenda_slug_appointments
+      parameters:
+        -
+          name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: agenda-public
+  '/public/agenda/{slug}/slots':
+    get:
+      tags:
+        - public
+      summary: 'PublicBookingController::slots'
+      operationId: get_public_agenda_slug_slots
+      parameters:
+        -
+          name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: agenda-public
   /purchase-orders:
     get:
       tags:
@@ -6211,6 +12960,45 @@ paths:
           bearer: {}
       x-required-permission: users.manage
       x-rate-limit: '10,1'
+  '/webhooks/payments/{provider}/{account}':
+    post:
+      tags:
+        - webhooks
+      summary: Closure
+      operationId: post_webhooks_payments_provider_account
+      parameters:
+        -
+          name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+        -
+          name: account
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        422:
+          description: 'Dados inválidos'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        429:
+          description: 'Muitas requisições'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      x-rate-limit: '240,1'
 components:
   securitySchemes:
     cookie:

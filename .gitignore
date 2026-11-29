@@ -43,3 +43,6 @@ erp_dev
 # Backups e restaurações locais (nunca versionar)
 /backups/
 /restaurado/
+
+# Modelo de produção (sem segredos) — versionado de propósito
+!.env.production.example
