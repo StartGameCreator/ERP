@@ -12,8 +12,14 @@ import { CameraScanner } from '../../features/pos/CameraScanner'
 import { addLine, cartTotal, lineTotal, normalizeQty, parseQty, splitMultiplier } from '../../features/pos/cart'
 import type { CartLine } from '../../features/pos/cart'
 import { PaymentDialog } from '../../features/pos/PaymentDialog'
+import { InstallButton } from '../../components/pwa/InstallButton'
+import { thermalReceiptHtml } from '../../features/pos/thermalReceipt'
+import type { Paper } from '../../features/pos/thermalReceipt'
 import { toApiError } from '../../lib/api'
 import { formatCents } from '../../lib/money'
+import { printHtml } from '../../lib/print'
+import { useAppManifest } from '../../lib/pwa'
+import { useAuthStore } from '../../stores/authStore'
 import { toast } from '../../stores/toastStore'
 
 const remember = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch { /* modo privado */ } }
@@ -21,6 +27,7 @@ const recall = (key: string) => { try { return localStorage.getItem(key) ?? '' }
 
 /** PDV — frente de caixa responsiva (celular, tablet e computador). */
 export default function PosPage() {
+  useAppManifest('seupos')
   const boot = useQuery({ queryKey: ['pos', 'bootstrap'], queryFn: posBootstrap, staleTime: 60_000 })
   if (boot.isPending) return <LoadingState label="Abrindo o PDV…" fullPage />
   if (boot.isError) return <ErrorState message={toApiError(boot.error).message} onRetry={() => void boot.refetch()} />
@@ -28,6 +35,7 @@ export default function PosPage() {
 }
 
 function Pos({ boot }: { boot: PosBootstrap }) {
+  const user = useAuthStore((st) => st.user)
   const [branchId, setBranchId] = useState(() => (boot.branches.some((b) => b.id === recall('pdv.branch')) ? recall('pdv.branch') : boot.branches[0]?.id ?? ''))
   const [sessionId, setSessionId] = useState(() => (boot.cash_sessions.some((s) => s.id === recall('pdv.session')) ? recall('pdv.session') : boot.cash_sessions[0]?.id ?? ''))
   const [cart, setCart] = useState<CartLine[]>([])
@@ -95,6 +103,7 @@ function Pos({ boot }: { boot: PosBootstrap }) {
       <header className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2">
         <Link to="/" className="inline-flex size-9 items-center justify-center rounded-ctl hover:bg-surface-2" aria-label="Sair do PDV"><ArrowLeft className="size-5" aria-hidden="true" /></Link>
         <h1 className="mr-auto text-base font-semibold">PDV</h1>
+        <InstallButton />
         <label className="sr-only" htmlFor="pdv-branch">Filial</label>
         <select id="pdv-branch" className="h-9 max-w-[45vw] rounded-ctl border border-line bg-surface px-2 text-sm" value={branchId} disabled={items > 0}
           onChange={(e) => { setBranchId(e.target.value); remember('pdv.branch', e.target.value) }}>
@@ -220,13 +229,14 @@ function Pos({ boot }: { boot: PosBootstrap }) {
           })}
         />
       )}
-      {receipt && <ReceiptDialog receipt={receipt} onClose={() => { setReceipt(null); search.current?.focus() }} />}
+      {receipt && <ReceiptDialog receipt={receipt} boot={boot} branchId={branchId} operator={user?.name} onClose={() => { setReceipt(null); search.current?.focus() }} />}
     </div>
   )
 }
 
-function ReceiptDialog({ receipt, onClose }: { receipt: PosReceipt; onClose: () => void }) {
+function ReceiptDialog({ receipt, boot, branchId, operator, onClose }: { receipt: PosReceipt; boot: PosBootstrap; branchId: string; operator?: string; onClose: () => void }) {
   const doc = receipt.document
+  const [paper, setPaper] = useState<Paper>(() => (recall('pdv.paper') === '58' ? 58 : 80))
   return (
     <div role="dialog" aria-modal="true" aria-label="Venda concluída" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center">
       <div className="w-full max-w-md rounded-t-card bg-surface p-5 shadow-card sm:rounded-card">
@@ -242,6 +252,13 @@ function ReceiptDialog({ receipt, onClose }: { receipt: PosReceipt; onClose: () 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row-reverse">
           <Button variant="primary" className="h-12 flex-1" autoFocus onClick={onClose}>Nova venda</Button>
           {doc && <Button className="h-12 flex-1" onClick={() => void openDocumentFile(doc.id, 'danfe', '')}>Imprimir DANFCE</Button>}
+          <Button className="h-12 flex-1" onClick={() => printHtml(thermalReceiptHtml(receipt, boot, branchId, paper, operator))}>{doc ? 'Cupom resumido' : 'Imprimir cupom'}</Button>
+        </div>
+        <div className="mt-2 flex items-center justify-end gap-2 text-xs text-muted">
+          <label htmlFor="pdv-paper">Bobina</label>
+          <select id="pdv-paper" className="h-7 rounded-ctl border border-line bg-surface px-1" value={paper} onChange={(e) => { const next = Number(e.target.value) as Paper; setPaper(next); remember('pdv.paper', String(next)) }}>
+            <option value={80}>80 mm</option><option value={58}>58 mm</option>
+          </select>
         </div>
       </div>
     </div>

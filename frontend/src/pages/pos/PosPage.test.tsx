@@ -2,12 +2,14 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { posBootstrap, posLookup, posSell } from '../../features/pos/api'
+import { printHtml } from '../../lib/print'
 import type { PosBootstrap, PosLine } from '../../features/pos/api'
 import { tenantUser } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/render'
 import PosPage from './PosPage'
 
 vi.mock('../../features/pos/api', () => ({ posBootstrap: vi.fn(), posLookup: vi.fn(), posSell: vi.fn() }))
+vi.mock('../../lib/print', async (original) => ({ ...(await original<typeof import('../../lib/print')>()), printHtml: vi.fn() }))
 vi.mock('../../features/fiscal/api', async (original) => ({ ...(await original<typeof import('../../features/fiscal/api')>()), openDocumentFile: vi.fn() }))
 
 const pao: PosLine = { product_id: 'p1', code: 'PAO', name: 'Pão francês', barcode: null, unit: 'KG', decimals: 3, unit_price_cents: 1590, quantity: '1', discount_cents: 0 }
@@ -75,6 +77,10 @@ describe('PDV', () => {
     expect(within(done).getByTestId('pos-change')).toHaveTextContent(/R\$\s10,00/)
     expect(within(done).getByRole('button', { name: 'Imprimir DANFCE' })).toBeInTheDocument()
     expect(within(done).getByText(/saiu em contingência off-line/)).toBeInTheDocument()
+    await user.selectOptions(within(done).getByLabelText('Bobina'), '58')
+    await user.click(within(done).getByRole('button', { name: 'Cupom resumido' }))
+    expect(vi.mocked(printHtml).mock.calls[0][0]).toContain('size: 58mm auto')
+    expect(localStorage.getItem('pdv.paper')).toBe('58')
     await user.click(within(done).getByRole('button', { name: 'Nova venda' }))
     expect(screen.getByTestId('pos-total')).toHaveTextContent(/R\$\s0,00/)
   })

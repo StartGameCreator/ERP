@@ -41,8 +41,10 @@ class PosController
             : [];
 
         return ApiResponse::success([
+            // Cabeçalho do cupom (SEUPOS/SEUPDV).
+            'company' => ['name' => $tenant->trade_name ?: $tenant->legal_name, 'legal_name' => $tenant->legal_name, 'document' => $tenant->tax_id],
             'branches' => $branches->map(fn (Branch $b) => [
-                'id' => $b->id, 'name' => $b->name, 'uf' => $b->uf,
+                'id' => $b->id, 'name' => $b->name, 'uf' => $b->uf, 'cnpj' => $b->cnpj, 'address' => $b->address,
                 // NFC-e pronta: módulo fiscal + certificado + CSC na filial.
                 'nfce_ready' => in_array('fiscal', $modules, true) && ($e = $emitters->get($b->id)) !== null && $e->hasCertificate() && $e->csc_id !== null,
             ])->all(),

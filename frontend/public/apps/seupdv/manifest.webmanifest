@@ -1,0 +1,18 @@
+{
+  "id": "/apps/seupdv/",
+  "name": "SEUPDV — Frente de caixa",
+  "short_name": "SEUPDV",
+  "description": "Frente de caixa que continua vendendo sem internet e sincroniza depois.",
+  "lang": "pt-BR",
+  "start_url": "/caixa?app=seupdv",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1a5c",
+  "theme_color": "#0a1a5c",
+  "icons": [
+    { "src": "/brand/logo-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "/brand/logo-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "/brand/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

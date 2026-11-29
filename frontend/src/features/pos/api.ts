@@ -18,7 +18,9 @@ export interface PosLine {
   from_scale?: boolean
 }
 export interface PosBootstrap {
-  branches: Array<{ id: string; name: string; uf: string | null; nfce_ready: boolean }>
+  /** Cabeçalho do cupom (Fase 16); ausente em respostas antigas. */
+  company?: { name: string; legal_name: string; document: string | null }
+  branches: Array<{ id: string; name: string; uf: string | null; nfce_ready: boolean; cnpj?: string | null; address?: Record<string, string | null> | null }>
   payment_methods: Array<{ id: string; name: string; type: string }>
   cash_sessions: Array<{ id: string; account_id: string; account: { name: string; branch_id: string | null } | null; opened_at: string | null }>
   requires_cash_session: boolean

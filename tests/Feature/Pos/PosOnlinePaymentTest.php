@@ -49,7 +49,8 @@ class PosOnlinePaymentTest extends FiscalTestCase
 
     public function test_pix_com_qr_pago_finaliza_a_venda_com_o_titulo_ja_baixado(): void
     {
-        $this->getJson('/api/v1/pos/bootstrap')->assertOk()->assertJsonPath('data.online_payments.pix', true);
+        $this->getJson('/api/v1/pos/bootstrap')->assertOk()->assertJsonPath('data.online_payments.pix', true)
+            ->assertJsonPath('data.company.legal_name', $this->tenant->legal_name)->assertJsonPath('data.branches.0.cnpj', $this->branch->cnpj); // cabeçalho do cupom (SEUPOS)
         $pix = $this->postJson('/api/v1/pos/charges', ['branch_id' => $this->branch->id, 'method' => 'pix', 'amount_cents' => 61_80])->assertCreated()->json('data');
         $this->assertStringStartsWith('000201', $pix['pix_code']);
         $this->assertSame('pos', $pix['payable_type']);

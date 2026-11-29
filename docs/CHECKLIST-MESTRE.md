@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) → Fase 16 ✔ em código (SEUPOS) … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -285,11 +285,18 @@ Decisão: docs/decisions/0027-agro.md
 - [x] Testes: 9 back-end (inclui RLS) e 2 front-end
 - [ ] Depois: NF-e de produtor (A1) · pecuária · máquinas e mapas · contratos e receita por safra
 
-## FASES 16–20 (Prompt Mestre) — todas [ ]
+## FASE 16 — SEUPOS [x] PRONTA EM CÓDIGO (PWA)
+Decisão: docs/decisions/0028-apps-pwa-seupos.md
+- [x] Apps como PWA (sem dependências novas): manifesto por app (frontend/public/apps/*), "Instalar app", service worker com o app inteiro guardado (testado off-line no Chrome)
+- [x] SEUPOS = PDV instalável; cupom térmico 58/80 mm (sem valor fiscal ou com o número da NFC-e)
+- [x] Testes: cupom (escape, larguras, totais) e impressão no PDV; bootstrap com a empresa
+- [ ] Depois: empacotamento nativo e impressora/TEF da maquininha (SDKs; exigem aprovação de dependências) · NFC-e real (A1)
+
+## FASES 17–20 (Prompt Mestre) — todas [ ]
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim
 - Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (TLS na Fase 20) · [ ] backup · [ ] retenção/LGPD · [ ] gestão de segredos · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
 - Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [ ] financeiros · [~] fiscais (9.1) · [ ] offline · [ ] carga · [ ] segurança · [~] interface
 - Documentação: [~] /docs/{architecture,database,api,security,integrations,deployment,modules,decisions} · [ ] guia de instalação · [ ] guia de desenvolvimento · [ ] guia de implantação · [ ] manual administrativo · [ ] manual de revendedores · [ ] dicionário de dados · [~] OpenAPI
-- Estrutura: [x] /backend→raiz Laravel (decisão registrada) · [ ] /mobile · [ ] /apps/* (fases 16–18)
+- Estrutura: [x] /backend→raiz Laravel (decisão registrada) · [ ] /mobile · [~] /apps/* (fases 16–18 como PWA no frontend; /apps reservado ao empacotamento nativo — ADR 0028)
