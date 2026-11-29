@@ -1,4 +1,4 @@
-import { FileDown, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { FileCode2, FileDown, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -54,6 +54,8 @@ export const navItems: NavItem[] = [
   { to: '/fiscal/emitters', label: 'Emissor de notas', icon: KeyRound, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null && u.modules.includes('fiscal') },
   // Apurações (Fase 9.6).
   { to: '/fiscal/assessments', label: 'Apurações', icon: Landmark, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null && u.modules.includes('fiscal') },
+  // SPED (Fase 9.7).
+  { to: '/fiscal/sped', label: 'SPED', icon: FileCode2, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null && u.modules.includes('fiscal') },
   // Cobrança: quem vende (plataforma/revendedor) e quem compra (revendedor/empresa).
   { to: '/billing/plans', label: 'Planos', icon: Package, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/subscriptions', label: 'Assinaturas', icon: CreditCard, permission: 'billing.manage', visible: (u) => u.tenant_id === null },

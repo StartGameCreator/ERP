@@ -306,3 +306,43 @@ export interface LalurEntry { id: string; period: string; kind: LalurKind; appli
 export const listLalur = (from: string, to: string) => data<{ entries: LalurEntry[]; kinds: Record<LalurKind, string> }>({ method: 'GET', url: '/fiscal/assessments/lalur', params: { from, to } })
 export const addLalur = (input: Omit<LalurEntry, 'id'>) => data<{ id: string }>({ method: 'POST', url: '/fiscal/assessments/lalur', data: input })
 export const deleteLalur = (id: string) => data<null>({ method: 'DELETE', url: `/fiscal/assessments/lalur/${id}` })
+
+// SPED (Fase 9.7)
+export type SpedKind = 'icms_ipi' | 'contribuicoes'
+export interface SpedReport { errors: string[]; warnings: string[]; totals: Record<string, number> }
+export interface SpedFile {
+  id: string
+  kind: SpedKind
+  branch: { id: string; name: string } | null
+  period: string
+  hash: string
+  lines: number
+  report: SpedReport
+  status: 'ok' | 'errors'
+  created_at: string
+}
+export type SpedCodeKey = 'icms_rec' | 'fcp_rec' | 'st_rec' | 'difal_rec' | 'ciap_adjustment'
+export interface SpedAccountant { name: string; cpf: string; crc: string; email: string; cnpj?: string | null; phone?: string | null; city_ibge?: string | null; zip?: string | null; street?: string | null; number?: string | null; complement?: string | null; district?: string | null }
+export interface SpedEstablishment { branch_id: string; name: string; uf: string; efd_profile: 'A' | 'B' | 'C'; efd_activity: 0 | 1 }
+export interface SpedSettings {
+  accountant: SpedAccountant | null
+  inventory_account: string | null
+  codes: Record<string, Record<SpedCodeKey, string | null>>
+  establishments: SpedEstablishment[]
+}
+export const listSpedFiles = () => data<{ files: SpedFile[] }>({ method: 'GET', url: '/fiscal/sped' })
+export const generateSped = (input: { kind: SpedKind; period: string; branch_id?: string; inventory_date?: string }) => data<SpedFile>({ method: 'POST', url: '/fiscal/sped', data: input })
+export const getSpedSettings = () => data<SpedSettings>({ method: 'GET', url: '/fiscal/sped/settings' })
+export const saveSpedSettings = (input: { accountant: SpedAccountant; inventory_account: string | null; codes: SpedSettings['codes']; establishments: Array<Omit<SpedEstablishment, 'name' | 'uf'>> }) =>
+  data<SpedSettings>({ method: 'PUT', url: '/fiscal/sped/settings', data: input })
+/** Baixa o arquivo (ISO-8859-1, pronto para importar no PVA). */
+export async function downloadSpedFile(file: SpedFile): Promise<void> {
+  const response = await http.get<Blob>(`/fiscal/sped/${file.id}/download`, { responseType: 'blob' })
+  const disposition = String(response.headers?.['content-disposition'] ?? '')
+  const url = URL.createObjectURL(response.data)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `SPED_${file.kind}_${file.period}.txt`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}

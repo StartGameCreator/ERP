@@ -22,7 +22,7 @@ class FiscalEmitter extends Model
     protected $fillable = [
         'tenant_id', 'branch_id', 'environment', 'nfe_series', 'nfe_next_number', 'nfce_series', 'nfce_next_number', 'csc_id', 'csc_token',
         'certificate_pfx', 'certificate_password', 'certificate_subject', 'certificate_cnpj', 'certificate_valid_from', 'certificate_valid_until',
-        'contingency_type', 'contingency_reason', 'contingency_started_at',
+        'contingency_type', 'contingency_reason', 'contingency_started_at', 'efd_profile', 'efd_activity',
     ];
 
     protected $hidden = ['csc_token', 'certificate_pfx', 'certificate_password'];
@@ -38,7 +38,7 @@ class FiscalEmitter extends Model
         return [
             'environment' => 'integer', 'nfe_series' => 'integer', 'nfe_next_number' => 'integer', 'nfce_series' => 'integer', 'nfce_next_number' => 'integer',
             'csc_token' => 'encrypted', 'certificate_pfx' => 'encrypted', 'certificate_password' => 'encrypted',
-            'certificate_valid_from' => 'datetime', 'certificate_valid_until' => 'datetime', 'contingency_type' => 'integer', 'contingency_started_at' => 'datetime',
+            'certificate_valid_from' => 'datetime', 'certificate_valid_until' => 'datetime', 'contingency_type' => 'integer', 'contingency_started_at' => 'datetime', 'efd_activity' => 'integer',
         ];
     }
 

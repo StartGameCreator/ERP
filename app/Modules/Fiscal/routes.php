@@ -12,6 +12,7 @@ use App\Modules\Fiscal\Http\Controllers\ParameterController;
 use App\Modules\Fiscal\Http\Controllers\ReferenceController;
 use App\Modules\Fiscal\Http\Controllers\RuleController;
 use App\Modules\Fiscal\Http\Controllers\SimulatorController;
+use App\Modules\Fiscal\Http\Controllers\SpedController;
 use Illuminate\Support\Facades\Route;
 
 // Tabelas oficiais: leitura para qualquer usuário autenticado (usadas nos cadastros de produto, filial e pessoa).
@@ -101,6 +102,19 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal'])->prefix('fiscal/a
     Route::get('lalur', [LalurController::class, 'index'])->middleware($view);
     Route::post('lalur', [LalurController::class, 'store'])->middleware($manage);
     Route::delete('lalur/{id}', [LalurController::class, 'destroy'])->whereUuid('id')->middleware($manage);
+});
+
+// SPED (Fase 9.7): EFD ICMS/IPI por estabelecimento e EFD-Contribuições pela empresa.
+Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal'])->prefix('fiscal/sped')->group(function () {
+    $view = 'permission:fiscal.view,fiscal.manage';
+    $manage = 'permission:fiscal.manage';
+
+    Route::get('/', [SpedController::class, 'index'])->middleware($view);
+    Route::post('/', [SpedController::class, 'store'])->middleware($manage);
+    Route::get('settings', [SpedController::class, 'settings'])->middleware($view);
+    Route::put('settings', [SpedController::class, 'updateSettings'])->middleware($manage);
+    Route::get('{id}', [SpedController::class, 'show'])->whereUuid('id')->middleware($view);
+    Route::get('{id}/download', [SpedController::class, 'download'])->whereUuid('id')->middleware($view);
 });
 
 // Parâmetros fiscais com vigência, mantidos pela plataforma (salário mínimo…).

@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3, 9.4A, 9.5 e 9.6 ✔ em código; GO e DF primeiro)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3, 9.4A, 9.5, 9.6 e 9.7 ✔ em código; GO e DF primeiro)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -184,7 +184,12 @@ Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 00
 - [x] 9.6C Estimativa mensal por receita (DARF 2362/2484) e por balancete de suspensão/redução; prévia do ajuste anual
 - [x] 9.6C Testes: 7 back-end e 1 front-end novos
 - [ ] 9.6C Contador conferir códigos/prazos e o rateio de créditos · contabilidade completa · parte B de diferenças temporárias
-- [ ] 9.7 SPED
+- [x] 9.7 EFD ICMS/IPI por estabelecimento: blocos 0, B, C (C100/C101/C170 entradas/C190), D, E (E110/E111/E116, ST E200-E250, DIFAL E300-E316, IPI E500-E520), G, H (inventário opcional), K, 1 e 9
+- [x] 9.7 EFD-Contribuições pela empresa: 0110 conforme regime, 0140 por estabelecimento, C010/C100/C170/C175, M100-M810 (créditos, contribuição, DARF, receitas não tributadas)
+- [x] 9.7 Checagens internas (campos obrigatórios, totais, comparação com a apuração, notas sem retorno), histórico com hash, download em ISO-8859-1
+- [x] 9.7 Configurações: contador (0100), códigos por UF, conta do estoque, perfil e atividade da EFD por estabelecimento; tela SPED
+- [x] 9.7 Testes: 7 back-end e 3 front-end novos
+- [ ] 9.7 Validar no PVA com dados reais · contador conferir códigos por UF (GO/DF), COD_VER e FCP · blocos G e K · registros 1100 e M215/M220 · retificadora · ECD/ECF
 
 ## PDV (antecipado a pedido do usuário) [~] PRIMEIRA VERSÃO ONLINE PRONTA EM CÓDIGO
 Decisão: docs/decisions/0014-pdv-frente-de-caixa.md
