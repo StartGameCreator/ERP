@@ -13,6 +13,7 @@ import {
 } from '../../features/agenda/api'
 import type { AgendaCustomer, AgendaDay, Appointment, AppointmentInput, DayProfessional } from '../../features/agenda/api'
 import { cardsOfPerson, concludeByInsurance, patientFromAppointment } from '../../features/clinic/api'
+import { listPets } from '../../features/pet/api'
 import { PaymentDialog } from '../../features/pos/PaymentDialog'
 import { useBranches } from '../../features/trade/hooks'
 import { toApiError } from '../../lib/api'
@@ -28,7 +29,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.g
 const shift = (date: string, days: number) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
 const hhmm = (minutes: number) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
 const PX_PER_MIN = 1.2
-const OPEN = new Set(['booked', 'confirmed', 'arrived', 'in_service'])
+const OPEN = new Set(['booked', 'confirmed', 'arrived', 'in_service', 'ready'])
 const KEY = 'agenda.branch'
 const recall = () => { try { return localStorage.getItem(KEY) ?? '' } catch { return '' } }
 
@@ -56,6 +57,10 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
   const clinicOn = Boolean(authUser?.modules.includes('clinicas')) && can(authUser, 'clinic.patients')
   const cards = useQuery({ queryKey: ['clinic', 'cards-of', customer?.id], queryFn: () => cardsOfPerson(customer!.id), enabled: clinicOn && Boolean(customer) })
   const [cardId, setCardId] = useState(editing?.card_id ?? '')
+  // Pet (módulo Pet): pets do tutor escolhido.
+  const petOn = Boolean(authUser?.modules.includes('pet')) && can(authUser, 'pet.manage')
+  const pets = useQuery({ queryKey: ['pet', 'of-tutor', customer?.id], queryFn: () => listPets({ tutor_id: customer!.id }), enabled: petOn && Boolean(customer) })
+  const [petId, setPetId] = useState(editing?.pet_id ?? '')
   const [authorization, setAuthorization] = useState(editing?.authorization ?? '')
   const term = useDebounced(name, 300)
   const found = useQuery({ queryKey: ['agenda', 'customers', term], queryFn: () => searchCustomers(term), enabled: !customer && !editing && term.trim().length >= 2 })
@@ -68,7 +73,7 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
       const input: AppointmentInput = {
         professional_id: professionalId, product_id: service!.id, starts_at: zonedIso(day.date, time, day.timezone), outside_hours: outside, notes: notes.trim() || undefined,
         customer_phone: phone.trim() || undefined, customer_email: email.trim() || undefined,
-        card_id: customer && cardId ? cardId : null, authorization: customer && cardId ? authorization.trim() || undefined : undefined,
+        card_id: customer && cardId ? cardId : null, pet_id: customer && petId ? petId : null, authorization: customer && cardId ? authorization.trim() || undefined : undefined,
         ...(customer ? { customer_id: customer.id } : { customer_name: name.trim() }),
       }
       return editing ? updateAppointment(editing.id, input) : createAppointment(input)
@@ -119,6 +124,9 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField label="Telefone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
           <TextField label="E-mail (lembrete)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          {petOn && customer && (pets.data ?? []).length > 0 && (
+            <SelectField label="Pet" value={petId} onChange={(e) => setPetId(e.target.value)} options={[{ value: '', label: 'Nenhum' }, ...pets.data!.map((p) => ({ value: p.id, label: p.name }))]} />
+          )}
           {clinicOn && customer && (cards.data ?? []).length > 0 && (
             <>
               <SelectField label="Atendimento" value={cardId} onChange={(e) => setCardId(e.target.value)}
@@ -177,6 +185,8 @@ function AppointmentDetails({ day, appointment, onEdit, onClose }: { day: Agenda
   })
   const open = OPEN.has(appointment.status)
   const professional = day.professionals.find((p) => p.id === appointment.professional_id)
+  const readyLink = appointment.status === 'ready' && appointment.customer_phone ? whatsappLink(appointment.customer_phone,
+    `Olá, ${appointment.customer_name}! ${appointment.pet ? `${appointment.pet} já está pronto(a)` : `Seu atendimento (${appointment.service}) está pronto`} para buscar.`) : null
   const whatsapp = open && appointment.customer_phone ? whatsappLink(appointment.customer_phone,
     `Olá, ${appointment.customer_name}! Confirmando seu horário: ${appointment.service} com ${professional?.name ?? ''}, dia ${new Date(appointment.starts_at).toLocaleDateString('pt-BR', { timeZone: day.timezone })} às ${clock(appointment.starts_at, day.timezone)}.`) : null
 
@@ -194,12 +204,15 @@ function AppointmentDetails({ day, appointment, onEdit, onClose }: { day: Agenda
           {appointment.notes && <p className="rounded-ctl bg-surface-2 p-2">{appointment.notes}</p>}
           {appointment.cancel_reason && <p className="text-muted">Motivo: {appointment.cancel_reason}</p>}
           {clinic && <div><Button loading={chart.isPending} onClick={() => chart.mutate()}>Abrir prontuário</Button></div>}
+          {appointment.pet_id && <div><Button onClick={() => navigate(`/pet/pets/${appointment.pet_id}?appointment=${appointment.id}`)}>Ficha do pet ({appointment.pet})</Button></div>}
           {open && (
             <>
               <div className="flex flex-wrap gap-2">
                 {appointment.status === 'booked' && <Button onClick={() => status.mutate({ status: 'confirmed' })}>Confirmar</Button>}
                 {['booked', 'confirmed'].includes(appointment.status) && <Button onClick={() => status.mutate({ status: 'arrived' })}>Chegou</Button>}
                 {appointment.status === 'arrived' && <Button onClick={() => status.mutate({ status: 'in_service' })}>Iniciar atendimento</Button>}
+                {appointment.status === 'in_service' && <Button onClick={() => status.mutate({ status: 'ready' })}>Pronto para buscar</Button>}
+                {appointment.status === 'ready' && readyLink && <a className="self-center text-accent hover:underline" href={readyLink} target="_blank" rel="noreferrer">Avisar pelo WhatsApp que está pronto</a>}
                 {['booked', 'confirmed'].includes(appointment.status) && <Button onClick={onEdit}>Remarcar</Button>}
                 {['booked', 'confirmed'].includes(appointment.status) && <Button variant="ghost" onClick={() => status.mutate({ status: 'no_show' })}>Não compareceu</Button>}
                 {appointment.status !== 'in_service' && (
@@ -260,10 +273,10 @@ function Column({ day, professional, start, end, onPick, onOpen }: {
             className={`absolute inset-x-1 overflow-hidden rounded-ctl border border-line border-l-4 bg-surface px-2 py-0.5 text-left text-xs leading-4 shadow-sm hover:bg-surface-2 ${a.status === 'no_show' ? 'opacity-50' : ''}`}
             style={{ top: top(a.starts_at), height: height(a), borderLeftColor: professional.color }}>
             {height(a) < 40 ? (
-              <span className="block truncate"><strong>{clock(a.starts_at, day.timezone)} {a.customer_name}</strong> <span className="text-muted">· {a.service} · {STATUS_LABEL[a.status]}</span></span>
+              <span className="block truncate"><strong>{clock(a.starts_at, day.timezone)} {a.pet ? `${a.pet} (${a.customer_name})` : a.customer_name}</strong> <span className="text-muted">· {a.service} · {STATUS_LABEL[a.status]}</span></span>
             ) : (
               <>
-                <span className="block truncate font-semibold">{clock(a.starts_at, day.timezone)} {a.customer_name}</span>
+                <span className="block truncate font-semibold">{clock(a.starts_at, day.timezone)} {a.pet ? `${a.pet} (${a.customer_name})` : a.customer_name}</span>
                 <span className="block truncate text-muted">{a.service} · {STATUS_LABEL[a.status]}</span>
               </>
             )}

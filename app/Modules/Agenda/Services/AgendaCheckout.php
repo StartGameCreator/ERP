@@ -36,7 +36,7 @@ class AgendaCheckout
                 throw ValidationException::withMessages(['appointment_ids' => 'Feche juntos só atendimentos da mesma filial.']);
             }
             foreach ($appointments as $a) {
-                if (! in_array($a->status, ['booked', 'confirmed', 'arrived', 'in_service'], true) || $a->sales_order_id !== null) {
+                if (! in_array($a->status, ['booked', 'confirmed', 'arrived', 'in_service', 'ready'], true) || $a->sales_order_id !== null) {
                     throw ValidationException::withMessages(['appointment_ids' => "O atendimento de {$a->customer_name} ({$a->product->name}) já foi fechado ou cancelado."]);
                 }
             }

@@ -95,7 +95,7 @@ class AgendaController
 
     public function status(Request $request, string $id): JsonResponse
     {
-        $data = $request->validate(['status' => ['required', Rule::in(['confirmed', 'arrived', 'in_service', 'canceled', 'no_show'])], 'reason' => ['nullable', 'string', 'max:255']]);
+        $data = $request->validate(['status' => ['required', Rule::in(['confirmed', 'arrived', 'in_service', 'ready', 'canceled', 'no_show'])], 'reason' => ['nullable', 'string', 'max:255']]);
         $appointment = $this->agenda->transition(Appointment::query()->findOrFail($id), $data['status'], $data['reason'] ?? null);
 
         return ApiResponse::success(self::present($appointment->load('product')));
@@ -123,14 +123,14 @@ class AgendaController
             'professional_id' => ['required', 'uuid'], 'product_id' => ['required', 'uuid'], 'starts_at' => ['required', 'date'],
             'customer_id' => ['nullable', 'uuid'], 'customer_name' => ['nullable', 'string', 'max:120'], 'customer_phone' => ['nullable', 'string', 'max:20'],
             'customer_email' => ['nullable', 'email', 'max:160'], 'notes' => ['nullable', 'string', 'max:255'], 'price_cents' => ['nullable', 'integer', 'min:0'], 'outside_hours' => ['boolean'],
-            'card_id' => ['nullable', 'uuid'], 'authorization' => ['nullable', 'string', 'max:30'],
+            'card_id' => ['nullable', 'uuid'], 'authorization' => ['nullable', 'string', 'max:30'], 'pet_id' => ['nullable', 'uuid'],
         ]);
     }
 
     /** @return array<string, mixed> */
     public static function present(Appointment $a): array
     {
-        return $a->only(['id', 'branch_id', 'professional_id', 'product_id', 'customer_id', 'customer_name', 'customer_phone', 'customer_email', 'price_cents', 'status', 'source', 'notes', 'cancel_reason', 'sales_order_id', 'card_id', 'authorization', 'insurer_price_cents'])
-            + ['service' => $a->product?->name, 'starts_at' => $a->starts_at->toIso8601String(), 'ends_at' => $a->ends_at->toIso8601String()];
+        return $a->only(['id', 'branch_id', 'professional_id', 'product_id', 'customer_id', 'customer_name', 'customer_phone', 'customer_email', 'price_cents', 'status', 'source', 'notes', 'cancel_reason', 'sales_order_id', 'card_id', 'authorization', 'insurer_price_cents', 'pet_id'])
+            + ['pet' => $a->pet_id ? $a->pet?->name : null, 'ready_at' => $a->ready_at?->toIso8601String(), 'service' => $a->product?->name, 'starts_at' => $a->starts_at->toIso8601String(), 'ends_at' => $a->ends_at->toIso8601String()];
     }
 }

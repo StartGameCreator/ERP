@@ -94,6 +94,19 @@ describe('Agenda', () => {
     await waitFor(() => expect(vi.mocked(concludeByInsurance)).toHaveBeenCalledWith('a1'))
   })
 
+  it('pet: em atendimento fica pronto para buscar e oferece o aviso pelo WhatsApp', async () => {
+    vi.mocked(getDay).mockResolvedValue({ ...day, professionals: [{ ...day.professionals[0], appointments: [appointment({ status: 'in_service', pet_id: 'pet1', pet: 'Rex', customer_phone: '11944443333' })] }] })
+    vi.mocked(setAppointmentStatus).mockResolvedValue(appointment({ status: 'ready', pet_id: 'pet1', pet: 'Rex' }))
+    const user = userEvent.setup()
+    renderWithProviders(<AgendaPage />, { user: staff })
+
+    await user.click(await screen.findByRole('button', { name: '10:00 Ana — Corte, Em atendimento' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Ana — Corte' })
+    expect(within(dialog).getByRole('button', { name: 'Ficha do pet (Rex)' })).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Pronto para buscar' }))
+    await waitFor(() => expect(vi.mocked(setAppointmentStatus)).toHaveBeenCalledWith('a1', 'ready', undefined))
+  })
+
   it('configuração: cadastra profissional e salva expediente com pausa', async () => {
     const pro: Professional = { id: 'p1', branch_id: 'b1', user_id: null, name: 'Carlos', color: '#2563eb', active: true, online: true, position: 0, services: [],
       hours: [{ weekday: 1, starts: '09:00', ends: '18:00' }] }

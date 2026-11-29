@@ -1,4 +1,4 @@
-import { HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -25,6 +25,8 @@ export const navItems: NavItem[] = [
   // Clínicas (Fase 13).
   { to: '/clinic/patients', label: 'Pacientes', icon: Stethoscope, permission: 'clinic.patients', visible: (u) => u.tenant_id !== null && u.modules.includes('clinicas') },
   { to: '/clinic/insurance', label: 'Convênios', icon: HeartHandshake, permission: 'clinic.billing', visible: (u) => u.tenant_id !== null && u.modules.includes('clinicas') },
+  // Pet (Fase 14).
+  { to: '/pet/pets', label: 'Pets', icon: PawPrint, permission: 'pet.manage', visible: (u) => u.tenant_id !== null && u.modules.includes('pet') },
   // Agenda (Fase 12).
   { to: '/agenda', label: 'Agenda', icon: CalendarDays, end: true, permission: 'agenda.book', visible: (u) => u.tenant_id !== null && u.modules.includes('agenda') },
   { to: '/agenda/settings', label: 'Configurar agenda', icon: SlidersHorizontal, permission: 'agenda.manage', visible: (u) => u.tenant_id !== null && u.modules.includes('agenda') },

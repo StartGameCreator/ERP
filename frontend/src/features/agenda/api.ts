@@ -4,10 +4,10 @@ import type { PosBootstrap, PosSaleInput } from '../pos/api'
 const data = async <T>(config: Parameters<typeof request>[0]) => (await request<T>(config)).data
 
 // Agenda (Fase 12): profissionais, expediente, serviços, agendamentos e atendimento
-export type AppointmentStatus = 'booked' | 'confirmed' | 'arrived' | 'in_service' | 'done' | 'canceled' | 'no_show'
+export type AppointmentStatus = 'booked' | 'confirmed' | 'arrived' | 'in_service' | 'ready' | 'done' | 'canceled' | 'no_show'
 export interface Appointment {
   id: string; branch_id: string; professional_id: string; product_id: string; customer_id: string | null; customer_name: string; customer_phone: string | null; customer_email?: string | null
-  card_id?: string | null; authorization?: string | null; insurer_price_cents?: number | null
+  card_id?: string | null; authorization?: string | null; insurer_price_cents?: number | null; pet_id?: string | null; pet?: string | null; ready_at?: string | null
   price_cents: number; status: AppointmentStatus; source: 'internal' | 'online'; notes: string | null; cancel_reason: string | null; sales_order_id: string | null
   service: string | null; starts_at: string; ends_at: string
 }
@@ -19,7 +19,7 @@ export interface AgendaDay {
 }
 export interface AgendaService { id: string; code: string; name: string; duration_minutes: number; price_cents: number }
 export interface AgendaCustomer { id: string; name: string; phone: string | null; document: string | null; email: string | null }
-export interface AppointmentInput { professional_id: string; product_id: string; starts_at: string; customer_id?: string | null; customer_name?: string; customer_phone?: string; customer_email?: string; card_id?: string | null; authorization?: string; notes?: string; price_cents?: number; outside_hours?: boolean }
+export interface AppointmentInput { professional_id: string; product_id: string; starts_at: string; customer_id?: string | null; customer_name?: string; customer_phone?: string; customer_email?: string; card_id?: string | null; authorization?: string; pet_id?: string | null; notes?: string; price_cents?: number; outside_hours?: boolean }
 export interface WorkingHour { weekday: number; starts: string; ends: string }
 export interface Professional { id: string; branch_id: string; user_id: string | null; name: string; color: string; active: boolean; online: boolean; position: number;
   council?: string | null; council_number?: string | null; council_uf?: string | null; specialty?: string | null; hours: WorkingHour[]; services: Array<{ product_id: string; duration_minutes: number | null; price_cents: number | null }> }
@@ -50,10 +50,10 @@ export const listAgendaUsers = () => data<Array<{ id: string; name: string; emai
 export const saveSlot = (minutes: number) => data<{ slot_minutes: number }>({ method: 'PUT', url: '/agenda/slot', data: { slot_minutes: minutes } })
 
 export const STATUS_LABEL: Record<AppointmentStatus, string> = {
-  booked: 'Agendado', confirmed: 'Confirmado', arrived: 'Chegou', in_service: 'Em atendimento', done: 'Concluído', canceled: 'Cancelado', no_show: 'Não compareceu',
+  booked: 'Agendado', confirmed: 'Confirmado', arrived: 'Chegou', in_service: 'Em atendimento', ready: 'Pronto para buscar', done: 'Concluído', canceled: 'Cancelado', no_show: 'Não compareceu',
 }
 export const STATUS_TONE: Record<AppointmentStatus, 'neutral' | 'success' | 'warning' | 'danger' | 'accent'> = {
-  booked: 'neutral', confirmed: 'accent', arrived: 'warning', in_service: 'warning', done: 'success', canceled: 'neutral', no_show: 'danger',
+  booked: 'neutral', confirmed: 'accent', arrived: 'warning', in_service: 'warning', ready: 'success', done: 'success', canceled: 'neutral', no_show: 'danger',
 }
 export const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 

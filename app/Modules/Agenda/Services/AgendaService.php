@@ -7,16 +7,19 @@ use App\Modules\Agenda\Models\Block;
 use App\Modules\Agenda\Models\Professional;
 use App\Modules\Agenda\Models\ProfessionalService;
 use App\Modules\Agenda\Models\WorkingHour;
+use App\Modules\Agenda\Notifications\AppointmentNotice;
 use App\Modules\Audit\Services\AuditService;
 use App\Modules\Clinic\Services\InsuranceService;
 use App\Modules\MasterData\Models\Person;
 use App\Modules\MasterData\Models\Product;
 use App\Modules\MasterData\Services\PriceResolver;
+use App\Modules\Pet\Models\Pet;
 use App\Modules\Tenants\Models\Tenant;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -34,7 +37,8 @@ class AgendaService
         'booked' => ['confirmed', 'arrived', 'canceled', 'no_show'],
         'confirmed' => ['arrived', 'canceled', 'no_show'],
         'arrived' => ['in_service', 'canceled'],
-        'in_service' => [],
+        'in_service' => ['ready'],   // pronto para buscar (ex.: banho e tosa); o fechamento no caixa conclui
+        'ready' => [],
     ];
 
     public function __construct(private PriceResolver $prices) {}
@@ -109,7 +113,7 @@ class AgendaService
      *
      * @param  array{professional_id: string, product_id: string, starts_at: string, customer_id?: ?string, customer_name?: ?string,
      *               customer_phone?: ?string, customer_email?: ?string, notes?: ?string, price_cents?: ?int, outside_hours?: bool, source?: string,
-     *               card_id?: ?string, authorization?: ?string}  $data
+     *               card_id?: ?string, authorization?: ?string, pet_id?: ?string}  $data
      */
     public function save(Tenant $tenant, array $data, ?Appointment $appointment = null): Appointment
     {
@@ -123,7 +127,12 @@ class AgendaService
         $terms = $this->terms($professional, $service);
         $start = Carbon::parse($data['starts_at'])->utc()->startOfMinute();
         $end = $start->copy()->addMinutes($terms['duration_minutes']);
-        $customer = isset($data['customer_id']) ? Person::query()->find($data['customer_id']) : null;
+        // Pet (módulo Pet): o cliente é o tutor do pet.
+        $pet = ! empty($data['pet_id']) ? (Pet::query()->whereNull('deceased_on')->find($data['pet_id']) ?? throw ValidationException::withMessages(['pet_id' => 'Pet não encontrado.'])) : null;
+        if ($pet !== null && isset($data['customer_id']) && $data['customer_id'] !== $pet->tutor_id) {
+            throw ValidationException::withMessages(['pet_id' => 'Este pet não é deste cliente.']);
+        }
+        $customer = isset($data['customer_id']) || $pet !== null ? Person::query()->find($data['customer_id'] ?? $pet->tutor_id) : null;
         $name = trim((string) ($customer?->name ?? $data['customer_name'] ?? ''));
         if ($name === '') {
             throw ValidationException::withMessages(['customer_name' => 'Informe o cliente.']);
@@ -139,7 +148,7 @@ class AgendaService
             unset($insurance['price_cents']);
         }
 
-        return DB::transaction(function () use ($tenant, $data, $appointment, $professional, $service, $terms, $start, $end, $customer, $name, $insurance) {
+        return DB::transaction(function () use ($tenant, $data, $appointment, $professional, $service, $terms, $start, $end, $customer, $name, $insurance, $pet) {
             // Uma fila por profissional: dois agendamentos simultâneos não pegam o mesmo horário.
             DB::select('select pg_advisory_xact_lock(hashtext(?))', ['agenda:'.$professional->id]);
             if (! ($data['outside_hours'] ?? false)) {
@@ -160,7 +169,7 @@ class AgendaService
                 'customer_id' => $customer?->id, 'customer_name' => mb_substr($name, 0, 120), 'customer_phone' => $data['customer_phone'] ?? $customer?->phone,
                 'customer_email' => $data['customer_email'] ?? $customer?->email,
                 'notes' => $data['notes'] ?? null, 'price_cents' => $insurance['card_id'] ? $terms['price_cents'] : ($data['price_cents'] ?? $terms['price_cents']),
-            ] + $insurance;
+            ] + $insurance + ['pet_id' => $pet?->id];
             if ($appointment === null) {
                 return Appointment::create($values + ['tenant_id' => $tenant->id, 'status' => 'booked', 'source' => $data['source'] ?? 'internal', 'user_id' => Auth::id()]);
             }
@@ -179,7 +188,11 @@ class AgendaService
         if ($status === 'canceled' && trim((string) $reason) === '') {
             throw ValidationException::withMessages(['reason' => 'Informe o motivo do cancelamento.']);
         }
-        $appointment->forceFill(['status' => $status, 'cancel_reason' => $status === 'canceled' ? mb_substr((string) $reason, 0, 255) : null])->save();
+        $appointment->forceFill(['status' => $status, 'cancel_reason' => $status === 'canceled' ? mb_substr((string) $reason, 0, 255) : null]
+            + ($status === 'ready' ? ['ready_at' => now()] : []))->save();
+        if ($status === 'ready' && $appointment->customer_email) {
+            Notification::route('mail', $appointment->customer_email)->notify(new AppointmentNotice($appointment->id, 'ready'));
+        }
         if ($status === 'canceled') {
             AuditService::record('appointment.canceled', null, [], ['appointment_id' => $appointment->id, 'reason' => $reason]);
         }
