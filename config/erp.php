@@ -45,6 +45,16 @@ return [
         'passphrase' => env('BACKUP_PASSPHRASE'),
     ],
 
+    // Retenção (LGPD): por quanto tempo cada dado técnico fica guardado. Documentos fiscais e prontuários seguem os
+    // prazos legais próprios e NÃO são apagados por aqui. Ver ADR 0029.
+    'retention' => [
+        'audit_days' => max(365, (int) env('RETENTION_AUDIT_DAYS', 1825)),       // 5 anos (mínimo 1 ano)
+        'notifications_read_days' => (int) env('RETENTION_NOTIFICATIONS_DAYS', 180),
+        'webhooks_days' => (int) env('RETENTION_WEBHOOKS_DAYS', 90),
+        'failed_jobs_days' => (int) env('RETENTION_FAILED_JOBS_DAYS', 30),
+        'reservations_days' => (int) env('RETENTION_RESERVATIONS_DAYS', 365),   // contato de reservas (Food) já atendidas
+    ],
+
     // Papel restrito do PostgreSQL usado pela aplicação (sujeito ao RLS). Ver erp:db:app-role.
     'db_app_role' => [
         'username' => env('DB_APP_USERNAME'),

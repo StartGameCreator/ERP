@@ -7,6 +7,7 @@ use App\Modules\MasterData\Http\Controllers\PaymentMethodController;
 use App\Modules\MasterData\Http\Controllers\PaymentTermController;
 use App\Modules\MasterData\Http\Controllers\PersonController;
 use App\Modules\MasterData\Http\Controllers\PriceTableController;
+use App\Modules\MasterData\Http\Controllers\PrivacyController;
 use App\Modules\MasterData\Http\Controllers\ProductController;
 use App\Modules\MasterData\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,9 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     $crud('payment-methods', PaymentMethodController::class, 'people.view,products.view,settings.manage', 'settings.manage');
     $crud('payment-terms', PaymentTermController::class, 'people.view,products.view,settings.manage', 'settings.manage');
 
+    // LGPD (ADR 0029): relatório dos dados do titular e anonimização.
+    Route::get('people/{id}/privacy-export', [PrivacyController::class, 'export'])->whereUuid('id')->middleware('permission:people.manage');
+    Route::post('people/{id}/anonymize', [PrivacyController::class, 'anonymize'])->whereUuid('id')->middleware(['permission:people.manage', 'throttle:10,1']);
     Route::get('lookup/cnpj/{cnpj}', [LookupController::class, 'cnpj'])->middleware(['permission:people.manage', 'throttle:30,1']);
     Route::get('lookup/cep/{cep}', [LookupController::class, 'cep'])->middleware(['permission:people.manage', 'throttle:60,1']);
 

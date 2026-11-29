@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { listPeople, lookupCep, lookupCnpj, savePerson } from '../../features/masterdata/api'
+import { anonymizePerson, listPeople, lookupCep, lookupCnpj, savePerson } from '../../features/masterdata/api'
 import type { Person } from '../../features/masterdata/api'
 import { ApiError } from '../../lib/api'
 import { useToastStore } from '../../stores/toastStore'
@@ -11,7 +11,7 @@ import PeoplePage from './PeoplePage'
 
 vi.mock('../../features/masterdata/api', async (original) => ({
   ...(await original<typeof import('../../features/masterdata/api')>()),
-  listPeople: vi.fn(), savePerson: vi.fn(), deletePerson: vi.fn(), lookupCnpj: vi.fn(), lookupCep: vi.fn(),
+  listPeople: vi.fn(), savePerson: vi.fn(), deletePerson: vi.fn(), lookupCnpj: vi.fn(), lookupCep: vi.fn(), anonymizePerson: vi.fn(), downloadPrivacyReport: vi.fn(),
 }))
 
 const sol = { id: 'p1', kind: 'company', name: 'Padaria Sol LTDA', trade_name: 'Padaria Sol', document: '11222333000181', roles: ['customer', 'supplier'], city: 'São Paulo', state: 'SP', phone: '1133334444', active: true } as Person
@@ -94,5 +94,21 @@ describe('tela de pessoas', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
 
     expect(await within(dialog).findByText('CNPJ inválido.')).toBeInTheDocument()
+  })
+
+  it('LGPD: anonimizar pessoa física exige motivo e confirmação', async () => {
+    const ana = { ...sol, id: 'pf1', kind: 'individual' as const, name: 'Ana Lima', document: '52998224725' }
+    vi.mocked(listPeople).mockResolvedValue({ rows: [ana] })
+    vi.mocked(anonymizePerson).mockResolvedValue({ id: 'pf1', name: 'Titular anonimizado', active: false })
+    const user = userEvent.setup()
+    renderWithProviders(<PeoplePage />, { user: tenantUser(['people.view', 'people.manage']) })
+
+    await user.click(await screen.findByRole('button', { name: 'Anonimizar Ana Lima' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Anonimizar titular (LGPD)' })
+    const confirm = within(dialog).getByRole('button', { name: 'Anonimizar' })
+    expect(confirm).toBeDisabled()
+    await user.type(within(dialog).getByLabelText(/Motivo/), 'Pedido da titular')
+    await user.click(confirm)
+    await waitFor(() => expect(vi.mocked(anonymizePerson)).toHaveBeenCalledWith('pf1', 'Pedido da titular'))
   })
 })

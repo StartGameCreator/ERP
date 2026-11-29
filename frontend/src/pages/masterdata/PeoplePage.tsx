@@ -5,10 +5,10 @@ import { Button } from '../../components/ui/Button'
 import { ConfirmationDialog } from '../../components/ui/ConfirmationDialog'
 import { DataTable } from '../../components/ui/DataTable'
 import type { Column } from '../../components/ui/DataTable'
-import { SelectField } from '../../components/ui/FormField'
+import { SelectField, TextField } from '../../components/ui/FormField'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { SearchInput } from '../../components/ui/SearchInput'
-import { deletePerson, listPeople, ROLE_LABELS } from '../../features/masterdata/api'
+import { anonymizePerson, deletePerson, downloadPrivacyReport, listPeople, ROLE_LABELS } from '../../features/masterdata/api'
 import type { Person } from '../../features/masterdata/api'
 import { ImportModal } from '../../features/masterdata/ImportModal'
 import { PersonFormModal } from '../../features/masterdata/PersonFormModal'
@@ -28,6 +28,13 @@ export default function PeoplePage() {
   const [editing, setEditing] = useState<Person | null>(null)
   const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(false)
+  const [anonymizing, setAnonymizing] = useState<Person | null>(null)
+  const [reason, setReason] = useState('')
+  const anonymize = useMutation({
+    mutationFn: (p: Person) => anonymizePerson(p.id, reason.trim()),
+    onSuccess: () => { void client.invalidateQueries({ queryKey: ['people'] }); setAnonymizing(null); toast.success('Titular anonimizado') },
+    onError: (e: unknown) => toast.error('Não foi possível anonimizar', Object.values(toApiError(e).details).flat()[0] ?? toApiError(e).message),
+  })
   const [removing, setRemoving] = useState<Person | null>(null)
   const search = useDebounced(q)
   const query = useQuery({ queryKey: ['people', { search, role, page }], queryFn: () => listPeople({ q: search, role, page }) })
@@ -66,6 +73,9 @@ export default function PeoplePage() {
           <div className="flex gap-2">
             <Button size="sm" onClick={() => setEditing(p)} aria-label={`Editar ${p.name}`}>Editar</Button>
             <Button size="sm" variant="ghost" onClick={() => setRemoving(p)} aria-label={`Excluir ${p.name}`}>Excluir</Button>
+            <Button size="sm" variant="ghost" onClick={() => void downloadPrivacyReport(p).catch((e: unknown) => toast.error('Não foi possível gerar o relatório', toApiError(e).message))}
+              aria-label={`Relatório LGPD de ${p.name}`}>LGPD</Button>
+            {p.kind === 'individual' && <Button size="sm" variant="ghost" onClick={() => { setAnonymizing(p); setReason('') }} aria-label={`Anonimizar ${p.name}`}>Anonimizar</Button>}
           </div>
         ) : null,
     },
@@ -119,6 +129,19 @@ export default function PeoplePage() {
         onConfirm={() => removing && remove.mutate(removing)}
         onCancel={() => setRemoving(null)}
       />
+      <ConfirmationDialog
+        open={anonymizing !== null}
+        title="Anonimizar titular (LGPD)"
+        description={`Os dados pessoais de ${anonymizing?.name ?? ''} (nome, documento, contato e endereço) serão apagados, inclusive do histórico da auditoria. Vendas, títulos e notas fiscais continuam (obrigação legal). Não dá para desfazer.`}
+        confirmLabel="Anonimizar"
+        danger
+        loading={anonymize.isPending}
+        confirmDisabled={reason.trim().length < 5}
+        onConfirm={() => anonymizing && anonymize.mutate(anonymizing)}
+        onCancel={() => setAnonymizing(null)}
+      >
+        <TextField label="Motivo (ex.: pedido do titular em 29/11)" value={reason} onChange={(e) => setReason(e.target.value)} />
+      </ConfirmationDialog>
     </>
   )
 }

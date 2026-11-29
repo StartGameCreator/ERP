@@ -12,4 +12,6 @@ Schedule::command('erp:payments:sync')->everyMinute()->withoutOverlapping(); // 
 Schedule::command('erp:agenda:remind')->everyFiveMinutes()->withoutOverlapping(); // lembretes dos agendamentos (Fase 12B)
 // Backup diário às 3h de Brasília, quando BACKUP_ENABLED=true (transversal de segurança).
 Schedule::command('erp:backup')->dailyAt('06:00')->withoutOverlapping()->when(fn () => (bool) config('erp.backup.enabled'));
+// Retenção de dados (LGPD), todo dia às 4h de Brasília.
+Schedule::command('erp:retention:purge')->dailyAt('07:00')->withoutOverlapping();
 Schedule::command('erp:pet:vaccine-remind')->dailyAt('11:00')->withoutOverlapping(); // próximas doses de vacina/vermífugo (Fase 14; 08:00 em Brasília)

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Button } from './Button'
 import { Modal } from './Modal'
 
@@ -11,6 +12,10 @@ interface ConfirmationDialogProps {
   loading?: boolean
   onConfirm: () => void
   onCancel: () => void
+  /** Campos extras (ex.: motivo) abaixo da descrição. */
+  children?: ReactNode
+  /** Desabilita o botão de confirmar (ex.: motivo não preenchido). */
+  confirmDisabled?: boolean
 }
 
 export function ConfirmationDialog({
@@ -23,6 +28,8 @@ export function ConfirmationDialog({
   loading = false,
   onConfirm,
   onCancel,
+  children,
+  confirmDisabled = false,
 }: ConfirmationDialogProps) {
   return (
     <Modal
@@ -35,13 +42,14 @@ export function ConfirmationDialog({
           <Button onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading} disabled={confirmDisabled}>
             {confirmLabel}
           </Button>
         </>
       }
     >
       <p className="text-sm text-muted">{description}</p>
+      {children && <div className="mt-3">{children}</div>}
     </Modal>
   )
 }

@@ -88,6 +88,19 @@ export const listPeople = (p: { q?: string; role?: string; page?: number } = {})
 export const savePerson = (input: PersonInput, id?: string) => save<Person>('/people', id, input)
 export const deletePerson = (id: string) => remove('/people', id)
 
+// LGPD (ADR 0029): relatório dos dados do titular (JSON para entregar a ele) e anonimização.
+export async function downloadPrivacyReport(person: Pick<Person, 'id' | 'name'>): Promise<void> {
+  const report = (await request<unknown>({ method: 'GET', url: `/people/${person.id}/privacy-export` })).data
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `dados-lgpd-${person.name.normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase()}.json`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+export const anonymizePerson = async (id: string, reason: string) =>
+  (await request<{ id: string; name: string; active: boolean }>({ method: 'POST', url: `/people/${id}/anonymize`, data: { reason, confirm: true } })).data
+
 // Produtos
 export const listProducts = (p: { q?: string; type?: string; page?: number; per_page?: number } = {}) => page<Product>('/products', { per_page: 25, ...p })
 export const saveProduct = (input: ProductInput, id?: string) => save<Product>('/products', id, input)
