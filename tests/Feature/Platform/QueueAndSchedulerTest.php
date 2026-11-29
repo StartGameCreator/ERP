@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
+use VladimirYuldashev\LaravelQueueRabbitMQ\Queue\RabbitMQQueue;
 
 class QueueAndSchedulerTest extends TestCase
 {
@@ -28,7 +29,7 @@ class QueueAndSchedulerTest extends TestCase
 
     public function test_driver_rabbitmq_esta_instalado(): void
     {
-        $this->assertTrue(class_exists(\VladimirYuldashev\LaravelQueueRabbitMQ\Queue\RabbitMQQueue::class));
+        $this->assertTrue(class_exists(RabbitMQQueue::class));
     }
 
     public function test_heartbeat_job_marca_o_cache(): void
@@ -65,6 +66,8 @@ class QueueAndSchedulerTest extends TestCase
 
         $output = Artisan::output();
         $this->assertStringContainsString('purge-expired-tokens', $output);
-        $this->assertStringContainsString('0 3 * * *', $output);
+        // As colunas do schedule:list são alinhadas pelo campo mais largo (ex.: "*/5"): compara sem depender dos espaços.
+        $this->assertMatchesRegularExpression('/0\s+3\s+\*\s+\*\s+\*\s+purge-expired-tokens/', $output);
+        $this->assertMatchesRegularExpression('/\*\/5\s+\*\s+\*\s+\*\s+\*\s+php artisan erp:agenda:remind/', $output);
     }
 }
