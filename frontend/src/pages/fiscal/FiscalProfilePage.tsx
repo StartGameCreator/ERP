@@ -6,7 +6,7 @@ import { CheckboxField, SelectField, TextField } from '../../components/ui/FormF
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
 import { ErrorState, LoadingState } from '../../components/ui/States'
-import { defineFiscalProfile, getFiscalProfile, getFiscalSettings, saveCreditRate, saveFiscalSettings, type FiscalProfile, type FiscalProfileInput, type FiscalSettings, type Regime } from '../../features/fiscal/api'
+import { defineFiscalProfile, getFiscalProfile, getFiscalSettings, saveCreditRate, saveFiscalSettings, type FiscalProfile, type FiscalProfileInput, type FiscalSettings, type Presumption, type Regime } from '../../features/fiscal/api'
 import { toApiError } from '../../lib/api'
 import { can } from '../../lib/permissions'
 import { useAuthStore } from '../../stores/authStore'
@@ -110,7 +110,32 @@ function DefineForm({ regimes, hasCurrent }: { regimes: Record<Regime, string>; 
 }
 
 /** Parâmetros de cálculo (módulo fiscal): Tema 69 e alíquota mensal de crédito do Simples. */
-function CalculationSettings({ settings, canManage, isSimples }: { settings: FiscalSettings; canManage: boolean; isSimples: boolean }) {
+const PRESUMPTION_FIELDS: Array<[keyof Presumption, string]> = [['goods_irpj', 'Mercadorias — IRPJ'], ['goods_csll', 'Mercadorias — CSLL'], ['services_irpj', 'Serviços — IRPJ'], ['services_csll', 'Serviços — CSLL']]
+
+/** Presunção do IRPJ/CSLL (Lucro Presumido): padrão legal ajustável pela empresa/contador. */
+function PresumptionForm({ settings, canManage }: { settings: FiscalSettings; canManage: boolean }) {
+  const client = useQueryClient()
+  const [values, setValues] = useState(() => Object.fromEntries(PRESUMPTION_FIELDS.map(([k]) => [k, settings.presumption[k].replace('.', ',')])) as Record<keyof Presumption, string>)
+  const save = useMutation({
+    mutationFn: () => saveFiscalSettings({ exclude_icms_from_pis_cofins: settings.exclude_icms_from_pis_cofins, presumption: Object.fromEntries(PRESUMPTION_FIELDS.map(([k]) => [k, values[k].replace(',', '.')])) as Presumption }),
+    onSuccess: () => { void client.invalidateQueries({ queryKey: ['fiscal', 'settings'] }); toast.success('Presunção atualizada') },
+    onError: (e: unknown) => toast.error('Não foi possível salvar', Object.values(toApiError(e).details)[0]?.[0] ?? toApiError(e).message),
+  })
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="text-sm font-medium">Presunção do IRPJ/CSLL (%) {settings.presumption_customized && <Badge tone="warning">Ajustada pela empresa</Badge>}</legend>
+      <p className="text-xs text-muted">Padrão: mercadorias 8% / 12%; serviços 32% / 32%. Ajuste só com orientação do contador (ex.: revenda de combustível 1,6%).</p>
+      <form noValidate className="grid gap-3 sm:grid-cols-5 sm:items-end" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
+        {PRESUMPTION_FIELDS.map(([k, label]) => (
+          <TextField key={k} label={label} inputMode="decimal" disabled={!canManage} value={values[k]} onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))} />
+        ))}
+        {canManage && <Button type="submit" loading={save.isPending}>Salvar presunção</Button>}
+      </form>
+    </fieldset>
+  )
+}
+
+function CalculationSettings({ settings, canManage, isSimples, isPresumido }: { settings: FiscalSettings; canManage: boolean; isSimples: boolean; isPresumido: boolean }) {
   const client = useQueryClient()
   const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 7))
   const [rate, setRate] = useState('')
@@ -126,6 +151,7 @@ function CalculationSettings({ settings, canManage, isSimples }: { settings: Fis
         disabled={!canManage || toggle.isPending}
         onChange={(e) => toggle.mutate(e.target.checked)}
       />
+      {isPresumido && <PresumptionForm key={JSON.stringify(settings.presumption)} settings={settings} canManage={canManage} />}
       {isSimples && (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium">Crédito de ICMS do Simples ao comprador (CSOSN 101/201)</p>
@@ -171,7 +197,7 @@ export default function FiscalProfilePage() {
           )}
           {settings.data && (
             <Section title="Parâmetros de cálculo" description="Usados no cálculo dos tributos dos pedidos de venda.">
-              <CalculationSettings settings={settings.data} canManage={canManage} isSimples={d.current?.regime === 'simples' || d.current?.regime === 'mei'} />
+              <CalculationSettings settings={settings.data} canManage={canManage} isSimples={d.current?.regime === 'simples' || d.current?.regime === 'mei'} isPresumido={d.current?.regime === 'presumido'} />
             </Section>
           )}
           {d.history.length > 0 && (

@@ -26,7 +26,7 @@ class Tenant extends Model
 
     protected function casts(): array
     {
-        return ['max_users' => 'integer', 'max_branches' => 'integer', 'modules' => 'array'];
+        return ['max_users' => 'integer', 'max_branches' => 'integer', 'modules' => 'array', 'fiscal_presumption' => 'array'];
     }
 
     /**

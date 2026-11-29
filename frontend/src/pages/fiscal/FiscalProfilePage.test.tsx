@@ -63,7 +63,7 @@ describe('regime tributário', () => {
 
   it('parâmetros de cálculo: Tema 69 e alíquota mensal de crédito do Simples', async () => {
     vi.mocked(getFiscalProfile).mockResolvedValue(state({ current: simples, history: [simples] }))
-    const settings = { exclude_icms_from_pis_cofins: true, simples_credit_rates: [{ period: '2026-10', rate: '2.5000' }] }
+    const settings = { exclude_icms_from_pis_cofins: true, presumption: { goods_irpj: '8.00', goods_csll: '12.00', services_irpj: '32.00', services_csll: '32.00' }, presumption_customized: false, simples_credit_rates: [{ period: '2026-10', rate: '2.5000' }] }
     vi.mocked(getFiscalSettings).mockResolvedValue(settings)
     vi.mocked(saveFiscalSettings).mockResolvedValue({ ...settings, exclude_icms_from_pis_cofins: false })
     vi.mocked(saveCreditRate).mockResolvedValue(settings)

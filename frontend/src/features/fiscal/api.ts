@@ -121,11 +121,12 @@ export const listCsts = (tax: 'icms' | 'csosn' | 'ipi' | 'pis_cofins') => data<C
 export const copyOfRule = (rule: FiscalRule): FiscalRule => ({ ...rule, id: '', name: `${rule.name} (empresa)`, source: 'company', validated: false })
 
 // ---------------------------------------------------------------- Cálculo (Fase 9.3)
-export interface FiscalSettings { exclude_icms_from_pis_cofins: boolean; simples_credit_rates: Array<{ period: string; rate: string }> }
+export type Presumption = { goods_irpj: string; goods_csll: string; services_irpj: string; services_csll: string }
+export interface FiscalSettings { exclude_icms_from_pis_cofins: boolean; presumption: Presumption; presumption_customized: boolean; simples_credit_rates: Array<{ period: string; rate: string }> }
 export interface CalculationRow { tax: string; code: string | null; base_cents: number; rate: string; amount_cents: number }
 export interface Calculation { gross_cents: number; rows: CalculationRow[]; added_cents: number; memory: string[]; errors: string[] }
 export const getFiscalSettings = () => data<FiscalSettings>({ method: 'GET', url: '/fiscal/settings' })
-export const saveFiscalSettings = (input: { exclude_icms_from_pis_cofins: boolean }) => data<FiscalSettings>({ method: 'PUT', url: '/fiscal/settings', data: input })
+export const saveFiscalSettings = (input: { exclude_icms_from_pis_cofins: boolean; presumption?: Presumption }) => data<FiscalSettings>({ method: 'PUT', url: '/fiscal/settings', data: input })
 export const saveCreditRate = (input: { period: string; rate: string }) => data<FiscalSettings>({ method: 'PUT', url: '/fiscal/simples-credit-rates', data: input })
 
 /** Nomes dos tributos calculados (linhas de document_taxes). */
@@ -268,36 +269,29 @@ export const updateInbound = (id: string, input: { purchase_order_id: string | n
 export const receiveInbound = (id: string, acceptDivergences: boolean) => data<InboundDetail>({ method: 'POST', url: `/fiscal/inbound/${id}/receive`, data: { accept_divergences: acceptDivergences } })
 export const discardInbound = (id: string) => data<InboundDetail>({ method: 'POST', url: `/fiscal/inbound/${id}/discard` })
 
-// ---------------------------------------------------------------- Apurações (Fase 9.6A: Simples e MEI)
+// ---------------------------------------------------------------- Apurações (Fase 9.6: Simples, MEI, Presumido)
+export type AssessmentKind = 'simples' | 'mei' | 'icms' | 'pis_cofins' | 'irpj_csll'
 export interface SimplesAnnexLine { annex: string; annex_name: string; bracket: number; nominal_rate: string; deduction_cents: number; effective_rate: string; revenue_cents: number; st_substituted_cents: number; das_cents: number }
-export interface Assessment {
-  kind: 'simples' | 'mei'
-  period: string
-  due_date: string
+export interface Guide { code: string; label: string; amount_cents: number; due_date: string }
+export interface AssessmentItem {
+  kind: AssessmentKind
+  label: string
+  branch?: { id: string; name: string; uf: string | null }
   amount_cents: number
-  revenue_cents: number
-  returns_cents: number
-  warnings: string[]
+  due_date: string
+  guides: Guide[]
   errors: string[]
+  warnings: string[]
+  details: Record<string, unknown>
+  legal_act: string
   closed: { id: string; closed_at: string; amount_cents: number; title_id: string | null } | null
-  // Simples
-  rbt12_cents?: number
-  rbt12_method?: string
-  r_factor?: string | null
-  annexes?: SimplesAnnexLine[]
-  // MEI
-  components?: { inss_cents: number; icms_cents: number; iss_cents: number }
-  minimum_wage_cents?: number
-  year_revenue_cents?: number
-  limit_cents?: number
-  limit_usage_pct?: number
-  limit_status?: 'ok' | 'warning' | 'exceeded_up_to_20' | 'exceeded_over_20'
 }
-export interface AssessmentHistoryRow { id: string; kind: string; period: string; period_label: string; status: 'closed' | 'reopened'; amount_cents: number; due_date: string; reopen_reason: string | null }
-export interface MonthlyInput { period: string; external_revenue_cents: number; payroll_cents: number }
+export interface AssessmentPreview { regime: string; period: string; assessments: AssessmentItem[] }
+export interface AssessmentHistoryRow { id: string; kind: string; branch_id: string | null; period: string; period_label: string; status: 'closed' | 'reopened'; amount_cents: number; due_date: string; reopen_reason: string | null }
+export interface MonthlyInput { period: string; external_revenue_cents: number; payroll_cents: number; other_revenue_cents: number }
 
-export const getAssessment = (period: string) => data<Assessment>({ method: 'GET', url: '/fiscal/assessments', params: { period } })
-export const closeAssessment = (period: string) => data<Assessment>({ method: 'POST', url: '/fiscal/assessments/close', data: { period } })
+export const getAssessment = (period: string) => data<AssessmentPreview>({ method: 'GET', url: '/fiscal/assessments', params: { period } })
+export const closeAssessment = (input: { period: string; kind: AssessmentKind; branch_id?: string | null }) => data<AssessmentPreview>({ method: 'POST', url: '/fiscal/assessments/close', data: input })
 export const reopenAssessment = (id: string, reason: string) => data<null>({ method: 'POST', url: `/fiscal/assessments/${id}/reopen`, data: { reason } })
 export const assessmentHistory = () => data<AssessmentHistoryRow[]>({ method: 'GET', url: '/fiscal/assessments/history' })
 export const getMonthlyInputs = () => data<MonthlyInput[]>({ method: 'GET', url: '/fiscal/assessments/inputs' })

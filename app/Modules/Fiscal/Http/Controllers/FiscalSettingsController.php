@@ -2,6 +2,7 @@
 
 namespace App\Modules\Fiscal\Http\Controllers;
 
+use App\Modules\Fiscal\Services\Assessments\IrpjCsllAssessment;
 use App\Modules\Shared\Support\ApiResponse;
 use App\Modules\Tenants\Models\Tenant;
 use App\Modules\Tenants\Support\TenantContext;
@@ -26,8 +27,20 @@ class FiscalSettingsController
 
     public function update(Request $request): JsonResponse
     {
-        $data = $request->validate(['exclude_icms_from_pis_cofins' => ['required', 'boolean']]);
-        Tenant::query()->whereKey($this->context->tenantId())->update(['fiscal_exclude_icms_from_pis_cofins' => $data['exclude_icms_from_pis_cofins']]);
+        $data = $request->validate([
+            'exclude_icms_from_pis_cofins' => ['required', 'boolean'],
+            // Presunção do IRPJ/CSLL no Lucro Presumido (%); nulo = padrão legal (8/12 mercadorias, 32/32 serviços).
+            'presumption' => ['nullable', 'array:goods_irpj,goods_csll,services_irpj,services_csll'],
+            'presumption.*' => ['required', 'numeric', 'min:0', 'max:100'],
+        ]);
+        $tenant = Tenant::query()->findOrFail($this->context->tenantId());
+        $tenant->fiscal_exclude_icms_from_pis_cofins = $data['exclude_icms_from_pis_cofins'];
+        // Só mexe na presunção quando ela é enviada (o botão do Tema 69 não apaga o ajuste da empresa).
+        if (array_key_exists('presumption', $data)) {
+            $presumption = $data['presumption'] !== null ? array_map(fn ($v) => number_format((float) $v, 2, '.', ''), $data['presumption']) : null;
+            $tenant->fiscal_presumption = $presumption !== null && $presumption !== array_intersect_key(IrpjCsllAssessment::DEFAULT_PRESUMPTION, $presumption) ? $presumption : null;
+        }
+        $tenant->save();
 
         return ApiResponse::success($this->present());
     }
@@ -55,8 +68,12 @@ class FiscalSettingsController
     {
         $tenantId = $this->context->tenantId();
 
+        $tenant = Tenant::query()->findOrFail($tenantId);
+
         return [
-            'exclude_icms_from_pis_cofins' => (bool) Tenant::query()->whereKey($tenantId)->value('fiscal_exclude_icms_from_pis_cofins'),
+            'exclude_icms_from_pis_cofins' => (bool) $tenant->fiscal_exclude_icms_from_pis_cofins,
+            'presumption' => array_merge(IrpjCsllAssessment::DEFAULT_PRESUMPTION, $tenant->fiscal_presumption ?? []),
+            'presumption_customized' => $tenant->fiscal_presumption !== null,
             'simples_credit_rates' => DB::table('simples_credit_rates')->where('tenant_id', $tenantId)->orderByDesc('period')->limit(24)->get(['period', 'rate'])
                 ->map(fn ($r) => ['period' => substr($r->period, 0, 7), 'rate' => $r->rate])->all(),
         ];
