@@ -2,6 +2,7 @@
 
 namespace App\Modules\Agenda\Http\Controllers;
 
+use App\Models\User;
 use App\Modules\Agenda\Models\Block;
 use App\Modules\Agenda\Models\Professional;
 use App\Modules\Agenda\Models\ProfessionalService;
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /** Configuração da agenda: profissionais, expediente, serviços de cada um, bloqueios, duração dos serviços e intervalo. */
@@ -38,7 +40,7 @@ class AgendaSettingsController
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate(['branch_id' => ['required', 'uuid'], 'name' => ['required', 'string', 'min:2', 'max:120'],
-            'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'], 'user_id' => ['nullable', 'uuid']]);
+            'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'], 'user_id' => ['nullable', 'uuid', Rule::exists('users', 'id')->where('tenant_id', $this->context->tenantId())]]);
         Branch::query()->findOrFail($data['branch_id']);
         $professional = Professional::create($data + ['tenant_id' => $this->context->tenantId(), 'color' => $data['color'] ?? '#2563eb']);
         // Expediente inicial: segunda a sábado, 9h às 18h (ajustável).
@@ -53,7 +55,10 @@ class AgendaSettingsController
     {
         $professional = Professional::query()->findOrFail($id);
         $professional->fill($request->validate(['name' => ['sometimes', 'string', 'min:2', 'max:120'], 'color' => ['sometimes', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'active' => ['sometimes', 'boolean'], 'online' => ['sometimes', 'boolean'], 'user_id' => ['sometimes', 'nullable', 'uuid'], 'position' => ['sometimes', 'integer', 'between:0,999']]))->save();
+            'active' => ['sometimes', 'boolean'], 'online' => ['sometimes', 'boolean'],
+            'council' => ['sometimes', 'nullable', 'string', 'max:10'], 'council_number' => ['sometimes', 'nullable', 'string', 'max:20'], 'council_uf' => ['sometimes', 'nullable', 'string', 'size:2'],
+            'specialty' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'user_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('users', 'id')->where('tenant_id', $this->context->tenantId())], 'position' => ['sometimes', 'integer', 'between:0,999']]))->save();
 
         return ApiResponse::success(self::present($professional->load(['hours', 'services'])));
     }
@@ -143,6 +148,12 @@ class AgendaSettingsController
         return ApiResponse::success(['id' => $product->id, 'duration_minutes' => $minutes]);
     }
 
+    /** Usuários da empresa, para ligar ao profissional (assinatura do prontuário e "minha agenda"). */
+    public function users(): JsonResponse
+    {
+        return ApiResponse::success(User::query()->where('tenant_id', $this->context->tenantId())->orderBy('name')->get(['id', 'name', 'email'])->all());
+    }
+
     public function slot(Request $request): JsonResponse
     {
         $minutes = (int) $request->validate(['slot_minutes' => ['required', 'integer', 'in:5,10,15,20,30,60']])['slot_minutes'];
@@ -199,7 +210,7 @@ class AgendaSettingsController
     /** @return array<string, mixed> */
     private static function present(Professional $p): array
     {
-        return $p->only(['id', 'branch_id', 'user_id', 'name', 'color', 'active', 'online', 'position']) + [
+        return $p->only(['id', 'branch_id', 'user_id', 'name', 'color', 'active', 'online', 'position', 'council', 'council_number', 'council_uf', 'specialty']) + [
             'hours' => $p->hours->map(fn (WorkingHour $h) => ['weekday' => $h->weekday, 'starts' => substr($h->starts, 0, 5), 'ends' => substr($h->ends, 0, 5)])->all(),
             'services' => $p->services->map(fn (ProfessionalService $s) => $s->only(['product_id', 'duration_minutes', 'price_cents']))->all(),
         ];

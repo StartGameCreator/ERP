@@ -6,7 +6,7 @@ import { CheckboxField, SelectField, TextField } from '../../components/ui/FormF
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
 import {
-  clock, createBlock, createProfessional, deleteBlock, getOnlineSettings, listBlocks, saveOnlineSettings, listProfessionals, listServices, saveHours, saveProfessionalServices,
+  clock, createBlock, createProfessional, deleteBlock, getOnlineSettings, listAgendaUsers, listBlocks, saveOnlineSettings, listProfessionals, listServices, saveHours, saveProfessionalServices,
   saveServiceDuration, saveSlot, updateProfessional, WEEKDAYS, zonedIso,
 } from '../../features/agenda/api'
 import type { AgendaService, OnlineSettings, Professional, WorkingHour } from '../../features/agenda/api'
@@ -121,6 +121,30 @@ function BlocksEditor({ professional, timezone }: { professional: Professional; 
   )
 }
 
+/** Identificação profissional: usuário que assina pelo profissional, conselho (CRM, CRO…) e especialidade. */
+function IdentityEditor({ professional, onSaved }: { professional: Professional; onSaved: (p: Professional) => void }) {
+  const users = useQuery({ queryKey: ['agenda', 'users'], queryFn: listAgendaUsers })
+  const [f, setF] = useState({ user_id: professional.user_id ?? '', council: professional.council ?? '', council_number: professional.council_number ?? '',
+    council_uf: professional.council_uf ?? '', specialty: professional.specialty ?? '' })
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const save = useMutation({
+    mutationFn: () => updateProfessional(professional.id, { user_id: f.user_id || null, council: f.council.trim().toUpperCase() || null, council_number: f.council_number.trim() || null,
+      council_uf: f.council_uf.trim().toUpperCase() || null, specialty: f.specialty.trim() || null }),
+    onSuccess: (p) => { onSaved(p); toast.success('Identificação salva') }, onError: fail('Não foi possível salvar'),
+  })
+  return (
+    <div className="grid items-end gap-3 sm:grid-cols-6">
+      <div className="sm:col-span-2"><SelectField label="Usuário (assina e vê a própria agenda)" value={f.user_id} onChange={set('user_id')}
+        options={[{ value: '', label: 'Nenhum' }, ...(users.data ?? []).map((u) => ({ value: u.id, label: u.name }))]} /></div>
+      <TextField label="Conselho" placeholder="CRM" value={f.council} onChange={set('council')} />
+      <TextField label="Número" value={f.council_number} onChange={set('council_number')} />
+      <TextField label="UF" maxLength={2} value={f.council_uf} onChange={set('council_uf')} />
+      <TextField label="Especialidade" value={f.specialty} onChange={set('specialty')} />
+      <div><Button variant="primary" loading={save.isPending} onClick={() => save.mutate()}>Salvar identificação</Button></div>
+    </div>
+  )
+}
+
 /** Agendamento online da filial: liga/desliga o link público, endereço, regras e lembrete por e-mail. */
 function OnlineSection({ branchId }: { branchId: string }) {
   const client = useQueryClient()
@@ -216,6 +240,7 @@ export default function AgendaSettingsPage() {
                 <CheckboxField label="Ativo (aparece na agenda)" checked={selected.active} onChange={(e) => edit.mutate({ id: selected.id, input: { active: e.target.checked } })} />
                 <CheckboxField label="Atende pelo agendamento online" checked={selected.online} onChange={(e) => edit.mutate({ id: selected.id, input: { online: e.target.checked } })} />
               </div>
+              <div><h3 className="mb-2 text-sm font-semibold">Identificação</h3><IdentityEditor professional={selected} onSaved={put} /></div>
               <div><h3 className="mb-2 text-sm font-semibold">Expediente</h3><HoursEditor professional={selected} onSaved={put} /></div>
               <div><h3 className="mb-2 text-sm font-semibold">Serviços</h3><ServicesEditor professional={selected} services={services.data ?? []} onSaved={put} /></div>
               <div><h3 className="mb-2 text-sm font-semibold">Folgas e bloqueios</h3><BlocksEditor professional={selected} timezone={timezone} /></div>

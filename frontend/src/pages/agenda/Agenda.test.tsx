@@ -14,7 +14,7 @@ vi.mock('../../features/agenda/api', async (original) => ({
   ...(await original<typeof import('../../features/agenda/api')>()),
   getDay: vi.fn(), listServices: vi.fn(), searchCustomers: vi.fn(), getAvailability: vi.fn(), createAppointment: vi.fn(), updateAppointment: vi.fn(),
   setAppointmentStatus: vi.fn(), checkoutAppointments: vi.fn(), listProfessionals: vi.fn(), createProfessional: vi.fn(), updateProfessional: vi.fn(),
-  saveHours: vi.fn(), saveProfessionalServices: vi.fn(), listBlocks: vi.fn(), createBlock: vi.fn(), deleteBlock: vi.fn(), saveServiceDuration: vi.fn(), saveSlot: vi.fn(), getOnlineSettings: vi.fn(), saveOnlineSettings: vi.fn(),
+  saveHours: vi.fn(), saveProfessionalServices: vi.fn(), listBlocks: vi.fn(), createBlock: vi.fn(), deleteBlock: vi.fn(), saveServiceDuration: vi.fn(), saveSlot: vi.fn(), getOnlineSettings: vi.fn(), saveOnlineSettings: vi.fn(), listAgendaUsers: vi.fn().mockResolvedValue([]),
 }))
 vi.mock('../../features/tenancy/api', () => ({ listBranches: vi.fn() }))
 

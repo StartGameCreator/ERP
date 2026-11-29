@@ -20,7 +20,8 @@ export interface AgendaService { id: string; code: string; name: string; duratio
 export interface AgendaCustomer { id: string; name: string; phone: string | null; document: string | null; email: string | null }
 export interface AppointmentInput { professional_id: string; product_id: string; starts_at: string; customer_id?: string | null; customer_name?: string; customer_phone?: string; customer_email?: string; notes?: string; price_cents?: number; outside_hours?: boolean }
 export interface WorkingHour { weekday: number; starts: string; ends: string }
-export interface Professional { id: string; branch_id: string; user_id: string | null; name: string; color: string; active: boolean; online: boolean; position: number; hours: WorkingHour[]; services: Array<{ product_id: string; duration_minutes: number | null; price_cents: number | null }> }
+export interface Professional { id: string; branch_id: string; user_id: string | null; name: string; color: string; active: boolean; online: boolean; position: number;
+  council?: string | null; council_number?: string | null; council_uf?: string | null; specialty?: string | null; hours: WorkingHour[]; services: Array<{ product_id: string; duration_minutes: number | null; price_cents: number | null }> }
 export type CheckoutInput = Pick<PosSaleInput, 'cash_session_id' | 'payments' | 'customer_document' | 'customer_name'> & { appointment_ids: string[]; document: 'nfse' | 'none' }
 
 export const getDay = (branchId: string, date: string) => data<AgendaDay>({ method: 'GET', url: '/agenda/day', params: { branch_id: branchId, date } })
@@ -37,13 +38,14 @@ export const checkoutAppointments = (input: CheckoutInput) =>
 
 export const listProfessionals = (branchId: string) => data<Professional[]>({ method: 'GET', url: '/agenda/professionals', params: { branch_id: branchId } })
 export const createProfessional = (input: { branch_id: string; name: string; color?: string }) => data<Professional>({ method: 'POST', url: '/agenda/professionals', data: input })
-export const updateProfessional = (id: string, input: Partial<Pick<Professional, 'name' | 'color' | 'active' | 'online' | 'position'>>) => data<Professional>({ method: 'PATCH', url: `/agenda/professionals/${id}`, data: input })
+export const updateProfessional = (id: string, input: Partial<Pick<Professional, 'name' | 'color' | 'active' | 'online' | 'position' | 'user_id' | 'council' | 'council_number' | 'council_uf' | 'specialty'>>) => data<Professional>({ method: 'PATCH', url: `/agenda/professionals/${id}`, data: input })
 export const saveHours = (id: string, hours: WorkingHour[]) => data<Professional>({ method: 'PUT', url: `/agenda/professionals/${id}/hours`, data: { hours } })
 export const saveProfessionalServices = (id: string, services: Professional['services']) => data<Professional>({ method: 'PUT', url: `/agenda/professionals/${id}/services`, data: { services } })
 export const listBlocks = (id: string) => data<Array<Period & { id: string; reason: string | null }>>({ method: 'GET', url: `/agenda/professionals/${id}/blocks` })
 export const createBlock = (id: string, input: Period & { reason?: string }) => data<Period & { id: string }>({ method: 'POST', url: `/agenda/professionals/${id}/blocks`, data: input })
 export const deleteBlock = (blockId: string) => data<{ deleted: boolean }>({ method: 'DELETE', url: `/agenda/blocks/${blockId}` })
 export const saveServiceDuration = (productId: string, minutes: number) => data<{ id: string; duration_minutes: number }>({ method: 'PUT', url: `/agenda/services/${productId}/duration`, data: { duration_minutes: minutes } })
+export const listAgendaUsers = () => data<Array<{ id: string; name: string; email: string }>>({ method: 'GET', url: '/agenda/users' })
 export const saveSlot = (minutes: number) => data<{ slot_minutes: number }>({ method: 'PUT', url: '/agenda/slot', data: { slot_minutes: minutes } })
 
 export const STATUS_LABEL: Record<AppointmentStatus, string> = {

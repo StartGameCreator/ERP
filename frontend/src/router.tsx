@@ -23,6 +23,9 @@ const FoodSettingsPage = lazy(() => import('./pages/food/FoodSettingsPage'))
 const DeliveryPage = lazy(() => import('./pages/food/DeliveryPage'))
 const AgendaPage = lazy(() => import('./pages/agenda/AgendaPage'))
 const AgendaSettingsPage = lazy(() => import('./pages/agenda/AgendaSettingsPage'))
+const PatientsPage = lazy(() => import('./pages/clinic/PatientsPage'))
+const PatientPage = lazy(() => import('./pages/clinic/PatientPage'))
+const PrintRecordPage = lazy(() => import('./pages/clinic/PrintRecordPage'))
 const PublicBookingPage = lazy(() => import('./pages/agenda/PublicBookingPage'))
 const PublicBookingStatusPage = lazy(() => import('./pages/agenda/PublicBookingPage').then((m) => ({ default: m.PublicBookingStatusPage })))
 const ReservationsPage = lazy(() => import('./pages/food/ReservationsPage'))
@@ -88,6 +91,8 @@ export const routes: RouteObject[] = [
     children: [
       // PDV em tela cheia (sem menu lateral), pensado para o celular.
       { path: '/pdv', element: guarded('pos.sell', <PosPage />) },
+      // Documento clínico para impressão (sem menu).
+      { path: '/clinic/records/:id/print', element: guarded('clinic.records', <PrintRecordPage />) },
       {
         element: <AppShell />,
         children: [
@@ -143,6 +148,8 @@ export const routes: RouteObject[] = [
           { path: '/food/kitchen', element: guarded('pos.sell', <KitchenPage />) },
           { path: '/food/delivery', element: guarded('pos.sell', <DeliveryPage />) },
           { path: '/food/reservations', element: guarded('pos.sell', <ReservationsPage />) },
+          { path: '/clinic/patients', element: guarded('clinic.patients', <PatientsPage />) },
+          { path: '/clinic/patients/:id', element: guarded('clinic.patients', <PatientPage />) },
           { path: '/agenda', element: guarded('agenda.book', <AgendaPage />) },
           { path: '/agenda/settings', element: guarded('agenda.manage', <AgendaSettingsPage />) },
           { path: '/food/settings', element: guarded('products.manage', <FoodSettingsPage />) },

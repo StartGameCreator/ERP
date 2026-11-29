@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { CheckboxField, SelectField, TextField } from '../../components/ui/FormField'
@@ -11,11 +12,14 @@ import {
   STATUS_LABEL, STATUS_TONE, updateAppointment, whatsappLink, zonedIso,
 } from '../../features/agenda/api'
 import type { AgendaCustomer, AgendaDay, Appointment, AppointmentInput, DayProfessional } from '../../features/agenda/api'
+import { patientFromAppointment } from '../../features/clinic/api'
 import { PaymentDialog } from '../../features/pos/PaymentDialog'
 import { useBranches } from '../../features/trade/hooks'
 import { toApiError } from '../../lib/api'
 import { formatCents } from '../../lib/money'
+import { can } from '../../lib/permissions'
 import { useDebounced } from '../../lib/useDebounced'
+import { useAuthStore } from '../../stores/authStore'
 import { toast } from '../../stores/toastStore'
 
 const fail = (title: string) => (e: unknown) => toast.error(title, Object.values(toApiError(e).details).flat()[0] ?? toApiError(e).message)
@@ -144,6 +148,14 @@ function AppointmentDetails({ day, appointment, onEdit, onClose }: { day: Agenda
     },
     onError: fail('Não foi possível fechar o atendimento'),
   })
+  const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+  const clinic = Boolean(user?.modules.includes('clinicas')) && can(user, 'clinic.patients')
+  const chart = useMutation({
+    mutationFn: () => patientFromAppointment(appointment.id),
+    onSuccess: (r) => navigate(`/clinic/patients/${r.patient_id}?appointment=${appointment.id}`),
+    onError: fail('Não foi possível abrir o prontuário'),
+  })
   const open = OPEN.has(appointment.status)
   const professional = day.professionals.find((p) => p.id === appointment.professional_id)
   const whatsapp = open && appointment.customer_phone ? whatsappLink(appointment.customer_phone,
@@ -162,6 +174,7 @@ function AppointmentDetails({ day, appointment, onEdit, onClose }: { day: Agenda
           {appointment.customer_email && <p>E-mail: {appointment.customer_email}</p>}
           {appointment.notes && <p className="rounded-ctl bg-surface-2 p-2">{appointment.notes}</p>}
           {appointment.cancel_reason && <p className="text-muted">Motivo: {appointment.cancel_reason}</p>}
+          {clinic && <div><Button loading={chart.isPending} onClick={() => chart.mutate()}>Abrir prontuário</Button></div>}
           {open && (
             <>
               <div className="flex flex-wrap gap-2">

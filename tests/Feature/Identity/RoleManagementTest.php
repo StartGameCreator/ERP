@@ -54,7 +54,7 @@ class RoleManagementTest extends TestCase
 
         $names = collect($this->actingAs($this->admin, 'sanctum')->getJson('/api/v1/roles')->assertOk()->json('data'))->pluck('name');
 
-        $this->assertEqualsCanonicalizing(['Administrador da empresa', 'Gerente', 'Funcionário', 'Meu'], $names->all());
+        $this->assertEqualsCanonicalizing(['Administrador da empresa', 'Gerente', 'Funcionário', 'Profissional de saúde', 'Meu'], $names->all());
     }
 
     public function test_papel_de_sistema_nao_pode_ser_alterado(): void

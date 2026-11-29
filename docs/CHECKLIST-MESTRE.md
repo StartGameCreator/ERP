@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → **Fase 13 (Clínicas: 13A ✔ em código)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -253,8 +253,17 @@ Decisão: docs/decisions/0024-agenda.md
 - [x] 12B Testes: 5 back-end e 3 front-end novos
 - [ ] Depois: WhatsApp automático (API, credenciais) · sinal/pagamento antecipado online · pacotes e comissão
 
-## FASES 13–20 (Prompt Mestre) — todas [ ]
-13 Clínicas · 14 Pet · 15 Agro
+## FASE 13 — Clínicas [~] 13A PRONTA EM CÓDIGO
+Decisão: docs/decisions/0025-clinicas.md
+- [x] 13A Pacientes: ficha ligada ao cadastro, dados de saúde criptografados; recepção (clinic.patients) não vê saúde
+- [x] 13A Prontuário imutável (API + trigger no banco), adendos, assinatura congelada com conselho; acesso auditado
+- [x] 13A Receita, atestado e pedido de exames para impressão; "Abrir prontuário" a partir da Agenda
+- [x] 13A Papel "Profissional de saúde"; conselho/especialidade e usuário do profissional
+- [x] 13A Testes: 6 back-end (inclui RLS e imutabilidade) e 4 front-end
+- [ ] 13B Convênios (operadoras, planos, preços, carteirinha, conta da operadora) · assinatura ICP-Brasil (depois)
+
+## FASES 14–20 (Prompt Mestre) — todas [ ]
+14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim

@@ -28,6 +28,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:agenda'])->prefix('agenda')
         Route::delete('blocks/{blockId}', [AgendaSettingsController::class, 'destroyBlock'])->whereUuid('blockId');
         Route::put('services/{productId}/duration', [AgendaSettingsController::class, 'serviceDuration'])->whereUuid('productId');
         Route::put('slot', [AgendaSettingsController::class, 'slot']);
+        Route::get('users', [AgendaSettingsController::class, 'users']);
         Route::get('online', [AgendaSettingsController::class, 'online']);
         Route::put('online', [AgendaSettingsController::class, 'saveOnline']);
     });
