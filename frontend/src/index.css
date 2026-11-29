@@ -5,7 +5,7 @@
 
 /* ===== DESIGN TOKENS (inspirados no Fluent Design / Windows 11) =====
    Tokens semânticos: o White Label (Fase 4) só precisa sobrescrever --accent*. */
-/* Identidade visual "Lojas da Quebrada": azul-marinho profundo + amarelo ouro + branco.
+/* Identidade visual "Loja na Rua": azul-marinho profundo + amarelo ouro + branco.
    Claro: botões azul-marinho com texto amarelo (como o logo). Escuro: botões amarelos com texto marinho. */
 :root {
   color-scheme: light;

@@ -1,4 +1,4 @@
-# ERP SaaS White Label
+# Loja na Rua — ERP SaaS White Label
 
 Sistema de gestão (ERP) vendido como serviço, com **marca própria para cada revendedor** (White Label) e
 **várias empresas** usando a mesma instalação, cada uma vendo só os próprios dados.

@@ -51,7 +51,7 @@ else
   echo ".env criado."
 fi
 chmod 600 .env
-ensure APP_NAME '"Lojas da Quebrada"';   ensure APP_ENV local;   ensure APP_DEBUG true
+ensure APP_NAME '"Loja na Rua"';   ensure APP_ENV local;   ensure APP_DEBUG true
 ensure APP_URL http://localhost:8001
 ensure APP_LOCALE pt_BR; ensure APP_FALLBACK_LOCALE en; ensure APP_FAKER_LOCALE pt_BR
 ensure LOG_CHANNEL stack; ensure LOG_LEVEL debug

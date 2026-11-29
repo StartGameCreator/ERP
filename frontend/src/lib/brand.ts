@@ -10,7 +10,7 @@ export interface Brand {
 }
 
 export const defaultBrand: Brand = {
-  name: 'Lojas da Quebrada',
+  name: 'Loja na Rua',
   logoSrc: '/brand/logo-256.png',
   logoSrcSmall: '/brand/logo-128.png',
   round: true,
