@@ -1,4 +1,4 @@
-import { Sprout, Tractor, PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { HandPlatter, Sprout, Tractor, PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -18,6 +18,7 @@ export const navItems: NavItem[] = [
   // PDV (frente de caixa): módulo "pdv" no plano.
   // Food — restaurantes (Fase 11).
   { to: '/food', label: 'Salão (mesas)', icon: UtensilsCrossed, end: true, permission: 'pos.sell', visible: (u) => u.tenant_id !== null && u.modules.includes('food') },
+  { to: '/garcom', label: 'App do garçom', icon: HandPlatter, permission: 'pos.sell', visible: (u) => u.tenant_id !== null && u.modules.includes('food') },
   { to: '/food/kitchen', label: 'Produção (cozinha/bar)', icon: ChefHat, permission: 'pos.sell', visible: (u) => u.tenant_id !== null && u.modules.includes('food') },
   { to: '/food/delivery', label: 'Delivery e retirada', icon: Bike, permission: 'pos.sell', visible: (u) => u.tenant_id !== null && u.modules.includes('food') },
   { to: '/food/reservations', label: 'Reservas', icon: CalendarClock, permission: 'pos.sell', visible: (u) => u.tenant_id !== null && u.modules.includes('food') },

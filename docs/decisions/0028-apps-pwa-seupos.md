@@ -1,4 +1,4 @@
-# 0028 — Apps SEUPOS, SEUPOS Food e SEUPDV como PWA (Fases 16 a 18) e o SEUPOS (Fase 16)
+# 0028 — Apps SEUPOS, SEUPOS Food e SEUPDV como PWA (Fases 16 a 18): SEUPOS (16) e app do garçom (17)
 
 Data: 29/11/2026 · Situação: aceita
 
@@ -52,6 +52,23 @@ usuário. A decisão foi tomada por mim, conforme a autonomia combinada, e regis
     oficial continua o da SEFAZ).
   - Impressão por um iframe invisível (sem janela nem pop-up), com conteúdo escapado.
 - Pix com QR e maquininha Point já estavam no PDV (Fase 10B).
+
+## SEUPOS Food — app do garçom (Fase 17)
+
+- Tela cheia em `/garcom`, instalável (manifesto `seupos-food`), para o celular do garçom.
+- **Mesas** da filial, com o total e um selo com os itens **prontos para servir**; o cabeçalho soma os prontos.
+  Atualiza a cada 10 s.
+  - Mesa livre abre a comanda; mesa ocupada entra nela.
+  - Comandas de balcão podem ser abertas e acessadas daqui.
+- **Comanda**:
+  - cardápio com busca e opções/adicionais (o mesmo diálogo da tela de comanda, agora em
+    `features/food/OptionsDialog`);
+  - itens com a situação na produção;
+  - **Enviar** para a cozinha/bar;
+  - **Pronto para servir** em destaque, com o botão **Entregue** (o item sai da tela da produção);
+  - **Conta** (itens, serviço, total e por pessoa).
+- O fechamento e o pagamento continuam no **caixa** (tela de comanda ou PDV): o garçom não recebe.
+- A comanda aberta fica no endereço (`?tab=`), então o "voltar" do celular retorna às mesas.
 
 ## Fica para depois
 

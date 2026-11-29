@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) → Fase 16 ✔ em código (SEUPOS) … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) → Fase 16 ✔ em código (SEUPOS) → Fase 17 ✔ em código (app do garçom) … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -292,7 +292,14 @@ Decisão: docs/decisions/0028-apps-pwa-seupos.md
 - [x] Testes: cupom (escape, larguras, totais) e impressão no PDV; bootstrap com a empresa
 - [ ] Depois: empacotamento nativo e impressora/TEF da maquininha (SDKs; exigem aprovação de dependências) · NFC-e real (A1)
 
-## FASES 17–20 (Prompt Mestre) — todas [ ]
+## FASE 17 — SEUPOS Food (app do garçom) [x] PRONTA EM CÓDIGO (PWA)
+Decisão: docs/decisions/0028-apps-pwa-seupos.md
+- [x] /garcom instalável: mesas com total e itens prontos (atualiza a cada 10 s), comandas de balcão
+- [x] Comanda no celular: cardápio com opções, enviar à cozinha, "Entregue" nos prontos, conta por pessoa
+- [x] Fechamento/pagamento seguem no caixa; teste de tela do fluxo completo
+- [ ] Depois: impressão na cozinha (agente local) · chamada do garçom pelo cliente (QR na mesa)
+
+## FASES 18–20 (Prompt Mestre) — todas [ ]
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim

@@ -20,6 +20,7 @@ const FoodFloorPage = lazy(() => import('./pages/food/FoodFloorPage'))
 const FoodTabPage = lazy(() => import('./pages/food/FoodTabPage'))
 const KitchenPage = lazy(() => import('./pages/food/KitchenPage'))
 const FoodSettingsPage = lazy(() => import('./pages/food/FoodSettingsPage'))
+const WaiterPage = lazy(() => import('./pages/food/WaiterPage'))
 const DeliveryPage = lazy(() => import('./pages/food/DeliveryPage'))
 const AgendaPage = lazy(() => import('./pages/agenda/AgendaPage'))
 const AgendaSettingsPage = lazy(() => import('./pages/agenda/AgendaSettingsPage'))
@@ -97,6 +98,8 @@ export const routes: RouteObject[] = [
     children: [
       // PDV em tela cheia (sem menu lateral), pensado para o celular.
       { path: '/pdv', element: guarded('pos.sell', <PosPage />) },
+      // SEUPOS Food (app do garçom, Fase 17), em tela cheia.
+      { path: '/garcom', element: guarded('pos.sell', <WaiterPage />) },
       // Documento clínico para impressão (sem menu).
       { path: '/clinic/records/:id/print', element: guarded('clinic.records', <PrintRecordPage />) },
       {

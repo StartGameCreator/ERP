@@ -8,8 +8,9 @@ import { Modal } from '../../components/ui/Modal'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
 import { ErrorState, LoadingState } from '../../components/ui/States'
-import { addItems, cancelItem, cancelTab, closeTab, DELIVERY_STATUS, getBill, getFloor, getTab, ITEM_STATUS, ITEM_TONE, KIND_LABEL, productOptions, searchMenu, sendTab, transferTab } from '../../features/food/api'
+import { addItems, cancelItem, cancelTab, closeTab, DELIVERY_STATUS, getBill, getFloor, getTab, ITEM_STATUS, ITEM_TONE, KIND_LABEL, searchMenu, sendTab, transferTab } from '../../features/food/api'
 import type { MenuProduct, Tab } from '../../features/food/api'
+import { OptionsDialog } from '../../features/food/OptionsDialog'
 import { PaymentDialog } from '../../features/pos/PaymentDialog'
 import { toApiError } from '../../lib/api'
 import { formatCents } from '../../lib/money'
@@ -17,48 +18,6 @@ import { useDebounced } from '../../lib/useDebounced'
 import { toast } from '../../stores/toastStore'
 
 const fail = (title: string) => (e: unknown) => toast.error(title, Object.values(toApiError(e).details).flat()[0] ?? toApiError(e).message)
-
-/** Escolha de opções/adicionais do produto (mínimo e máximo por grupo), quantidade e observação. */
-function OptionsDialog({ product, onAdd, onClose }: { product: MenuProduct; onAdd: (modifierIds: string[], quantity: number, notes: string) => void; onClose: () => void }) {
-  const groups = useQuery({ queryKey: ['food', 'options', product.id], queryFn: () => productOptions(product.id) })
-  const [picked, setPicked] = useState<Record<string, string[]>>({})
-  const [quantity, setQuantity] = useState('1')
-  const [notes, setNotes] = useState('')
-  const list = groups.data ?? []
-  const ok = list.every((g) => (picked[g.id]?.length ?? 0) >= g.min_choices && (picked[g.id]?.length ?? 0) <= g.max_choices) && Number(quantity) > 0
-  const extra = list.flatMap((g) => g.options.filter((o) => picked[g.id]?.includes(o.id))).reduce((sum, o) => sum + o.price_cents, 0)
-  const toggle = (groupId: string, optionId: string, single: boolean) => setPicked((s) => {
-    const current = s[groupId] ?? []
-    if (single) return { ...s, [groupId]: [optionId] }
-    return { ...s, [groupId]: current.includes(optionId) ? current.filter((x) => x !== optionId) : [...current, optionId] }
-  })
-  return (
-    <Modal open onClose={onClose} title={product.name} footer={(
-      <>
-        <Button onClick={onClose}>Voltar</Button>
-        <Button variant="primary" disabled={!ok} onClick={() => onAdd(Object.values(picked).flat(), Number(quantity), notes)}>Adicionar · {formatCents((product.price_cents + extra) * (Number(quantity) || 0))}</Button>
-      </>
-    )}>
-      <div className="flex flex-col gap-4">
-        {list.map((g) => (
-          <fieldset key={g.id} className="flex flex-col gap-1">
-            <legend className="mb-1 text-sm font-medium">{g.name} <span className="text-xs text-muted">({g.min_choices === g.max_choices ? `escolha ${g.min_choices}` : `${g.min_choices} a ${g.max_choices}`})</span></legend>
-            {g.options.map((o) => (
-              <label key={o.id} className="flex items-center gap-2 text-sm">
-                <input type={g.max_choices === 1 ? 'radio' : 'checkbox'} name={g.id} checked={picked[g.id]?.includes(o.id) ?? false} onChange={() => toggle(g.id, o.id, g.max_choices === 1)} />
-                {o.name}{o.price_cents > 0 && <span className="text-muted">+ {formatCents(o.price_cents)}</span>}
-              </label>
-            ))}
-          </fieldset>
-        ))}
-        <div className="grid grid-cols-2 gap-3">
-          <TextField label="Quantidade" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(',', '.'))} />
-          <TextField label="Observação" placeholder="Ex.: sem cebola" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </div>
-      </div>
-    </Modal>
-  )
-}
 
 /** Comanda (salão, balcão, entrega ou retirada): lançar itens, mandar para a produção, conta com taxas e divisão, transferir e fechar. */
 export default function FoodTabPage() {
