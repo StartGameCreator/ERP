@@ -23,8 +23,19 @@ const resellers: ClientMap = {
 const tenants: ClientMap = { ...resellers, kind: 'tenants', total: 1, located: 1, without_location: 0, by_uf: [{ uf: 'GO', count: 1 }],
   by_city: [{ uf: 'GO', city_ibge: '5201108', city: 'Anápolis', count: 1 }], items: [{ id: 't1', name: 'Padaria Sol', status: 'active', uf: 'GO', city_ibge: '5201108', city: 'Anápolis', detail: 'Revendedor: Revenda Goiânia' }] }
 
+/** Malha mínima no formato do arquivo do IBGE (contornos em SVG + sedes municipais). */
+const geography = {
+  states: [
+    { uf: 'GO', outline: 'M300,300 L360,300 L360,360 Z', bounds: [300, 300, 360, 360] },
+    { uf: 'DF', outline: 'M370,310 L380,310 L380,320 Z', bounds: [370, 310, 380, 320] },
+    { uf: 'SP', outline: 'M300,400 L360,400 L360,460 Z', bounds: [300, 400, 360, 460] },
+  ],
+  cities: [['GO', 'Goiânia', -16.68, -49.25], ['GO', 'Anápolis', -16.33, -48.95], ['DF', 'Brasília', -15.79, -47.88]],
+}
+
 describe('mapa de clientes', () => {
   beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(geography), { status: 200 })))
     vi.mocked(getClientMap).mockReset().mockImplementation(async (kind) => (kind === 'resellers' ? resellers : tenants))
   })
 

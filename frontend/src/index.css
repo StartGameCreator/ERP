@@ -33,6 +33,8 @@
   /* Escala sequencial dos mapas (um tom, pouco → muito) e a cor do texto sobre cada faixa. */
   --seq-1: #cce3fd; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #0e3d7e;
   --seq-ink-1: #0e1a2b; --seq-ink-2: #0e1a2b; --seq-ink-3: #ffffff; --seq-ink-4: #ffffff; --seq-ink-5: #ffffff;
+  /* Círculos de cidade nos mapas (segundo tom, distinto da escala azul dos estados). */
+  --map-pin: #d3830d;
 }
 
 [data-theme='dark'] {
@@ -40,6 +42,7 @@
   /* No escuro, mais = mais claro (contraste com a superfície). */
   --seq-1: #1757ac; --seq-2: #2370cd; --seq-3: #519ced; --seq-4: #9dc8f7; --seq-5: #e6f1fe;
   --seq-ink-1: #ffffff; --seq-ink-2: #ffffff; --seq-ink-3: #0e1a2b; --seq-ink-4: #0e1a2b; --seq-ink-5: #0e1a2b;
+  --map-pin: #f5a524;
   --canvas: #050b24;
   --surface: #0b1747;
   --surface-2: #112060;

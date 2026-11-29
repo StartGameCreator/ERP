@@ -8,20 +8,15 @@ import { getClientMap } from '../features/tenancy/api'
 import type { ClientMap, ClientMapKind } from '../features/tenancy/api'
 import { useAuthStore } from '../stores/authStore'
 
-/**
- * Brasil em grade: cada UF é um quadrado na posição geográfica aproximada (coluna, linha). Sem desenho de fronteiras,
- * cada estado tem o mesmo tamanho — a cor (e o número escrito) mostram a quantidade, não a área.
- */
-const GRID: Record<string, [number, number]> = {
-  RR: [1, 0], AP: [2, 0],
-  AC: [0, 1], AM: [1, 1], PA: [2, 1], MA: [3, 1], CE: [4, 1], RN: [5, 1],
-  RO: [1, 2], MT: [2, 2], TO: [3, 2], PI: [4, 2], PB: [5, 2],
-  MS: [1, 3], GO: [2, 3], DF: [3, 3], BA: [4, 3], PE: [5, 3],
-  SP: [1, 4], MG: [2, 4], ES: [3, 4], SE: [4, 4], AL: [5, 4],
-  PR: [1, 5], RJ: [2, 5],
-  SC: [1, 6],
-  RS: [1, 7],
+/** Malha do IBGE (estados simplificados em SVG + sedes dos municípios), a mesma base do mapa da loja. */
+interface Geography {
+  states: Array<{ uf: string; outline: string; bounds: [number, number, number, number] }>
+  cities: Array<[uf: string, name: string, lat: number, lng: number]>
 }
+/** Mesma projeção usada para gerar os contornos: x = (lng + 74,5) × 14; y = (6,5 − lat) × 16. */
+const project = (lat: number, lng: number): [number, number] => [(lng + 74.5) * 14, (6.5 - lat) * 16]
+const normalize = (v: string) => v.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
 const UF_NAMES: Record<string, string> = {
   AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás',
   MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná', PE: 'Pernambuco',
@@ -30,9 +25,6 @@ const UF_NAMES: Record<string, string> = {
 }
 /** Escala sequencial de 5 faixas (variáveis do tema: no claro, mais = mais escuro; no escuro, mais = mais claro). Zero = superfície. */
 const RAMP = [1, 2, 3, 4, 5].map((i) => `var(--seq-${i})`)
-const INK_ON_RAMP = [1, 2, 3, 4, 5].map((i) => `var(--seq-ink-${i})`)
-const TILE = 52
-const GAP = 4
 
 const TABS: Array<{ kind: ClientMapKind; label: string; noun: [string, string] }> = [
   { kind: 'resellers', label: 'Revendedores', noun: ['revendedor', 'revendedores'] },
@@ -46,47 +38,65 @@ function bins(max: number): Array<[number, number]> {
   return Array.from({ length: steps }, (_, i) => [i * size + 1, Math.min(max, (i + 1) * size)] as [number, number]).filter(([a, b]) => a <= b)
 }
 
-function BrazilGrid({ data, noun, selected, onSelect }: { data: ClientMap; noun: [string, string]; selected: string | null; onSelect: (uf: string | null) => void }) {
+/**
+ * Mapa do Brasil: estados coloridos pela quantidade (escala de um tom) e um círculo em cada cidade com cadastro,
+ * na sede do município, com área proporcional à quantidade. Clicar num estado aproxima o mapa nele.
+ */
+function BrazilMap({ geography, data, noun, selected, onSelect }: { geography: Geography; data: ClientMap; noun: [string, string]; selected: string | null; onSelect: (uf: string | null) => void }) {
   const counts = Object.fromEntries(data.by_uf.map((u) => [u.uf, u.count]))
   const max = Math.max(0, ...data.by_uf.map((u) => u.count))
   const ranges = bins(max)
   const step = (n: number) => ranges.findIndex(([a, b]) => n >= a && n <= b)
   const label = (n: number) => `${n} ${n === 1 ? noun[0] : noun[1]}`
+  const seats = new Map(geography.cities.map(([uf, name, lat, lng]) => [`${uf}:${normalize(name)}`, project(lat, lng)]))
+  const pins = data.by_city.map((c) => ({ ...c, point: seats.get(`${c.uf}:${normalize(c.city)}`) })).filter((c) => c.point !== undefined)
+  const largest = Math.max(1, ...pins.map((p) => p.count))
+  const bounds = geography.states.find((st) => st.uf === selected)?.bounds
+  const pad = 14
+  const viewBox = bounds ? `${bounds[0] - pad} ${bounds[1] - pad} ${bounds[2] - bounds[0] + 2 * pad} ${bounds[3] - bounds[1] + 2 * pad}` : '0 0 650 668'
+  // Ao aproximar num estado, círculos e textos encolhem junto para não cobrir o mapa.
+  const zoom = bounds ? Math.min(1, Math.max(0.22, (bounds[3] - bounds[1] + 2 * pad) / 668)) : 1
+  const choose = (uf: string) => onSelect(selected === uf ? null : uf)
   return (
     <div className="flex flex-col gap-3">
-      <svg role="group" aria-label={`Mapa do Brasil: ${noun[1]} por estado`} viewBox={`0 0 ${6 * (TILE + GAP)} ${8 * (TILE + GAP)}`} className="w-full max-w-sm">
-        {Object.entries(GRID).map(([uf, [col, row]]) => {
-          const n = counts[uf] ?? 0
+      <svg role="group" aria-label={`Mapa do Brasil: ${noun[1]} por estado e cidade`} viewBox={viewBox} className="w-full rounded-card border border-line bg-surface-2" style={{ maxHeight: 520 }}>
+        {geography.states.map((st) => {
+          const n = counts[st.uf] ?? 0
           const s = n > 0 ? step(n) : -1
-          const x = col * (TILE + GAP)
-          const y = row * (TILE + GAP)
           return (
-            <g key={uf} role="button" tabIndex={0} aria-label={`${UF_NAMES[uf]}: ${label(n)}`} aria-pressed={selected === uf} className="cursor-pointer outline-none focus-visible:[&>rect]:stroke-[3]"
-              onClick={() => onSelect(selected === uf ? null : uf)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(selected === uf ? null : uf) } }}>
-              <title>{`${UF_NAMES[uf]}: ${label(n)}`}</title>
-              <rect x={x} y={y} width={TILE} height={TILE} rx={4} fill={s >= 0 ? RAMP[s] : 'var(--surface-2, #f1f1f1)'}
-                stroke={selected === uf ? 'var(--fg, #111)' : 'var(--line, #d4d4d4)'} strokeWidth={selected === uf ? 2.5 : 1} />
-              <text x={x + TILE / 2} y={y + 21} textAnchor="middle" fontSize="13" fontWeight="600" fill={s >= 0 ? INK_ON_RAMP[s] : 'var(--muted, #6b6b6b)'}>{uf}</text>
-              <text x={x + TILE / 2} y={y + 39} textAnchor="middle" fontSize="12" fill={s >= 0 ? INK_ON_RAMP[s] : 'var(--muted, #6b6b6b)'}>{n}</text>
-            </g>
+            <path key={st.uf} d={st.outline} fillRule="evenodd" role="button" tabIndex={0} aria-label={`${UF_NAMES[st.uf] ?? st.uf}: ${label(n)}`} aria-pressed={selected === st.uf}
+              fill={s >= 0 ? RAMP[s] : 'var(--surface)'} stroke={selected === st.uf ? 'var(--fg)' : 'var(--line)'} strokeWidth={selected === st.uf ? 2 : 1}
+              vectorEffect="non-scaling-stroke" className="cursor-pointer outline-none focus-visible:stroke-[var(--fg)]"
+              onClick={() => choose(st.uf)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(st.uf) } }}>
+              <title>{`${UF_NAMES[st.uf] ?? st.uf}: ${label(n)}`}</title>
+            </path>
           )
         })}
+        {pins.sort((a, b) => b.count - a.count).map((p) => (
+          <circle key={`${p.uf}-${p.city}`} cx={p.point![0]} cy={p.point![1]} r={(3.5 + Math.sqrt(p.count / largest) * 9) * zoom}
+            fill="var(--map-pin)" fillOpacity={0.9} stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" pointerEvents="none">
+            <title>{`${p.city} (${p.uf}): ${label(p.count)}`}</title>
+          </circle>
+        ))}
       </svg>
       <ul aria-label="Legenda" className="flex flex-wrap items-center gap-3 text-xs text-muted">
-        <li className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm border border-line bg-surface-2" />nenhum</li>
+        <li className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm border border-line bg-surface" />nenhum</li>
         {ranges.map(([a, b], i) => (
           <li key={a} className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm" style={{ background: RAMP[i] }} />{a === b ? a : `${a}–${b}`}</li>
         ))}
+        <li className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full" style={{ background: 'var(--map-pin)' }} />cidade com cadastro (tamanho = quantidade)</li>
       </ul>
+      <p className="text-xs text-muted">Base cartográfica e sedes municipais do <a className="underline" href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio.html" target="_blank" rel="noreferrer">IBGE</a>.</p>
     </div>
   )
 }
 
 function MapTab({ kind, noun }: { kind: ClientMapKind; noun: [string, string] }) {
   const query = useQuery({ queryKey: ['client-map', kind], queryFn: () => getClientMap(kind) })
+  const geography = useQuery({ queryKey: ['geography', 'brasil-ibge'], queryFn: loadGeography, staleTime: Infinity })
   const [selected, setSelected] = useState<string | null>(null)
-  if (query.isLoading) return <LoadingState />
-  if (query.isError || !query.data) return <ErrorState onRetry={() => void query.refetch()} />
+  if (query.isLoading || geography.isLoading) return <LoadingState />
+  if (query.isError || !query.data || geography.isError || !geography.data) return <ErrorState onRetry={() => { void query.refetch(); void geography.refetch() }} />
   const data = query.data
   const cities = data.by_city.filter((c) => selected === null || c.uf === selected)
   const items = data.items.filter((i) => selected === null || i.uf === selected)
@@ -97,9 +107,9 @@ function MapTab({ kind, noun }: { kind: ClientMapKind; noun: [string, string] })
           <div key={label} className="rounded-card border border-line bg-surface p-4"><dt className="text-xs text-muted">{label}</dt><dd className="text-2xl font-semibold">{value}</dd></div>
         ))}
       </dl>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
-        <Section title="Por estado" description="Clique num estado para ver as cidades e os cadastros dele.">
-          <BrazilGrid data={data} noun={noun} selected={selected} onSelect={setSelected} />
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_1fr]">
+        <Section title={selected ? UF_NAMES[selected] : 'Por estado e cidade'} description="Clique num estado para aproximar e ver as cidades e os cadastros dele.">
+          <BrazilMap geography={geography.data} data={data} noun={noun} selected={selected} onSelect={setSelected} />
         </Section>
         <Section title={selected ? `Cidades — ${UF_NAMES[selected]}` : 'Cidades com mais cadastros'} actions={selected ? <button type="button" className="text-sm underline" onClick={() => setSelected(null)}>Ver todos os estados</button> : undefined}>
           {cities.length === 0 ? <p className="text-sm text-muted">Nenhum cadastro {selected ? 'neste estado' : 'com localização'}.</p> : (
@@ -131,6 +141,13 @@ function MapTab({ kind, noun }: { kind: ClientMapKind; noun: [string, string] })
       </Section>
     </div>
   )
+}
+
+/** Carrega a malha do IBGE (arquivo estático em /public, ~250 KB, guardado em cache). */
+async function loadGeography(): Promise<Geography> {
+  const response = await fetch('/mapa-brasil-ibge.json')
+  if (!response.ok) throw new Error('Mapa indisponível')
+  return (await response.json()) as Geography
 }
 
 /** Mapa de clientes do painel: revendedores (só a plataforma) e empresas (lojistas), por estado e cidade. */
