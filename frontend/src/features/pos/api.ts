@@ -30,6 +30,8 @@ export interface PosBootstrap {
   online_payments?: { pix: boolean; terminals: Array<{ id: string; name: string; branch_id: string }> }
 }
 export interface PosSaleInput {
+  /** Código gerado no aparelho: a mesma venda nunca entra duas vezes (SEUPDV). */
+  client_ref?: string
   branch_id: string
   cash_session_id: string | null
   customer_document?: string
@@ -57,6 +59,12 @@ export interface PosReceipt {
 export const posBootstrap = () => data<PosBootstrap>({ method: 'GET', url: '/pos/bootstrap' })
 export const posLookup = (q: string) => data<PosLine[]>({ method: 'GET', url: '/pos/lookup', params: { q } })
 export const posSell = (input: PosSaleInput) => data<PosReceipt>({ method: 'POST', url: '/pos/sales', data: input })
+
+// SEUPDV off-line (Fase 18)
+export interface OfflineSale extends Omit<PosSaleInput, 'document'> { client_ref: string; sold_at: string }
+export interface SyncResult { client_ref: string; status: 'created' | 'duplicate' | 'rejected'; order_id?: string; number?: number; error?: string }
+export const posCatalog = () => data<{ generated_at: string; products: PosLine[] }>({ method: 'GET', url: '/pos/catalog' })
+export const posSync = (sales: OfflineSale[]) => data<{ results: SyncResult[] }>({ method: 'POST', url: '/pos/sync', data: { sales } })
 
 // Pagamento online no caixa (Fase 10B): Pix com QR ou cartão na maquininha Point.
 export interface PosChargeInput { branch_id: string; method: 'pix' | 'point'; amount_cents: number; terminal_id?: string; card_type?: 'credit_card' | 'debit_card'; installments?: number }

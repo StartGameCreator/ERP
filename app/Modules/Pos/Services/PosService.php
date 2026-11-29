@@ -99,13 +99,23 @@ class PosService
     }
 
     /**
-     * @param  array{branch_id: string, cash_session_id?: ?string, customer_id?: ?string, customer_document?: ?string, customer_name?: ?string, discount_cents?: ?int,
+     * client_ref: código gerado no aparelho (SEUPDV off-line) para a venda não duplicar ao ser reenviada.
+     *
+     * @param  array{branch_id: string, cash_session_id?: ?string, customer_id?: ?string, customer_document?: ?string, client_ref?: ?string, offline_sold_at?: ?string, customer_name?: ?string, discount_cents?: ?int,
      *               document?: ?string, items: list<array{product_id: string, quantity: string, unit_price_cents?: ?int, discount_cents?: ?int}>,
      *               payments: list<array{payment_method_id: string, amount_cents: int}>}  $data
      * @return array{order: SalesOrder, change_cents: int, document: ?FiscalDocument, document_error: ?string}
      */
     public function sell(Tenant $tenant, array $data): array
     {
+        // Mesmo client_ref (venda do SEUPDV reenviada) = a mesma venda: nunca duplica.
+        if (! empty($data['client_ref'])) {
+            $existing = SalesOrder::query()->where('client_ref', $data['client_ref'])->first();
+            if ($existing !== null) {
+                return ['order' => $existing->load(['items', 'customer']), 'change_cents' => (int) PosPayment::query()->where('sales_order_id', $existing->id)->sum('change_cents'),
+                    'document' => null, 'document_error' => null, 'duplicate' => true];
+            }
+        }
         $branch = Branch::query()->findOrFail($data['branch_id']);
         $financeOn = in_array('financeiro', $tenant->modules ?? [], true);
         $fiscalOn = in_array('fiscal', $tenant->modules ?? [], true);
@@ -135,6 +145,9 @@ class PosService
                 $order->forceFill(['service_fee_cents' => $fee, 'delivery_fee_cents' => $delivery])->save();
             }
             $change = $this->payments($order, $data['payments'], $session, $fee + $delivery);
+            if (! empty($data['client_ref'])) {
+                $order->forceFill(['client_ref' => $data['client_ref'], 'offline_sold_at' => $data['offline_sold_at'] ?? null])->save();
+            }
 
             return $order;
         });

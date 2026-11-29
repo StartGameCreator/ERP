@@ -1,4 +1,4 @@
-import { HandPlatter, Sprout, Tractor, PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { MonitorSmartphone, HandPlatter, Sprout, Tractor, PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -34,6 +34,7 @@ export const navItems: NavItem[] = [
   // Agenda (Fase 12).
   { to: '/agenda', label: 'Agenda', icon: CalendarDays, end: true, permission: 'agenda.book', visible: (u) => u.tenant_id !== null && u.modules.includes('agenda') },
   { to: '/agenda/settings', label: 'Configurar agenda', icon: SlidersHorizontal, permission: 'agenda.manage', visible: (u) => u.tenant_id !== null && u.modules.includes('agenda') },
+  { to: '/caixa', label: 'Caixa off-line (SEUPDV)', icon: MonitorSmartphone, permission: 'pos.sell', visible: (u) => u.tenant_id !== null && u.modules.includes('pdv') },
   { to: '/pdv', label: 'PDV (frente de caixa)', icon: ScanBarcode, permission: 'pos.sell', visible: (u) => u.tenant_id !== null && u.modules.includes('pdv') },
   { to: '/resellers', label: 'Revendedores', icon: Store, permission: 'resellers.view' },
   { to: '/tenants', label: 'Empresas', icon: Building2, permission: 'tenants.view' },

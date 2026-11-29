@@ -9,6 +9,9 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:pdv', 'permission:pos.sell'
     Route::get('bootstrap', [PosController::class, 'bootstrap']);
     Route::get('lookup', [PosController::class, 'lookup']);
     Route::post('sales', [PosController::class, 'sell']);
+    // SEUPDV off-line (Fase 18): catálogo para guardar no aparelho e envio das vendas feitas sem internet.
+    Route::get('catalog', [PosController::class, 'catalog']);
+    Route::post('sync', [PosController::class, 'sync'])->middleware('throttle:30,1');
     // Pix com QR e maquininha Point (Fase 10B).
     Route::middleware('module:pagamentos')->group(function () {
         Route::post('charges', [PosChargeController::class, 'store']);

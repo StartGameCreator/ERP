@@ -1,4 +1,4 @@
-# 0028 — Apps SEUPOS, SEUPOS Food e SEUPDV como PWA (Fases 16 a 18): SEUPOS (16) e app do garçom (17)
+# 0028 — Apps SEUPOS, SEUPOS Food e SEUPDV como PWA (Fases 16 a 18)
 
 Data: 29/11/2026 · Situação: aceita
 
@@ -69,6 +69,40 @@ usuário. A decisão foi tomada por mim, conforme a autonomia combinada, e regis
   - **Conta** (itens, serviço, total e por pessoa).
 - O fechamento e o pagamento continuam no **caixa** (tela de comanda ou PDV): o garçom não recebe.
 - A comanda aberta fica no endereço (`?tab=`), então o "voltar" do celular retorna às mesas.
+
+## SEUPDV — caixa off-line (Fase 18)
+
+- Tela cheia em `/caixa`, instalável (manifesto `seupdv`).
+- **Dados no aparelho (IndexedDB)**, guardados sempre que há internet:
+  - bootstrap do PDV (filiais, caixas abertos, formas de pagamento, empresa);
+  - **catálogo inteiro**: produtos com preço, código de barras e unidade, de `GET /pos/catalog`.
+  - Sem IndexedDB (testes), a memória.
+- **Busca local** por código de barras ou código exato e, senão, parte do nome sem acento. Funciona igual com ou
+  sem rede.
+- **Venda**:
+  - Com internet, vai direto ao servidor.
+  - Se a rede cair (ou não houver), a venda vai para a **fila do aparelho**, com um código gerado ali
+    (`client_ref`) e a hora em que aconteceu; o cupom sai como "sem valor fiscal".
+  - Sem rede não há Pix com QR nem maquininha (só formas que não dependem do servidor).
+- **Sincronização** (`POST /pos/sync`, até 50 por vez): ao voltar a internet, a cada 30 s e no botão
+  "Sincronizar". Cada venda é tratada sozinha:
+  - **criada**;
+  - **já existente**: o mesmo `client_ref` nunca vira duas vendas (índice único por empresa; vale também para
+    `POST /pos/sales`, então reenviar é seguro);
+  - **recusada**, com o motivo (ex.: caixa fechado, estoque acabou sem permitir negativo, pagamento menor que o
+    total). Vai para **"Vendas para conferir"**, com "Tentar de novo" (depois de resolver) e "Descartar" (com
+    confirmação).
+  - Uma recusada não trava as outras.
+- **Sem nota fiscal na sincronização**: a NFC-e da venda off-line é emitida depois pelo pedido. A contingência
+  off-line oficial (tpEmis 9) já existe no PDV on-line, mas depende do certificado A1 (pendente).
+- **Sessão sem rede**: o aparelho lembra o último usuário logado. Se a checagem de sessão falhar **por falta de
+  rede**, ele entra com esse usuário; sessão recusada pelo servidor ou "Sair" apagam essa lembrança e exigem login.
+  O servidor continua validando tudo na sincronização.
+- **Testado num navegador real** (build de produção, Chrome):
+  1. abre on-line e baixa o catálogo;
+  2. recarrega **sem internet** com o catálogo guardado;
+  3. vende e guarda na fila, com troco correto;
+  4. a internet volta e a venda é enviada sozinha.
 
 ## Fica para depois
 

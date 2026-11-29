@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) → Fase 16 ✔ em código (SEUPOS) → Fase 17 ✔ em código (app do garçom) … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) → Fase 16 ✔ em código (SEUPOS) → Fase 17 ✔ em código (app do garçom) → Fase 18 ✔ em código (SEUPDV off-line) … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -207,7 +207,7 @@ Decisão: docs/decisions/0014-pdv-frente-de-caixa.md
 - [x] Venda com várias formas de pagamento e troco; caixa aberto; dinheiro no caixa e Pix/cartão a receber
 - [x] NFC-e por padrão (NF-e para cliente com CNPJ); venda não se perde se a nota falhar
 - [x] Testes: 10 back-end e 8 front-end novos
-- [ ] Offline com sincronização (Fase 18 — SEUPDV) · TEF/maquininha e Pix automático (Fase 10) · impressora térmica · PWA instalável
+- [x] Offline com sincronização (Fase 18 — SEUPDV) · [x] Pix automático e maquininha Point (Fase 10B) · [x] impressora térmica (cupom 58/80 mm, Fase 16) · [x] PWA instalável (Fase 16) · [ ] TEF de outros adquirentes
 
 ## FASE 10 — HUB de pagamentos [~] PRONTA EM CÓDIGO (10A e 10B) · falta testar com conta real · provedor: Mercado Pago
 Decisão: docs/decisions/0022-hub-de-pagamentos.md
@@ -299,11 +299,19 @@ Decisão: docs/decisions/0028-apps-pwa-seupos.md
 - [x] Fechamento/pagamento seguem no caixa; teste de tela do fluxo completo
 - [ ] Depois: impressão na cozinha (agente local) · chamada do garçom pelo cliente (QR na mesa)
 
-## FASES 18–20 (Prompt Mestre) — todas [ ]
+## FASE 18 — SEUPDV off-line [x] PRONTA EM CÓDIGO (PWA)
+Decisão: docs/decisions/0028-apps-pwa-seupos.md
+- [x] /caixa instalável: bootstrap e catálogo inteiro guardados no aparelho (IndexedDB), busca local
+- [x] Venda sem internet vai para a fila com client_ref; sincronização automática e idempotente (POST /pos/sync); recusadas para conferir
+- [x] Sessão sem rede com o último usuário do aparelho (só por falta de rede)
+- [x] Testes: back-end (catálogo, sincronização, reenvio, recusas) e front-end (fila, busca, tela, sessão); fluxo completo off-line no Chrome
+- [ ] Depois: NFC-e em contingência off-line no SEUPDV (A1) · impressora/TEF nativos
+
+## FASES 19–20 (Prompt Mestre) — todas [ ]
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim
 - Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (TLS na Fase 20) · [ ] backup · [ ] retenção/LGPD · [ ] gestão de segredos · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
-- Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [ ] financeiros · [~] fiscais (9.1) · [ ] offline · [ ] carga · [ ] segurança · [~] interface
+- Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [ ] financeiros · [~] fiscais (9.1) · [x] offline (SEUPDV: unidade, tela e navegador real) · [ ] carga · [ ] segurança · [~] interface
 - Documentação: [~] /docs/{architecture,database,api,security,integrations,deployment,modules,decisions} · [ ] guia de instalação · [ ] guia de desenvolvimento · [ ] guia de implantação · [ ] manual administrativo · [ ] manual de revendedores · [ ] dicionário de dados · [~] OpenAPI
 - Estrutura: [x] /backend→raiz Laravel (decisão registrada) · [ ] /mobile · [~] /apps/* (fases 16–18 como PWA no frontend; /apps reservado ao empacotamento nativo — ADR 0028)

@@ -6,8 +6,11 @@ use App\Modules\Finance\Models\CashSession;
 use App\Modules\Finance\Models\FinancialAccount;
 use App\Modules\Fiscal\Http\Controllers\FiscalDocumentController;
 use App\Modules\Fiscal\Models\FiscalEmitter;
+use App\Modules\Inventory\Services\InsufficientStock;
 use App\Modules\MasterData\Models\PaymentMethod;
+use App\Modules\MasterData\Models\Product;
 use App\Modules\MasterData\Rules\BrazilianDocument;
+use App\Modules\MasterData\Services\PriceResolver;
 use App\Modules\Payments\Models\PaymentTerminal;
 use App\Modules\Payments\Services\PaymentAccountService;
 use App\Modules\Pos\Models\PosPayment;
@@ -19,7 +22,9 @@ use App\Modules\Trade\Models\SalesOrder;
 use App\Modules\Trade\Support\TradeRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** PDV (frente de caixa): dados para abrir a tela, busca/leitura de produtos e a venda. */
 class PosController
@@ -80,6 +85,7 @@ class PosController
             'payments.*.payment_method_id' => ['required', 'uuid'],
             'payments.*.amount_cents' => ['required', 'integer', 'min:1'],
             'payments.*.charge_id' => ['nullable', 'uuid', 'distinct'],
+            'client_ref' => ['nullable', 'string', 'regex:/^[A-Za-z0-9-]{8,40}$/'],
         ] + TradeRules::items(false), ['payments.required' => 'Informe o pagamento.']);
         if (($data['document'] ?? 'nfce') === 'nfe' && strlen((string) ($data['customer_document'] ?? '')) !== 14) {
             return ApiResponse::error('VALIDATION_ERROR', 'Dados inválidos.', 422, ['customer_document' => ['NF-e no PDV é para cliente empresa: informe o CNPJ.']]);
@@ -91,6 +97,55 @@ class PosController
             'document' => $result['document'] ? FiscalDocumentController::present($result['document']->load('branch:id,name')) : null,
             'document_error' => $result['document_error'],
         ], 201);
+    }
+
+    /**
+     * Catálogo para o caixa off-line (SEUPDV): produtos ativos com preço, código de barras e unidade, para buscar sem
+     * internet. O aparelho guarda e troca inteiro a cada atualização.
+     */
+    public function catalog(Request $request, PriceResolver $prices): JsonResponse
+    {
+        $request->validate(['branch_id' => ['nullable', 'uuid']]);
+        $products = Product::query()->with('unit')->where('active', true)->where('type', 'product')->orderBy('name')->limit(20000)->get();
+
+        return ApiResponse::success(['generated_at' => now()->toIso8601String(), 'products' => $products->map(fn (Product $p) => [
+            'product_id' => $p->id, 'code' => $p->code, 'name' => $p->name, 'barcode' => $p->barcode, 'unit' => $p->unit?->code, 'decimals' => (int) ($p->unit?->decimals ?? 0),
+            'unit_price_cents' => $prices->priceFor($p)['price_cents'],
+        ])->all()]);
+    }
+
+    /**
+     * Sincroniza as vendas feitas off-line (SEUPDV). Cada uma é tratada sozinha: criada, já existente (reenvio) ou
+     * recusada com o motivo (fica no aparelho para conferência). Sem nota na sincronização: a NFC-e é emitida depois pelo
+     * pedido (contingência off-line real depende do certificado).
+     */
+    public function sync(Request $request): JsonResponse
+    {
+        $sales = $request->validate(['sales' => ['required', 'array', 'min:1', 'max:50']])['sales'];
+        $results = [];
+        foreach ($sales as $n => $sale) {
+            $ref = is_array($sale) ? (string) ($sale['client_ref'] ?? '') : '';
+            try {
+                if (is_array($sale) && ! empty($sale['customer_document'])) {
+                    $sale['customer_document'] = preg_replace('/\D/', '', (string) $sale['customer_document']);
+                }
+                $data = Validator::make(is_array($sale) ? $sale : [], [
+                    'client_ref' => ['required', 'string', 'regex:/^[A-Za-z0-9-]{8,40}$/'], 'sold_at' => ['required', 'date', 'before_or_equal:'.now()->addMinutes(10)->toIso8601String()],
+                    'branch_id' => ['required', 'uuid', TradeRules::own('branches')], 'cash_session_id' => ['nullable', 'uuid'],
+                    'customer_document' => ['nullable', 'string', new BrazilianDocument], 'customer_name' => ['nullable', 'string', 'max:200'],
+                    'discount_cents' => ['nullable', 'integer', 'min:0'], 'payments' => ['required', 'array', 'min:1', 'max:10'],
+                    'payments.*.payment_method_id' => ['required', 'uuid'], 'payments.*.amount_cents' => ['required', 'integer', 'min:1'],
+                ] + TradeRules::items(false))->validate();
+                $result = $this->pos->sell($this->context->tenant(), ['document' => 'none', 'offline_sold_at' => $data['sold_at']] + $data);
+                $results[] = ['client_ref' => $ref, 'status' => ($result['duplicate'] ?? false) ? 'duplicate' : 'created', 'order_id' => $result['order']->id, 'number' => $result['order']->number];
+            } catch (ValidationException $e) {
+                $results[] = ['client_ref' => $ref, 'status' => 'rejected', 'error' => collect($e->errors())->flatten()->implode(' ')];
+            } catch (InsufficientStock $e) {
+                $results[] = ['client_ref' => $ref, 'status' => 'rejected', 'error' => $e->getMessage()];
+            }
+        }
+
+        return ApiResponse::success(['results' => $results]);
     }
 
     /** Comprovante da venda (itens, pagamentos e troco). @return array<string, mixed> */
