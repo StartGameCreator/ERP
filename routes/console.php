@@ -7,3 +7,4 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::job(new PurgeExpiredTokensJob)->name('purge-expired-tokens')->dailyAt('03:00');
 Schedule::command('erp:domains:verify')->hourly()->withoutOverlapping();
 Schedule::command('erp:billing:run')->dailyAt('02:00')->withoutOverlapping();
+Schedule::command('erp:fiscal:transmit')->everyMinute()->withoutOverlapping(); // notas pendentes de envio à SEFAZ (9.4B)

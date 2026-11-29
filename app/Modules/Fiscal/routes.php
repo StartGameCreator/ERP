@@ -7,6 +7,7 @@ use App\Modules\Fiscal\Http\Controllers\FiscalProfileController;
 use App\Modules\Fiscal\Http\Controllers\FiscalSettingsController;
 use App\Modules\Fiscal\Http\Controllers\InboundController;
 use App\Modules\Fiscal\Http\Controllers\LalurController;
+use App\Modules\Fiscal\Http\Controllers\NumberGapController;
 use App\Modules\Fiscal\Http\Controllers\OperationController;
 use App\Modules\Fiscal\Http\Controllers\ParameterController;
 use App\Modules\Fiscal\Http\Controllers\ReferenceController;
@@ -64,12 +65,24 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal'])->prefix('fiscal')
     Route::put('emitters/{branchId}', [EmitterController::class, 'update'])->whereUuid('branchId')->middleware($manage);
     Route::post('emitters/{branchId}/certificate', [EmitterController::class, 'certificate'])->whereUuid('branchId')->middleware($manage);
     Route::post('emitters/{branchId}/test-certificate', [EmitterController::class, 'testCertificate'])->whereUuid('branchId')->middleware($manage);
+    // 9.4B: status do serviço e contingência.
+    Route::get('emitters/{branchId}/status', [EmitterController::class, 'status'])->whereUuid('branchId')->middleware($view);
+    Route::post('emitters/{branchId}/contingency', [EmitterController::class, 'activateContingency'])->whereUuid('branchId')->middleware($manage);
+    Route::delete('emitters/{branchId}/contingency', [EmitterController::class, 'deactivateContingency'])->whereUuid('branchId')->middleware($manage);
+    Route::get('number-gaps', [NumberGapController::class, 'index'])->middleware($view);
+    Route::post('number-gaps', [NumberGapController::class, 'store'])->middleware($manage);
 
     Route::get('documents', [FiscalDocumentController::class, 'index'])->middleware($view);
     Route::post('documents', [FiscalDocumentController::class, 'store'])->middleware($issue);
     Route::get('documents/{id}', [FiscalDocumentController::class, 'show'])->whereUuid('id')->middleware($view);
     Route::get('documents/{id}/xml', [FiscalDocumentController::class, 'xml'])->whereUuid('id')->middleware($view);
     Route::get('documents/{id}/danfe', [FiscalDocumentController::class, 'danfe'])->whereUuid('id')->middleware($view);
+    // 9.4B: envio, consulta e eventos.
+    Route::post('documents/{id}/transmit', [FiscalDocumentController::class, 'transmit'])->whereUuid('id')->middleware($issue);
+    Route::post('documents/{id}/consult', [FiscalDocumentController::class, 'consult'])->whereUuid('id')->middleware($issue);
+    Route::post('documents/{id}/cancel', [FiscalDocumentController::class, 'cancel'])->whereUuid('id')->middleware($issue);
+    Route::post('documents/{id}/correction', [FiscalDocumentController::class, 'correction'])->whereUuid('id')->middleware($issue);
+    Route::get('documents/{id}/events/{eventId}/xml', [FiscalDocumentController::class, 'eventXml'])->whereUuid(['id', 'eventId'])->middleware($view);
 });
 
 // Notas de entrada (Fase 9.5): XML da NF-e do fornecedor → conferência → entrada no estoque e contas a pagar.

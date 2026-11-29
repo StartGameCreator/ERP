@@ -63,7 +63,7 @@ services:
     container_name: erp_queue
     restart: unless-stopped
     # Usa a conexão definida no .env (QUEUE_CONNECTION: redis antes da 2C, rabbitmq depois).
-    command: ["sh", "-c", "exec php artisan queue:work \"$$QUEUE_CONNECTION\" --tries=3 --sleep=1 --max-time=3600"]
+    command: ["sh", "-c", "exec php artisan queue:work \"$$QUEUE_CONNECTION\" --queue=fiscal,default --tries=3 --sleep=1 --max-time=3600"]
     depends_on:
       api: {condition: service_healthy}
 

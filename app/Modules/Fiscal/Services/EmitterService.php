@@ -133,7 +133,10 @@ class EmitterService
                 'valid_from' => $e->certificate_valid_from?->toDateString(), 'valid_until' => $e->certificate_valid_until?->toDateString(),
                 'days_left' => $days, 'expiring' => $days !== null && $days <= 30,
             ] : null,
-            'contingency' => $e->contingency_type ? ['type' => $e->contingency_type, 'reason' => $e->contingency_reason, 'started_at' => $e->contingency_started_at?->toIso8601String()] : null,
+            // NF-e: 4 EPEC, 6 SVC-AN, 7 SVC-RS · NFC-e: off-line.
+            'contingency' => $e->contingency_type ? ['type' => $e->contingency_type, 'mode' => $e->contingency_type === 4 ? 'epec' : 'svc',
+                'reason' => $e->contingency_reason, 'started_at' => $e->contingency_started_at?->toIso8601String()] : null,
+            'nfce_offline' => $e->nfce_offline_since ? ['reason' => $e->nfce_offline_reason, 'started_at' => $e->nfce_offline_since->toIso8601String()] : null,
         ];
     }
 }

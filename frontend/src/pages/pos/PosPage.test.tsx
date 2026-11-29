@@ -8,7 +8,7 @@ import { renderWithProviders } from '../../test/render'
 import PosPage from './PosPage'
 
 vi.mock('../../features/pos/api', () => ({ posBootstrap: vi.fn(), posLookup: vi.fn(), posSell: vi.fn() }))
-vi.mock('../../features/fiscal/api', () => ({ openDocumentFile: vi.fn() }))
+vi.mock('../../features/fiscal/api', async (original) => ({ ...(await original<typeof import('../../features/fiscal/api')>()), openDocumentFile: vi.fn() }))
 
 const pao: PosLine = { product_id: 'p1', code: 'PAO', name: 'Pão francês', barcode: null, unit: 'KG', decimals: 3, unit_price_cents: 1590, quantity: '1', discount_cents: 0 }
 const bolo: PosLine = { ...pao, product_id: 'p2', code: 'BOLO', name: 'Bolo', unit: 'UN', decimals: 0, unit_price_cents: 3000 }
@@ -49,7 +49,7 @@ describe('PDV', () => {
     vi.mocked(posLookup).mockResolvedValue([bolo])
     vi.mocked(posSell).mockResolvedValue({
       id: 'o1', number: 41, invoiced_at: null, customer: { name: 'CONSUMIDOR FINAL', document: null }, items: [], subtotal_cents: 6000, discount_cents: 0, taxes_added_cents: 0, total_cents: 6000,
-      payments: [], change_cents: 1000, document: { id: 'd1', number: 9, status_label: 'Assinada (aguardando envio)' } as never, document_error: null,
+      payments: [], change_cents: 1000, document: { id: 'd1', model: 65, number: 9, status: 'contingency', status_label: 'Emitida em contingência' } as never, document_error: null,
     })
     const user = userEvent.setup()
     renderWithProviders(<PosPage />, { user: seller })
@@ -74,6 +74,7 @@ describe('PDV', () => {
     const done = await screen.findByRole('dialog', { name: 'Venda concluída' })
     expect(within(done).getByTestId('pos-change')).toHaveTextContent(/R\$\s10,00/)
     expect(within(done).getByRole('button', { name: 'Imprimir DANFCE' })).toBeInTheDocument()
+    expect(within(done).getByText(/saiu em contingência off-line/)).toBeInTheDocument()
     await user.click(within(done).getByRole('button', { name: 'Nova venda' }))
     expect(screen.getByTestId('pos-total')).toHaveTextContent(/R\$\s0,00/)
   })

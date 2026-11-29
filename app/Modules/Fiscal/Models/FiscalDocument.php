@@ -25,7 +25,7 @@ class FiscalDocument extends Model
     protected $fillable = [
         'tenant_id', 'branch_id', 'model', 'series', 'number', 'access_key', 'environment', 'emission_type', 'status', 'source_type', 'source_id',
         'operation_id', 'recipient_name', 'recipient_document', 'total_cents', 'issued_at', 'xml', 'authorized_xml', 'receipt', 'protocol',
-        'status_code', 'status_message', 'authorized_at', 'canceled_at', 'user_id',
+        'status_code', 'status_message', 'authorized_at', 'canceled_at', 'user_id', 'attempts', 'next_attempt_at', 'last_error', 'previous_access_key',
     ];
 
     protected $hidden = ['xml', 'authorized_xml'];
@@ -40,7 +40,7 @@ class FiscalDocument extends Model
     {
         return [
             'model' => 'integer', 'series' => 'integer', 'number' => 'integer', 'environment' => 'integer', 'emission_type' => 'integer',
-            'total_cents' => 'integer', 'status_code' => 'integer', 'issued_at' => 'datetime', 'authorized_at' => 'datetime', 'canceled_at' => 'datetime',
+            'total_cents' => 'integer', 'status_code' => 'integer', 'issued_at' => 'datetime', 'authorized_at' => 'datetime', 'canceled_at' => 'datetime', 'attempts' => 'integer', 'next_attempt_at' => 'datetime',
         ];
     }
 

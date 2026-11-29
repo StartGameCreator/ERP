@@ -2,11 +2,23 @@
 
 namespace Tests;
 
+use App\Modules\Fiscal\Sefaz\SefazClient;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use RuntimeException;
+use Tests\Support\FakeSefaz;
 
 abstract class TestCase extends BaseTestCase
 {
+    /** SEFAZ simulada: nenhum teste fala com a SEFAZ de verdade. */
+    protected FakeSefaz $sefaz;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->sefaz = new FakeSefaz;
+        $this->app->instance(SefazClient::class, $this->sefaz);
+    }
+
     /**
      * Trava de segurança: RefreshDatabase apaga e recria todas as tabelas. Só pode rodar num banco de TESTE
      * (nome terminado em "_test"). Variáveis de ambiente reais (ex.: dentro do contêiner) podem vencer o

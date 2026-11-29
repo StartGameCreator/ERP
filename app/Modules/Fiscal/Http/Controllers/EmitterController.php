@@ -3,12 +3,14 @@
 namespace App\Modules\Fiscal\Http\Controllers;
 
 use App\Modules\Fiscal\Models\FiscalDocument;
+use App\Modules\Fiscal\Services\DocumentEvents;
 use App\Modules\Fiscal\Services\EmitterService;
 use App\Modules\Shared\Support\ApiResponse;
 use App\Modules\Tenants\Models\Branch;
 use App\Modules\Tenants\Models\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /** Configuração de emissão por filial: séries, numeração, CSC da NFC-e e certificado A1. */
@@ -75,5 +77,32 @@ class EmitterController
         $this->emitters->storeCertificate($emitter, $test['pfx'], $test['password']);
 
         return ApiResponse::success(EmitterService::present($emitter->refresh()));
+    }
+
+    /** Status do serviço da SEFAZ para o modelo (107 = em operação), com a sugestão de contingência. */
+    public function status(Request $request, string $branchId, DocumentEvents $events): JsonResponse
+    {
+        $model = (int) $request->validate(['model' => ['required', Rule::in([55, 65])]])['model'];
+
+        return ApiResponse::success($events->status(Branch::findOrFail($branchId), $model));
+    }
+
+    public function activateContingency(Request $request, string $branchId, DocumentEvents $events): JsonResponse
+    {
+        $data = $request->validate([
+            'model' => ['required', Rule::in([55, 65])],
+            'mode' => ['required', Rule::in(['svc', 'epec', 'offline'])],
+            'reason' => ['required', 'string', 'min:15', 'max:255'],
+        ], ['reason.min' => 'A justificativa precisa ter pelo menos 15 caracteres (vai impressa na nota).']);
+        $emitter = $events->activateContingency(Branch::findOrFail($branchId), (int) $data['model'], $data['mode'], $data['reason']);
+
+        return ApiResponse::success(EmitterService::present($emitter));
+    }
+
+    public function deactivateContingency(Request $request, string $branchId, DocumentEvents $events): JsonResponse
+    {
+        $model = (int) $request->validate(['model' => ['required', Rule::in([55, 65])]])['model'];
+
+        return ApiResponse::success(EmitterService::present($events->deactivateContingency(Branch::findOrFail($branchId), $model)));
     }
 }

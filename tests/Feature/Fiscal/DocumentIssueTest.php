@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use NFePHP\Common\Keys;
 
 /**
- * Emissão em homologação (sem SEFAZ): número, XML 4.00 com CBS/IBS, assinatura com certificado de teste,
+ * Emissão em homologação (SEFAZ simulada; o envio está no SefazTransmissionTest): número, XML 4.00 com CBS/IBS, assinatura com certificado de teste,
  * validação no XSD oficial, chave de acesso, DANFE/DANFCE e as recusas que não podem consumir número.
  */
 class DocumentIssueTest extends FiscalTestCase
@@ -59,7 +59,7 @@ class DocumentIssueTest extends FiscalTestCase
         $orderId = $this->invoicedOrder();
 
         $response = $this->postJson('/api/v1/fiscal/documents', ['sales_order_id' => $orderId, 'model' => 55])->assertCreated()
-            ->assertJsonPath('data.status', 'signed')->assertJsonPath('data.number', 1)->assertJsonPath('data.series', 1)
+            ->assertJsonPath('data.status', 'authorized')->assertJsonPath('data.number', 1)->assertJsonPath('data.series', 1)
             ->assertJsonPath('data.total_cents', 6180 - 100)->assertJsonMissingPath('data.xml');
         $key = $response->json('data.access_key');
         $this->assertTrue(Keys::isValid($key));
@@ -123,7 +123,7 @@ class DocumentIssueTest extends FiscalTestCase
         $orderId = $this->invoicedOrder();
         $this->postJson('/api/v1/fiscal/documents', ['sales_order_id' => $orderId, 'model' => 55])->assertCreated();
         $this->postJson('/api/v1/fiscal/documents', ['sales_order_id' => $orderId, 'model' => 55])
-            ->assertStatus(422)->assertJsonValidationErrors(['sales_order_id' => 'Este pedido já tem a nota 1 (Assinada (aguardando envio)).'], 'error.details');
+            ->assertStatus(422)->assertJsonValidationErrors(['sales_order_id' => 'Este pedido já tem a nota 1 (Autorizada).'], 'error.details');
     }
 
     public function test_certificado_e_validado_e_numeracao_nao_volta(): void

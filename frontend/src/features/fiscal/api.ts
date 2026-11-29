@@ -146,7 +146,9 @@ export interface Emitter {
   csc_id: string | null
   has_csc: boolean
   certificate: null | { subject: string | null; cnpj: string | null; valid_from: string | null; valid_until: string | null; days_left: number | null; expiring: boolean }
-  contingency: null | { type: number; reason: string | null; started_at: string | null }
+  /** NF-e: 4 EPEC, 6 SVC-AN, 7 SVC-RS. */
+  contingency: null | { type: number; mode: 'svc' | 'epec'; reason: string | null; started_at: string | null }
+  nfce_offline: null | { reason: string | null; started_at: string | null }
 }
 export interface EmitterInput { nfe_series: number; nfe_next_number: number; nfce_series: number; nfce_next_number: number; csc_id: string | null; csc_token?: string }
 export type DocumentStatus = 'signed' | 'processing' | 'authorized' | 'rejected' | 'denied' | 'canceled' | 'contingency'
@@ -170,6 +172,13 @@ export interface FiscalDocumentRow {
   issued_at: string | null
   authorized_at: string | null
   canceled_at: string | null
+  emission_type?: number
+  attempts?: number
+  last_error?: string | null
+  previous_access_key?: string | null
+  next_attempt_at?: string | null
+  /** Até quando pode cancelar (NF-e 24 h, NFC-e 30 min da autorização). */
+  cancel_until?: string | null
 }
 
 export const getEmitter = (branchId: string) => data<Emitter>({ method: 'GET', url: `/fiscal/emitters/${branchId}` })
@@ -346,3 +355,18 @@ export async function downloadSpedFile(file: SpedFile): Promise<void> {
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
+
+// Transmissão à SEFAZ e eventos (Fase 9.4B)
+export const transmitDocument = (id: string) => data<FiscalDocumentRow>({ method: 'POST', url: `/fiscal/documents/${id}/transmit` })
+export const consultDocument = (id: string) => data<FiscalDocumentRow>({ method: 'POST', url: `/fiscal/documents/${id}/consult` })
+export const cancelDocument = (id: string, justification: string) => data<FiscalDocumentRow>({ method: 'POST', url: `/fiscal/documents/${id}/cancel`, data: { justification } })
+export const correctDocument = (id: string, text: string) => data<{ id: string; sequence: number; protocol: string | null }>({ method: 'POST', url: `/fiscal/documents/${id}/correction`, data: { text } })
+export interface SefazStatus { online: boolean; code: string; message: string; suggestion: string | null }
+export const sefazStatus = (branchId: string, model: 55 | 65) => data<SefazStatus>({ method: 'GET', url: `/fiscal/emitters/${branchId}/status`, params: { model } })
+export const activateContingency = (branchId: string, input: { model: 55 | 65; mode: 'svc' | 'epec' | 'offline'; reason: string }) =>
+  data<Emitter>({ method: 'POST', url: `/fiscal/emitters/${branchId}/contingency`, data: input })
+export const deactivateContingency = (branchId: string, model: 55 | 65) => data<Emitter>({ method: 'DELETE', url: `/fiscal/emitters/${branchId}/contingency`, params: { model } })
+export interface NumberGap { id: string; branch_id: string; branch_name: string; model: 55 | 65; series: number; number_from: number; number_to: number; reason: string; status: 'pending' | 'voided' | 'refused'; status_message: string | null; protocol: string | null; created_at: string }
+export const listNumberGaps = () => data<NumberGap[]>({ method: 'GET', url: '/fiscal/number-gaps' })
+export const voidNumbers = (input: { branch_id: string; model: 55 | 65; series: number; number_from: number; number_to: number; justification: string }) =>
+  data<NumberGap>({ method: 'POST', url: '/fiscal/number-gaps', data: input })

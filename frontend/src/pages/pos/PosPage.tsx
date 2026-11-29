@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { ErrorState, LoadingState } from '../../components/ui/States'
-import { openDocumentFile } from '../../features/fiscal/api'
+import { openDocumentFile, STATUS_TONE } from '../../features/fiscal/api'
 import { posBootstrap, posLookup, posSell } from '../../features/pos/api'
 import type { PosBootstrap, PosLine, PosReceipt } from '../../features/pos/api'
 import { CameraScanner } from '../../features/pos/CameraScanner'
@@ -233,7 +233,9 @@ function ReceiptDialog({ receipt, onClose }: { receipt: PosReceipt; onClose: () 
           <div><dt className="text-xs text-muted">Total</dt><dd className="text-xl font-semibold">{formatCents(receipt.total_cents)}</dd></div>
           <div><dt className="text-xs text-muted">Troco</dt><dd className="text-3xl font-bold text-success" data-testid="pos-change">{formatCents(receipt.change_cents)}</dd></div>
         </dl>
-        {doc && <p className="mb-2 text-sm">NFC-e {doc.number} · <Badge tone="accent">{doc.status_label}</Badge></p>}
+        {doc && <p className="mb-2 text-sm">{doc.model === 55 ? 'NF-e' : 'NFC-e'} {doc.number} · <Badge tone={STATUS_TONE[doc.status] ?? 'accent'}>{doc.status_label}</Badge></p>}
+        {doc?.status === 'contingency' && <p className="mb-2 rounded-ctl bg-warning-soft p-2 text-sm">SEFAZ sem resposta: a NFC-e saiu em contingência off-line. Imprima o DANFCE; o envio é automático quando a SEFAZ voltar.</p>}
+        {doc?.status === 'rejected' && <p role="alert" className="mb-2 rounded-ctl bg-danger-soft p-2 text-sm">NFC-e rejeitada: {doc.status_message}. Corrija e emita de novo pelo pedido {receipt.number}.</p>}
         {receipt.document_error && <p role="alert" className="mb-2 rounded-ctl bg-warning-soft p-2 text-sm">Nota não emitida: {receipt.document_error} Emita depois pelo pedido {receipt.number}.</p>}
         <div className="mt-4 flex flex-col gap-2 sm:flex-row-reverse">
           <Button variant="primary" className="h-12 flex-1" autoFocus onClick={onClose}>Nova venda</Button>

@@ -2,7 +2,9 @@
 
 namespace App\Modules\Fiscal\Services;
 
+use App\Modules\Fiscal\Jobs\TransmitDocumentJob;
 use App\Modules\Fiscal\Models\FiscalDocument;
+use App\Modules\Fiscal\Models\FiscalEmitter;
 use App\Modules\Trade\Models\SalesOrder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -12,11 +14,12 @@ use Throwable;
 /**
  * Gera a NF-e/NFC-e de um pedido faturado: reserva o número, monta o XML, assina com o A1 da filial e valida
  * no schema oficial (XSD). Tudo numa transação: se algo falha, o número volta e nada fica pela metade.
- * A nota sai "assinada" (pronta para a SEFAZ); o envio e a autorização são feitos pelo SefazGateway (fila).
+ * Depois (9.4B): a NFC-e é enviada na hora (síncrona); a NF-e vai para a fila. Em contingência a nota já nasce com a
+ * forma de emissão certa (EPEC, SVC, NFC-e off-line).
  */
 class DocumentIssuer
 {
-    public function __construct(private EmitterService $emitters, private NFeBuilder $builder) {}
+    public function __construct(private EmitterService $emitters, private NFeBuilder $builder, private DocumentTransmitter $transmitter) {}
 
     public function fromSalesOrder(SalesOrder $order, int $model): FiscalDocument
     {
@@ -39,10 +42,11 @@ class DocumentIssuer
         }
         $tools = $this->emitters->tools($emitter, $model);
 
-        return DB::transaction(function () use ($order, $emitter, $tools, $model) {
+        $emission = self::emission($emitter, $model);
+        $document = DB::transaction(function () use ($order, $emitter, $tools, $model, $emission) {
             $numbering = $this->emitters->nextNumber($emitter, $model);
             $issuedAt = now();
-            $built = $this->builder->fromSalesOrder($order, $emitter, $model, $numbering['series'], $numbering['number'], $issuedAt);
+            $built = $this->builder->fromSalesOrder($order, $emitter, $model, $numbering['series'], $numbering['number'], $issuedAt, $emission);
             try {
                 $signed = $tools->signNFe($built['xml']); // assina, inclui o QR Code (NFC-e) e valida no XSD
             } catch (Throwable $e) {
@@ -52,12 +56,37 @@ class DocumentIssuer
             return FiscalDocument::create([
                 'tenant_id' => $order->tenant_id, 'branch_id' => $order->branch_id, 'model' => $model,
                 'series' => $numbering['series'], 'number' => $numbering['number'], 'access_key' => $built['key'],
-                'environment' => $emitter->environment, 'emission_type' => $emitter->contingency_type ?? 1,
-                'status' => 'signed', 'source_type' => 'sales_order', 'source_id' => $order->id, 'operation_id' => $order->fiscal_operation_id,
+                'environment' => $emitter->environment, 'emission_type' => $emission['type'] ?? 1,
+                // NFC-e off-line já nasce em contingência (impressa e enviada depois).
+                'status' => ($emission['type'] ?? 1) === 9 ? 'contingency' : 'signed', 'next_attempt_at' => now()->addMinutes(2), 'source_type' => 'sales_order', 'source_id' => $order->id, 'operation_id' => $order->fiscal_operation_id,
                 'recipient_name' => $order->customer->name, 'recipient_document' => $order->customer->document,
                 'total_cents' => $built['total_cents'], 'issued_at' => $issuedAt, 'xml' => $signed, 'user_id' => Auth::id(),
             ]);
         });
+
+        if ($model === 65 && $document->status === 'signed') {
+            return $this->transmitter->transmit($document);
+        }
+        if ($model === 55) {
+            TransmitDocumentJob::dispatch($document->id);
+        }
+
+        return $document->fresh();
+    }
+
+    /**
+     * Forma de emissão conforme a contingência ligada no emissor. NF-e: 4 EPEC, 6 SVC-AN, 7 SVC-RS; NFC-e: 9 off-line.
+     *
+     * @return ?array{type: int, since: \DateTimeInterface, reason: string}
+     */
+    private static function emission(FiscalEmitter $emitter, int $model): ?array
+    {
+        if ($model === 65) {
+            return $emitter->nfce_offline_since ? ['type' => 9, 'since' => $emitter->nfce_offline_since, 'reason' => (string) $emitter->nfce_offline_reason] : null;
+        }
+
+        return in_array($emitter->contingency_type, [4, 6, 7], true)
+            ? ['type' => $emitter->contingency_type, 'since' => $emitter->contingency_started_at ?? now(), 'reason' => (string) $emitter->contingency_reason] : null;
     }
 
     private static function cleanMessage(string $message): string

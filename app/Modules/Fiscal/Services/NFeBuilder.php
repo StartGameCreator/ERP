@@ -34,8 +34,11 @@ class NFeBuilder
     /** @var list<string> */
     private array $problems = [];
 
-    /** @return array{xml: string, key: string, total_cents: int} */
-    public function fromSalesOrder(SalesOrder $order, FiscalEmitter $emitter, int $model, int $series, int $number, Carbon $issuedAt): array
+    /**
+     * @param  ?array{type: int, since: \DateTimeInterface, reason: string}  $emission  forma de emissão (tpEmis): 1 normal, 4 EPEC, 6/7 SVC, 9 NFC-e off-line
+     * @return array{xml: string, key: string, total_cents: int}
+     */
+    public function fromSalesOrder(SalesOrder $order, FiscalEmitter $emitter, int $model, int $series, int $number, Carbon $issuedAt, ?array $emission = null): array
     {
         $this->problems = [];
         $order->loadMissing(['items.product.unit', 'branch', 'customer']);
@@ -71,7 +74,7 @@ class NFeBuilder
             'idDest' => $interstate ? 2 : 1,
             'cMunFG' => $branch->city_ibge,
             'tpImp' => $model === 65 ? 4 : 1,
-            'tpEmis' => $emitter->contingency_type ?? 1,
+            'tpEmis' => $emission['type'] ?? 1,
             'tpAmb' => $emitter->environment,
             'finNFe' => $operation->purpose,
             'indFinal' => $finalConsumer ? 1 : 0,
@@ -79,8 +82,8 @@ class NFeBuilder
             'indIntermed' => 0,
             'procEmi' => 0,
             'verProc' => 'ERP-WL 1.0',
-            'dhCont' => $emitter->contingency_type ? $emitter->contingency_started_at?->format('Y-m-d\TH:i:sP') : null,
-            'xJust' => $emitter->contingency_type ? $emitter->contingency_reason : null,
+            'dhCont' => ($emission['type'] ?? 1) !== 1 ? $emission['since']->format('Y-m-d\TH:i:sP') : null,
+            'xJust' => ($emission['type'] ?? 1) !== 1 ? mb_substr((string) $emission['reason'], 0, 256) : null,
         ]));
         $make->tagemit($this->std([
             'xNome' => mb_substr($tenant->legal_name, 0, 60), 'xFant' => mb_substr((string) ($tenant->trade_name ?: $branch->name), 0, 60),

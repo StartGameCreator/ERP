@@ -63,7 +63,7 @@ class PosSaleTest extends FiscalTestCase
             ->assertJsonPath('data.payments.1.change_cents', 820)
             ->assertJsonPath('data.customer.name', 'CONSUMIDOR FINAL')
             ->assertJsonPath('data.document.model', 65)
-            ->assertJsonPath('data.document.status', 'signed')
+            ->assertJsonPath('data.document.status', 'authorized')
             ->assertJsonPath('data.document_error', null);
 
         $order = SalesOrder::withoutGlobalScopes()->findOrFail($response->json('data.id'));

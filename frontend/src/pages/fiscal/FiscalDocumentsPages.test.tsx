@@ -23,7 +23,7 @@ const nfe: FiscalDocumentRow = {
   source_type: 'sales_order', source_id: 'o1', recipient_name: 'Mercado Anápolis', total_cents: 6080, protocol: null, status_code: null, status_message: null,
   branch: { id: 'b1', name: 'Matriz' }, issued_at: '2026-11-28T10:00:00-03:00', authorized_at: null, canceled_at: null,
 }
-const emitter: Emitter = { branch_id: 'b1', environment: 2, nfe_series: 1, nfe_next_number: 13, nfce_series: 1, nfce_next_number: 1, csc_id: null, has_csc: false, certificate: null, contingency: null }
+const emitter: Emitter = { branch_id: 'b1', environment: 2, nfe_series: 1, nfe_next_number: 13, nfce_series: 1, nfce_next_number: 1, csc_id: null, has_csc: false, certificate: null, contingency: null, nfce_offline: null }
 const manager = { ...tenantUser(['fiscal.view', 'fiscal.manage', 'fiscal.issue']), modules: ['fiscal'] }
 
 describe('notas fiscais', () => {

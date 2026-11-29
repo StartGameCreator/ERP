@@ -3,16 +3,20 @@
 namespace App\Modules\Fiscal\Http\Controllers;
 
 use App\Modules\Fiscal\Models\FiscalDocument;
+use App\Modules\Fiscal\Models\FiscalDocumentEvent;
 use App\Modules\Fiscal\Services\DanfeRenderer;
+use App\Modules\Fiscal\Services\DocumentEvents;
 use App\Modules\Fiscal\Services\DocumentIssuer;
+use App\Modules\Fiscal\Services\DocumentTransmitter;
 use App\Modules\Shared\Support\ApiResponse;
 use App\Modules\Trade\Models\SalesOrder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
-/** Notas fiscais eletrônicas: emitir a partir do pedido faturado, listar, baixar o XML e o DANFE. */
+/** Notas fiscais eletrônicas: emitir a partir do pedido faturado, enviar/consultar na SEFAZ, cancelar, carta de correção, XML e DANFE. */
 class FiscalDocumentController
 {
     public function index(Request $request): JsonResponse
@@ -52,6 +56,51 @@ class FiscalDocumentController
         return ApiResponse::success(self::present($issuer->fromSalesOrder($order, (int) $data['model'])->load('branch:id,name')), 201);
     }
 
+    /** Envia de novo agora (sem esperar a próxima tentativa agendada) ou consulta o recibo. */
+    public function transmit(string $id, DocumentTransmitter $transmitter): JsonResponse
+    {
+        $document = FiscalDocument::query()->findOrFail($id);
+        if (! in_array($document->status, ['signed', 'contingency', 'processing'], true)) {
+            throw ValidationException::withMessages(['document' => 'Esta nota não está pendente de envio.']);
+        }
+
+        return ApiResponse::success(self::present($transmitter->transmit($document)->load('branch:id,name')));
+    }
+
+    /** Consulta a situação na SEFAZ pela chave (corrige a nota se a SEFAZ tiver outro resultado). */
+    public function consult(string $id, DocumentTransmitter $transmitter): JsonResponse
+    {
+        return ApiResponse::success(self::present($transmitter->consult(FiscalDocument::query()->findOrFail($id))->load('branch:id,name')));
+    }
+
+    public function cancel(Request $request, string $id, DocumentEvents $events): JsonResponse
+    {
+        $data = $request->validate(['justification' => ['required', 'string', 'min:15', 'max:255']],
+            ['justification.min' => 'A justificativa precisa ter pelo menos 15 caracteres (exigência da SEFAZ).']);
+
+        return ApiResponse::success(self::present($events->cancel(FiscalDocument::query()->findOrFail($id), $data['justification'])->load('branch:id,name')));
+    }
+
+    public function correction(Request $request, string $id, DocumentEvents $events): JsonResponse
+    {
+        $data = $request->validate(['text' => ['required', 'string', 'min:15', 'max:1000']],
+            ['text.min' => 'A correção precisa ter pelo menos 15 caracteres (exigência da SEFAZ).']);
+        $event = $events->correction(FiscalDocument::query()->findOrFail($id), $data['text']);
+
+        return ApiResponse::success(['id' => $event->id, 'sequence' => $event->sequence, 'protocol' => $event->protocol, 'status_message' => $event->status_message], 201);
+    }
+
+    /** XML do evento (cancelamento, carta de correção, EPEC) para guardar ou enviar ao destinatário. */
+    public function eventXml(string $id, string $eventId): Response
+    {
+        $event = FiscalDocumentEvent::query()->where('document_id', $id)->findOrFail($eventId);
+
+        return response((string) $event->response_xml, 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"evento-{$event->type}-{$event->sequence}.xml\"",
+        ]);
+    }
+
     /** XML autorizado (nfeProc) quando houver; senão o assinado. */
     public function xml(string $id): Response
     {
@@ -77,11 +126,13 @@ class FiscalDocumentController
     public static function present(FiscalDocument $d): array
     {
         return $d->only(['id', 'model', 'series', 'number', 'access_key', 'environment', 'emission_type', 'status', 'source_type', 'source_id',
-            'recipient_name', 'recipient_document', 'total_cents', 'protocol', 'status_code', 'status_message'])
+            'recipient_name', 'recipient_document', 'total_cents', 'protocol', 'status_code', 'status_message', 'attempts', 'last_error', 'previous_access_key'])
             + [
                 'status_label' => FiscalDocument::STATUSES[$d->status] ?? $d->status,
                 'branch' => ['id' => $d->branch_id, 'name' => $d->branch?->name],
                 'issued_at' => $d->issued_at?->toIso8601String(), 'authorized_at' => $d->authorized_at?->toIso8601String(), 'canceled_at' => $d->canceled_at?->toIso8601String(),
+                'next_attempt_at' => $d->next_attempt_at?->toIso8601String(),
+                'cancel_until' => $d->status === 'authorized' && $d->authorized_at ? $d->authorized_at->copy()->addMinutes(DocumentEvents::CANCEL_MINUTES[$d->model])->toIso8601String() : null,
             ];
     }
 }
