@@ -16,7 +16,7 @@ class MfaTest extends TestCase
     {
         $secret = $this->actingAs($user, 'sanctum')->postJson('/api/v1/auth/mfa/setup')
             ->assertOk()->json('data.secret');
-        $code = (new Google2FA())->getCurrentOtp($secret);
+        $code = (new Google2FA)->getCurrentOtp($secret);
         $codes = $this->actingAs($user, 'sanctum')->postJson('/api/v1/auth/mfa/confirm', ['code' => $code])
             ->assertOk()->json('data.recovery_codes');
 
@@ -48,7 +48,7 @@ class MfaTest extends TestCase
     {
         $user = User::factory()->create(['email' => 'ana@example.com']);
         [$secret] = $this->enableMfa($user);
-        $code = (new Google2FA())->getCurrentOtp($secret);
+        $code = (new Google2FA)->getCurrentOtp($secret);
 
         // O código usado na confirmação já foi consumido.
         $this->spa()->postJson('/api/v1/auth/login', ['email' => 'ana@example.com', 'password' => 'password', 'mfa_code' => $code])

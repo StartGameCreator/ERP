@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Identity\Services\SessionRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 use Tests\Concerns\FoundationHelpers;
 use Tests\TestCase;
 
@@ -82,7 +83,7 @@ class SessionsTest extends TestCase
     {
         $user = User::factory()->create(['email' => 'ana@example.com']);
         $this->openSession($user, str_repeat('g', 40));
-        $token = \Illuminate\Support\Facades\Password::createToken($user);
+        $token = Password::createToken($user);
 
         $this->postJson('/api/v1/auth/reset-password', [
             'token' => $token, 'email' => 'ana@example.com',

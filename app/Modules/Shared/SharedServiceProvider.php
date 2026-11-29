@@ -3,6 +3,8 @@
 namespace App\Modules\Shared;
 
 use Illuminate\Support\ServiceProvider;
+use PhpAmqpLib\Connection\AMQPLazyConnection;
+use VladimirYuldashev\LaravelQueueRabbitMQ\Queue\Jobs\RabbitMQJob;
 
 /**
  * Infraestrutura compartilhada: conexão RabbitMQ da fila e canais de log.
@@ -18,7 +20,7 @@ class SharedServiceProvider extends ServiceProvider
         config(['queue.connections.rabbitmq' => [
             'driver' => 'rabbitmq',
             'queue' => env('RABBITMQ_QUEUE', 'erp.default'),
-            'connection' => \PhpAmqpLib\Connection\AMQPLazyConnection::class,
+            'connection' => AMQPLazyConnection::class,
             'hosts' => [[
                 'host' => $rmq['host'] ?? '127.0.0.1',
                 'port' => $rmq['port'] ?? 5672,
@@ -35,7 +37,7 @@ class SharedServiceProvider extends ServiceProvider
                     'passphrase' => env('RABBITMQ_SSL_PASSPHRASE'),
                 ],
                 'queue' => [
-                    'job' => \VladimirYuldashev\LaravelQueueRabbitMQ\Queue\Jobs\RabbitMQJob::class,
+                    'job' => RabbitMQJob::class,
                 ],
             ],
             'worker' => env('RABBITMQ_WORKER', 'default'),

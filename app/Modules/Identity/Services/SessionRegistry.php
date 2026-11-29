@@ -88,6 +88,7 @@ class SessionRegistry
         foreach ($this->all($user) as $ref => $s) {
             if ($currentSid !== null && hash_equals($s['sid'], $currentSid)) {
                 $keep[$ref] = $s;
+
                 continue;
             }
             $this->destroy($s['sid']);

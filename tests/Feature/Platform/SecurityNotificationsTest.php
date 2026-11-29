@@ -42,7 +42,7 @@ class SecurityNotificationsTest extends TestCase
         Notification::fake();
         $user = User::factory()->create();
         $secret = $this->actingAs($user, 'sanctum')->postJson('/api/v1/auth/mfa/setup')->json('data.secret');
-        $codes = $this->actingAs($user, 'sanctum')->postJson('/api/v1/auth/mfa/confirm', ['code' => (new Google2FA())->getCurrentOtp($secret)])
+        $codes = $this->actingAs($user, 'sanctum')->postJson('/api/v1/auth/mfa/confirm', ['code' => (new Google2FA)->getCurrentOtp($secret)])
             ->assertOk()->json('data.recovery_codes');
         $this->actingAs($user, 'sanctum')->postJson('/api/v1/auth/mfa/disable', ['password' => 'password', 'code' => $codes[0]])->assertOk();
 

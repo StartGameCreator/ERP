@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password as Broker;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class PasswordController
 {
@@ -72,7 +73,7 @@ class PasswordController
         // Mantém só o dispositivo atual (se for token); revoga os demais.
         $current = $user->currentAccessToken();
         $user->tokens()
-            ->when($current instanceof \Laravel\Sanctum\PersonalAccessToken, fn ($q) => $q->where('id', '!=', $current->id))
+            ->when($current instanceof PersonalAccessToken, fn ($q) => $q->where('id', '!=', $current->id))
             ->delete();
 
         AuditService::record('auth.password_changed', $user, [], [], [], $user);
