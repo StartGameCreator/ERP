@@ -99,7 +99,7 @@ class PosService
     }
 
     /**
-     * @param  array{branch_id: string, cash_session_id?: ?string, customer_document?: ?string, customer_name?: ?string, discount_cents?: ?int,
+     * @param  array{branch_id: string, cash_session_id?: ?string, customer_id?: ?string, customer_document?: ?string, customer_name?: ?string, discount_cents?: ?int,
      *               document?: ?string, items: list<array{product_id: string, quantity: string, unit_price_cents?: ?int, discount_cents?: ?int}>,
      *               payments: list<array{payment_method_id: string, amount_cents: int}>}  $data
      * @return array{order: SalesOrder, change_cents: int, document: ?FiscalDocument, document_error: ?string}
@@ -119,7 +119,9 @@ class PosService
 
         $change = 0;
         $order = DB::transaction(function () use ($tenant, $branch, $data, $session, &$change) {
-            $customer = $this->customer($tenant, $branch, $data['customer_document'] ?? null, $data['customer_name'] ?? null);
+            // customer_id: cliente já cadastrado (ex.: o do agendamento); senão, pelo documento ou consumidor final.
+            $customer = isset($data['customer_id']) ? Person::query()->find($data['customer_id']) : null;
+            $customer ??= $this->customer($tenant, $branch, $data['customer_document'] ?? null, $data['customer_name'] ?? null);
             $order = $this->sales->saveDraft(null, [
                 'tenant_id' => $tenant->id, 'type' => 'order', 'channel' => 'pos', 'branch_id' => $branch->id, 'customer_id' => $customer->id,
                 'discount_cents' => (int) ($data['discount_cents'] ?? 0), 'items' => $data['items'],

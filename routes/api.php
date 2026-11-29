@@ -22,4 +22,5 @@ Route::prefix('v1')->group(function () {
     Route::group([], base_path('app/Modules/Pos/routes.php'));
     Route::group([], base_path('app/Modules/Payments/routes.php'));
     Route::group([], base_path('app/Modules/Food/routes.php'));
+    Route::group([], base_path('app/Modules/Agenda/routes.php'));
 });

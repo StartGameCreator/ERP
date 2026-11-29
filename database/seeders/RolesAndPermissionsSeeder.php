@@ -28,6 +28,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'fiscal' => ['fiscal.view' => 'Ver regime tributário e dados fiscais', 'fiscal.manage' => 'Definir regime tributário, regras fiscais e emissor', 'fiscal.issue' => 'Emitir, cancelar e corrigir notas fiscais'],
         'pos' => ['pos.sell' => 'Vender no PDV (frente de caixa)'],
         'cash' => ['cash.operate' => 'Abrir e fechar o caixa'],
+        'agenda' => ['agenda.book' => 'Agendar e atender (agenda)', 'agenda.manage' => 'Configurar profissionais, expediente e serviços da agenda'],
         'billing' => ['billing.view' => 'Ver a própria assinatura e faturas', 'billing.manage' => 'Vender planos, assinaturas e dar baixa em faturas'],
     ];
 
@@ -36,9 +37,9 @@ class RolesAndPermissionsSeeder extends Seeder
         'reseller_admin' => ['Administrador do revendedor', 'reseller',
             ['resellers.view', 'tenants.view', 'tenants.manage', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'brand.manage', 'billing.view', 'billing.manage']],
         'tenant_admin' => ['Administrador da empresa', 'tenant',
-            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage', 'finance.view', 'finance.manage', 'cash.operate', 'fiscal.view', 'fiscal.manage', 'fiscal.issue', 'pos.sell']],
-        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage', 'finance.view', 'finance.manage', 'cash.operate', 'fiscal.view', 'fiscal.issue', 'pos.sell']],
-        'employee' => ['Funcionário', 'tenant', ['branches.view', 'people.view', 'products.view', 'stock.view', 'sales.view', 'sales.manage', 'purchases.view', 'cash.operate', 'pos.sell']],
+            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage', 'finance.view', 'finance.manage', 'cash.operate', 'fiscal.view', 'fiscal.manage', 'fiscal.issue', 'pos.sell', 'agenda.book', 'agenda.manage']],
+        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage', 'finance.view', 'finance.manage', 'cash.operate', 'fiscal.view', 'fiscal.issue', 'pos.sell', 'agenda.book', 'agenda.manage']],
+        'employee' => ['Funcionário', 'tenant', ['branches.view', 'people.view', 'products.view', 'stock.view', 'sales.view', 'sales.manage', 'purchases.view', 'cash.operate', 'pos.sell', 'agenda.book']],
     ];
 
     public function run(): void

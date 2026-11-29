@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → **Fase 12 (Agenda: 12A ✔ em código)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -237,8 +237,19 @@ Decisão: docs/decisions/0023-food-restaurantes.md
 - [x] 11B Testes: 3 back-end + RLS de reservas e 2 front-end novos
 - [ ] Depois: iFood e marketplaces (credenciais do parceiro) · app do garçom dedicado · impressão na cozinha (agente local)
 
-## FASES 12–20 (Prompt Mestre) — todas [ ]
-11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
+## FASE 12 — Agenda [~] 12A PRONTA EM CÓDIGO
+Decisão: docs/decisions/0024-agenda.md
+- [x] 12A Profissionais por filial, expediente semanal com pausa (fuso da empresa), folgas e bloqueios
+- [x] 12A Serviços com duração; serviços por profissional com duração e preço próprios
+- [x] 12A Horários livres por intervalo; agendar/remarcar sem conflito (trava por profissional), encaixe fora do expediente
+- [x] 12A Situação: agendado → confirmado → chegou → em atendimento; cancelar (motivo) e não compareceu liberam o horário
+- [x] 12A Cobrança no caixa: um ou mais serviços do cliente viram venda do PDV; NFS-e opcional
+- [x] 12A Telas Agenda (colunas por profissional) e Configurar agenda; permissões agenda.book / agenda.manage
+- [x] 12A Testes: 9 back-end (inclui RLS) e 3 front-end
+- [ ] 12B Agendamento online pelo cliente (link público) · lembretes (e-mail, link de WhatsApp)
+
+## FASES 13–20 (Prompt Mestre) — todas [ ]
+13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim

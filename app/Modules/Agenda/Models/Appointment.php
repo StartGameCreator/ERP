@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Modules\Agenda\Models;
+
+use App\Modules\MasterData\Models\Product;
+use App\Modules\Tenants\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** Agendamento: cliente, serviço, profissional, horário, preço e situação; vira venda no atendimento. */
+class Appointment extends Model
+{
+    use BelongsToTenant, HasUuids;
+
+    protected $table = 'agenda_appointments';
+
+    protected $guarded = ['id'];
+
+    public const STATUSES = ['booked', 'confirmed', 'arrived', 'in_service', 'done', 'canceled', 'no_show'];
+
+    /** Situações que ocupam o horário do profissional. */
+    public const ACTIVE = ['booked', 'confirmed', 'arrived', 'in_service', 'done'];
+
+    protected function casts(): array
+    {
+        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'price_cents' => 'integer'];
+    }
+
+    public function professional(): BelongsTo
+    {
+        return $this->belongsTo(Professional::class, 'professional_id');
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class, 'product_id');
+    }
+}
