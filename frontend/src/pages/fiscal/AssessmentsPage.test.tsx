@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { assessmentHistory, closeAssessment, getAssessment, getMonthlyInputs, reopenAssessment, saveMonthlyInputs } from '../../features/fiscal/api'
+import { addLalur, assessmentHistory, closeAssessment, getAssessment, getMonthlyInputs, listLalur, reopenAssessment, saveMonthlyInputs } from '../../features/fiscal/api'
 import type { AssessmentItem, AssessmentPreview } from '../../features/fiscal/api'
 import { tenantUser } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/render'
@@ -10,6 +10,7 @@ import AssessmentsPage from './AssessmentsPage'
 vi.mock('../../features/fiscal/api', async (original) => ({
   ...(await original<typeof import('../../features/fiscal/api')>()),
   getAssessment: vi.fn(), closeAssessment: vi.fn(), reopenAssessment: vi.fn(), assessmentHistory: vi.fn(), getMonthlyInputs: vi.fn(), saveMonthlyInputs: vi.fn(),
+  listLalur: vi.fn(), addLalur: vi.fn(), deleteLalur: vi.fn(),
 }))
 
 const base = { errors: [], warnings: [], closed: null, legal_act: 'Lei', due_date: '2026-11-20' }
@@ -101,5 +102,25 @@ describe('apurações', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar valores' }))
 
     await waitFor(() => expect(vi.mocked(saveMonthlyInputs).mock.calls[0]?.[0]).toEqual([{ period: '2026-10', external_revenue_cents: 4_000_000, payroll_cents: 1_250_050, other_revenue_cents: 100_000 }]))
+  })
+
+  it('Lucro Real: LALUR/LACS do trimestre e lançamento de prejuízo', async () => {
+    const quarterly: AssessmentItem = {
+      ...base, kind: 'irpj_csll', label: 'IRPJ/CSLL (Lucro Real) — 3º trimestre de 2026', amount_cents: 2_011_000, due_date: '2026-10-30', guides: [],
+      details: { method: 'quarterly', irpj_result: { adjusted_cents: 11_500_000, compensated_cents: 3_450_000, taxable_cents: 8_050_000 }, csll_result: { adjusted_cents: 9_500_000, compensated_cents: 2_850_000, taxable_cents: 6_650_000 },
+        part_b_before: { irpj: 5_000_000, csll: 3_000_000 }, part_b_next: { irpj: 1_550_000, csll: 150_000 }, irpj_cents: 1_207_500, irpj_additional_cents: 205_000, csll_cents: 598_500 },
+    }
+    vi.mocked(getAssessment).mockResolvedValue(preview([quarterly], 'real'))
+    vi.mocked(listLalur).mockResolvedValue({ entries: [], kinds: { accounting_profit: 'Lucro (ou prejuízo) contábil antes do IR/CSLL', addition: 'Adição', exclusion: 'Exclusão', part_b_opening: 'Saldo inicial da parte B' } })
+    vi.mocked(addLalur).mockResolvedValue({ id: 'l1' })
+    const user = userEvent.setup()
+    renderWithProviders(<AssessmentsPage />, { user: manager })
+
+    expect(await screen.findByRole('table', { name: 'LALUR e LACS do trimestre' })).toHaveTextContent(/IRPJ \(LALUR\).*R\$\s115\.000,00.*R\$\s34\.500,00.*R\$\s80\.500,00/)
+    await user.type(await screen.findByLabelText('Descrição'), 'Prejuízo do mês')
+    await user.type(screen.getByLabelText('Valor (R$)'), '-10.000,00')
+    await user.click(screen.getByRole('button', { name: 'Lançar' }))
+
+    await waitFor(() => expect(vi.mocked(addLalur).mock.calls[0]?.[0]).toMatchObject({ kind: 'accounting_profit', applies_to: 'both', amount_cents: -1_000_000, description: 'Prejuízo do mês' }))
   })
 })

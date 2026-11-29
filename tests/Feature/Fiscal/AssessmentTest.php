@@ -127,11 +127,9 @@ class AssessmentTest extends FiscalTestCase
         $this->getJson('/api/v1/fiscal/assessments?period=2026-10')->assertOk()->assertJsonPath('data.assessments.0.errors', [])->assertJsonPath('data.assessments.0.amount_cents', 80_00 + 1_00);
     }
 
-    public function test_lucro_real_ainda_nao_e_mes_aberto_nao_fecha(): void
+    public function test_mes_em_aberto_nao_fecha(): void
     {
         $this->regime('real', ['irpj_period' => 'quarterly']);
-        $this->getJson('/api/v1/fiscal/assessments?period=2026-10')->assertStatus(422)
-            ->assertJsonValidationErrors(['period' => 'A apuração do Lucro Real chega na próxima parte da etapa 9.6 (9.6C).'], 'error.details');
 
         $this->postJson('/api/v1/fiscal/assessments/close', ['period' => '2026-11', 'kind' => 'icms'])
             ->assertStatus(422)->assertJsonValidationErrors(['period' => 'Só é possível fechar um mês encerrado.'], 'error.details');

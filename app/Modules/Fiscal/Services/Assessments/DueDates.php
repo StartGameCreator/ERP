@@ -31,6 +31,12 @@ final class DueDates
         return self::backward($quarterStart->copy()->addMonths(3)->endOfMonth()->startOfDay());
     }
 
+    /** Último dia útil do mês informado. */
+    public static function lastBusinessDay(Carbon $month): Carbon
+    {
+        return self::backward($month->copy()->endOfMonth()->startOfDay());
+    }
+
     public static function icms(Carbon $period, ?string $uf): Carbon
     {
         return self::forward($period->copy()->startOfMonth()->addMonth()->day(self::ICMS_DAY[$uf] ?? 10));

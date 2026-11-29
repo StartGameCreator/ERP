@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
  * − saldo credor do mês anterior. Se negativo, vira saldo credor para o mês seguinte.
  * À parte, sem compensar com créditos: FCP próprio; ICMS-ST e FCP-ST retidos (por UF de destino); DIFAL e FCP do
  * destino pagos pelo remetente (por UF de destino, via GNRE quando for outro estado).
- * CIAP (crédito do ativo em 48 parcelas) e IPI entram com o Lucro Real (9.6C).
+ * CIAP: ICMS de cada bem do ativo imobilizado (entrada com tipo SPED 08) em 48 parcelas mensais desde o mês da entrada,
+ * × coeficiente do mês (saídas tributadas ÷ saídas totais) — LC 87/1996, art. 20, §5º.
  */
 final class IcmsAssessment
 {
@@ -58,7 +59,8 @@ final class IcmsAssessment
             ->where('period', $period->copy()->subMonth()->startOfMonth()->toDateString())->value('result');
         $previousBalance = (int) (json_decode((string) $previous, true)['details']['credit_balance_next_cents'] ?? 0);
 
-        $credits = (int) $inbound + $returnsCredit;
+        $ciap = self::ciap($tenantId, $branch->id, $period);
+        $credits = (int) $inbound + $returnsCredit + $ciap['credit_cents'];
         $own = $debits - $credits - $previousBalance;
         $due = DueDates::icms($period, $uf)->toDateString();
         $guides = [];
@@ -79,15 +81,47 @@ final class IcmsAssessment
             $warnings[] = 'ST e DIFAL para outro estado são recolhidos por GNRE, em regra a cada operação (antes da saída), salvo inscrição no estado de destino. Os valores aqui são o total do mês para conferência.';
         }
 
+        if ($ciap['installments_cents'] > 0 && $ciap['total_outputs_cents'] === 0) {
+            $warnings[] = 'Há parcelas do CIAP, mas nenhuma saída no mês: coeficiente zero, sem crédito do ativo neste mês.';
+        }
+
         return [
             'kind' => 'icms', 'label' => "ICMS — {$branch->name} ({$uf})", 'branch' => ['id' => $branch->id, 'name' => $branch->name, 'uf' => $uf],
             'amount_cents' => array_sum(array_column($guides, 'amount_cents')), 'due_date' => $due, 'guides' => $guides, 'errors' => [], 'warnings' => $warnings,
             'details' => [
                 'debits_cents' => $debits, 'inbound_credits_cents' => (int) $inbound, 'returns_credits_cents' => $returnsCredit,
-                'previous_balance_cents' => $previousBalance, 'own_due_cents' => max(0, $own), 'credit_balance_next_cents' => max(0, -$own),
+                'previous_balance_cents' => $previousBalance, 'ciap' => $ciap, 'ciap_credits_cents' => $ciap['credit_cents'], 'own_due_cents' => max(0, $own), 'credit_balance_next_cents' => max(0, -$own),
                 'fcp_cents' => $fcp, 'st_by_uf' => $st, 'difal_by_uf' => $difal,
             ],
             'legal_act' => 'LC 87/1996, arts. 19 a 26 (não cumulatividade); RCTE-GO / RICMS-DF (prazos a conferir)',
         ];
+    }
+
+    /**
+     * Parcela do CIAP do mês: soma de 1/48 do ICMS de cada bem que entrou nos últimos 48 meses (incluindo este)
+     * × saídas tributadas ÷ saídas totais do estabelecimento no mês.
+     *
+     * @return array{assets: int, installments_cents: int, taxed_outputs_cents: int, total_outputs_cents: int, coefficient: string, credit_cents: int}
+     */
+    public static function ciap(string $tenantId, string $branchId, Carbon $period): array
+    {
+        $first = $period->copy()->startOfMonth()->subMonths(47);
+        $assets = DB::table('inbound_document_items as i')->join('inbound_documents as d', 'd.id', '=', 'i.inbound_document_id')
+            ->where('d.tenant_id', $tenantId)->where('d.branch_id', $branchId)->where('d.status', 'received')
+            ->whereBetween('d.received_at', [$first, $period->copy()->endOfMonth()])
+            ->whereRaw("coalesce((i.credits->>'icms_ciap')::bigint, 0) > 0")
+            ->selectRaw("(i.credits->>'icms_ciap')::bigint as icms")->pluck('icms');
+        $installments = (int) round($assets->sum(fn ($icms) => (int) $icms / 48));
+        $outputs = DB::table('sales_order_items as i')->join('sales_orders as o', 'o.id', '=', 'i.sales_order_id')
+            ->where('o.tenant_id', $tenantId)->where('o.branch_id', $branchId)->where('o.status', 'invoiced')
+            ->whereBetween('o.invoiced_at', [$period->copy()->startOfMonth(), $period->copy()->endOfMonth()])
+            ->selectRaw("sum(i.total_cents - i.order_discount_cents) as total, sum(case when exists (select 1 from document_taxes t where t.item_id = i.id and t.tax = 'icms' and t.amount_cents > 0) then i.total_cents - i.order_discount_cents else 0 end) as taxed")
+            ->first();
+        $total = (int) ($outputs->total ?? 0);
+        $taxed = (int) ($outputs->taxed ?? 0);
+        $coefficient = $total > 0 ? bcdiv((string) $taxed, (string) $total, 6) : '0';
+
+        return ['assets' => $assets->count(), 'installments_cents' => $installments, 'taxed_outputs_cents' => $taxed, 'total_outputs_cents' => $total,
+            'coefficient' => $coefficient, 'credit_cents' => (int) round($installments * (float) $coefficient)];
     }
 }

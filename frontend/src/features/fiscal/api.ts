@@ -270,7 +270,7 @@ export const receiveInbound = (id: string, acceptDivergences: boolean) => data<I
 export const discardInbound = (id: string) => data<InboundDetail>({ method: 'POST', url: `/fiscal/inbound/${id}/discard` })
 
 // ---------------------------------------------------------------- Apurações (Fase 9.6: Simples, MEI, Presumido)
-export type AssessmentKind = 'simples' | 'mei' | 'icms' | 'pis_cofins' | 'irpj_csll'
+export type AssessmentKind = 'simples' | 'mei' | 'icms' | 'ipi' | 'pis_cofins' | 'irpj_csll' | 'irpj_csll_estimate'
 export interface SimplesAnnexLine { annex: string; annex_name: string; bracket: number; nominal_rate: string; deduction_cents: number; effective_rate: string; revenue_cents: number; st_substituted_cents: number; das_cents: number }
 export interface Guide { code: string; label: string; amount_cents: number; due_date: string }
 export interface AssessmentItem {
@@ -299,3 +299,10 @@ export const saveMonthlyInputs = (months: MonthlyInput[]) => data<MonthlyInput[]
 export interface FiscalParameter { id: number; key: string; valid_from: string; value: number; legal_act: string | null }
 export const listParameters = () => data<{ keys: Record<string, string>; values: FiscalParameter[] }>({ method: 'GET', url: '/fiscal/parameters' })
 export const saveParameter = (input: { key: string; valid_from: string; value: number; legal_act: string }) => data<{ keys: Record<string, string>; values: FiscalParameter[] }>({ method: 'POST', url: '/fiscal/parameters', data: input })
+
+// LALUR/LACS (Lucro Real)
+export type LalurKind = 'accounting_profit' | 'addition' | 'exclusion' | 'part_b_opening'
+export interface LalurEntry { id: string; period: string; kind: LalurKind; applies_to: 'irpj' | 'csll' | 'both'; description: string; amount_cents: number; legal_basis: string | null }
+export const listLalur = (from: string, to: string) => data<{ entries: LalurEntry[]; kinds: Record<LalurKind, string> }>({ method: 'GET', url: '/fiscal/assessments/lalur', params: { from, to } })
+export const addLalur = (input: Omit<LalurEntry, 'id'>) => data<{ id: string }>({ method: 'POST', url: '/fiscal/assessments/lalur', data: input })
+export const deleteLalur = (id: string) => data<null>({ method: 'DELETE', url: `/fiscal/assessments/lalur/${id}` })

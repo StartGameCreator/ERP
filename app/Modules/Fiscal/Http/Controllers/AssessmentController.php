@@ -37,7 +37,7 @@ class AssessmentController
     {
         $data = $request->validate([
             'period' => ['required', 'date_format:Y-m'],
-            'kind' => ['required', 'in:simples,mei,icms,pis_cofins,irpj_csll'],
+            'kind' => ['required', 'in:simples,mei,icms,ipi,pis_cofins,irpj_csll,irpj_csll_estimate'],
             'branch_id' => ['nullable', 'uuid'],
         ]);
 

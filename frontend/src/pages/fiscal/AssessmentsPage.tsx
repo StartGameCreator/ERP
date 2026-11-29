@@ -10,6 +10,7 @@ import { Section } from '../../components/ui/Section'
 import { ErrorState, LoadingState } from '../../components/ui/States'
 import { assessmentHistory, closeAssessment, getAssessment, getMonthlyInputs, reopenAssessment, saveMonthlyInputs } from '../../features/fiscal/api'
 import type { AssessmentItem, MonthlyInput, SimplesAnnexLine } from '../../features/fiscal/api'
+import { LalurSection } from '../../features/fiscal/LalurSection'
 import { toApiError } from '../../lib/api'
 import { centsToField, formatCents, parseMoney } from '../../lib/money'
 import { can } from '../../lib/permissions'
@@ -81,12 +82,58 @@ function Details({ a }: { a: AssessmentItem }) {
   }
   if (a.kind === 'icms') {
     return <Facts items={[
-      ['Débitos (vendas)', money(d.debits_cents)], ['Créditos (entradas)', money(d.inbound_credits_cents)], ['Estorno de devoluções', money(d.returns_credits_cents)],
+      ['Débitos (vendas)', money(d.debits_cents)], ['Créditos (entradas)', money(d.inbound_credits_cents)], ['Estorno de devoluções', money(d.returns_credits_cents)], ['CIAP (ativo)', money(d.ciap_credits_cents)],
       ['Saldo credor anterior', money(d.previous_balance_cents)], ['ICMS próprio a pagar', money(d.own_due_cents)], ['Saldo credor para o próximo mês', money(d.credit_balance_next_cents)], ['FCP', money(d.fcp_cents)],
     ]} />
   }
+  if (a.kind === 'pis_cofins' && d.regime === 'non_cumulative') {
+    const line = (tax: 'pis' | 'cofins') => d[tax] as Record<string, number>
+    return (
+      <table className="w-full text-left text-sm">
+        <caption className="sr-only">PIS e COFINS não cumulativos</caption>
+        <thead className="text-xs text-muted"><tr><th scope="col" /><th scope="col">Débitos</th><th scope="col">Créditos aproveitados</th><th scope="col">Devoluções</th><th scope="col">Saldo anterior</th><th scope="col">A pagar</th><th scope="col">Saldo para o próximo mês</th></tr></thead>
+        <tbody>
+          {(['pis', 'cofins'] as const).map((t) => (
+            <tr key={t} className="border-t border-line">
+              <th scope="row">{t.toUpperCase()}</th><td>{money(line(t).debits_cents)}</td><td>{money(line(t).usable_credits_cents)}</td><td>{money(line(t).returns_credits_cents)}</td>
+              <td>{money(line(t).previous_balance_cents)}</td><td className="font-medium">{money(line(t).due_cents)}</td><td>{money(line(t).credit_balance_next_cents)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
   if (a.kind === 'pis_cofins') {
     return <Facts items={[['Receita bruta do mês', money(d.revenue_cents)], ['Base (sem ICMS, se Tema 69)', money(d.base_cents)], ['PIS', money(d.pis_cents)], ['COFINS', money(d.cofins_cents)]]} />
+  }
+  if (a.kind === 'ipi') {
+    return <Facts items={[['Débitos (saídas)', money(d.debits_cents)], ['Créditos (entradas)', money(d.credits_cents)], ['Devoluções', money(d.returns_credits_cents)], ['Saldo anterior', money(d.previous_balance_cents)], ['Saldo para o próximo mês', money(d.credit_balance_next_cents)]]} />
+  }
+  if (a.kind === 'irpj_csll_estimate') {
+    const r = (d.revenue_estimate ?? {}) as Record<string, number>
+    const adj = d.annual_adjustment as Record<string, number | string> | undefined
+    return <Facts items={[
+      ['Método', d.method === 'balance' ? 'Balancete de suspensão/redução' : 'Receita bruta'],
+      ['Estimativa pela receita (IRPJ + adicional / CSLL)', `${money(r.irpj_cents + r.irpj_additional_cents)} / ${money(r.csll_cents)}`],
+      ['IRPJ do mês', money(d.irpj_due_cents)], ['CSLL do mês', money(d.csll_due_cents)],
+      ...(adj ? [['Ajuste anual (prévia) IRPJ / CSLL', `${money(adj.irpj_cents)} / ${money(adj.csll_cents)}`, `vence ${date(String(adj.due_date))}`] as [string, string, string]] : []),
+    ]} />
+  }
+  if (d.method === 'quarterly') {
+    const ir = d.irpj_result as Record<string, number>
+    const cs = d.csll_result as Record<string, number>
+    const before = d.part_b_before as Record<string, number>
+    const next = d.part_b_next as Record<string, number>
+    return (
+      <table className="w-full text-left text-sm">
+        <caption className="sr-only">LALUR e LACS do trimestre</caption>
+        <thead className="text-xs text-muted"><tr><th scope="col" /><th scope="col">Lucro ajustado</th><th scope="col">Parte B antes</th><th scope="col">Compensado (até 30%)</th><th scope="col">Base tributável</th><th scope="col">Imposto</th><th scope="col">Parte B depois</th></tr></thead>
+        <tbody>
+          <tr className="border-t border-line"><th scope="row">IRPJ (LALUR)</th><td>{money(ir.adjusted_cents)}</td><td>{money(before.irpj)}</td><td>{money(ir.compensated_cents)}</td><td>{money(ir.taxable_cents)}</td><td>{money(d.irpj_cents)} + {money(d.irpj_additional_cents)}</td><td>{money(next.irpj)}</td></tr>
+          <tr className="border-t border-line"><th scope="row">CSLL (LACS)</th><td>{money(cs.adjusted_cents)}</td><td>{money(before.csll)}</td><td>{money(cs.compensated_cents)}</td><td>{money(cs.taxable_cents)}</td><td>{money(d.csll_cents)}</td><td>{money(next.csll)}</td></tr>
+        </tbody>
+      </table>
+    )
   }
   const p = (d.presumption ?? {}) as Record<string, string>
   return <Facts items={[
@@ -195,6 +242,7 @@ export default function AssessmentsPage() {
         {preview.data?.assessments.map((a) => (
           <AssessmentCard key={`${a.kind}-${a.branch?.id ?? ''}`} a={a} period={period} canManage={canManage} onReopen={setReopening} />
         ))}
+        {preview.data?.regime === 'real' && <LalurSection key={period.slice(0, 4)} period={period} canManage={canManage} />}
         <Section title="Valores informados por mês" description="Receita de meses antes de usar o sistema (RBT12 do Simples), folha de salários (fator &quot;r&quot;) e outras receitas — financeiras, aluguéis, ganhos — que entram 100% no IRPJ/CSLL do Presumido.">
           <MonthlyInputs canManage={canManage} />
         </Section>

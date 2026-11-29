@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3, 9.4A, 9.5, 9.6A e 9.6B ✔ em código; GO e DF primeiro)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3, 9.4A, 9.5 e 9.6 ✔ em código; GO e DF primeiro)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -135,8 +135,8 @@ Decisão: docs/decisions/0009-financeiro.md (escopo definido com o usuário em 2
 - [x] Testes: 34 back-end e 13 front-end novos (294 e 151 no total)
 - [ ] Boleto/Pix/cartão integrados (→ Fase 10) · DRE e centros de custo
 
-## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 a 9.3, 9.4A, 9.5, 9.6A e 9.6B prontas em código · UFs iniciais: GO e DF
-Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 0011 (9.2 motor de regras) 0012 (9.3 cálculo) 0013 (9.4 documentos), 0015 (9.5 entradas) 0016 (9.6A Simples/MEI) e 0017 (9.6B Presumido/ICMS) em docs/decisions
+## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 a 9.3, 9.4A, 9.5 e 9.6 prontas em código · UFs iniciais: GO e DF
+Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 0011 (9.2 motor de regras) 0012 (9.3 cálculo) 0013 (9.4 documentos), 0015 (9.5 entradas) 0016 (9.6A Simples/MEI) 0017 (9.6B Presumido/ICMS) e 0018 (9.6C Lucro Real) em docs/decisions
 - [x] 9.1 Tabelas oficiais com vigência e fonte: NCM (Siscomex), municípios (IBGE), CFOP, CST/CSOSN, ICMS interestadual 4/7/12%, interna GO 19% e DF 20% (a validar)
 - [x] 9.1 Comando erp:fiscal:reference (semeadura + importações com registro de versão)
 - [x] 9.1 Regime tributário com histórico (MEI, Simples, Presumido, Real) e CRT/PIS-COFINS/IRPJ derivados; tela "Regime tributário"
@@ -178,7 +178,13 @@ Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 00
 - [x] 9.6B Uma guia por código no contas a pagar; IRPJ/CSLL fechado trava o trimestre; tela com um cartão por apuração
 - [x] 9.6B Testes: 5 back-end novos (e 9.6A adaptados) e 2 front-end novos
 - [ ] 9.6B Contador conferir prazos do ICMS em GO/DF e presunções · regime de caixa · quotas do IRPJ/CSLL
-- [ ] 9.6C Lucro Real (ICMS/IPI com CIAP, PIS/COFINS não cumulativo, IRPJ/CSLL com LALUR/LACS) · [ ] 9.7 SPED
+- [x] 9.6C CIAP no ICMS (1/48 × coeficiente de saídas tributadas) e IPI por filial com saldo credor
+- [x] 9.6C PIS/COFINS não cumulativo: débitos, créditos das entradas e devoluções, rateio, saldo credor (DARF 6912/5856)
+- [x] 9.6C LALUR/LACS (lucro, adições, exclusões, parte B) com compensação de 30%; IRPJ/CSLL trimestral (DARF 0220/6012)
+- [x] 9.6C Estimativa mensal por receita (DARF 2362/2484) e por balancete de suspensão/redução; prévia do ajuste anual
+- [x] 9.6C Testes: 7 back-end e 1 front-end novos
+- [ ] 9.6C Contador conferir códigos/prazos e o rateio de créditos · contabilidade completa · parte B de diferenças temporárias
+- [ ] 9.7 SPED
 
 ## PDV (antecipado a pedido do usuário) [~] PRIMEIRA VERSÃO ONLINE PRONTA EM CÓDIGO
 Decisão: docs/decisions/0014-pdv-frente-de-caixa.md

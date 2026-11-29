@@ -7,6 +7,7 @@ use App\Modules\Finance\Models\Title;
 use App\Modules\Finance\Services\FinanceDefaults;
 use App\Modules\Finance\Services\TitleService;
 use App\Modules\Fiscal\Services\Assessments\IcmsAssessment;
+use App\Modules\Fiscal\Services\Assessments\IpiAssessment;
 use App\Modules\Fiscal\Services\Assessments\IrpjCsllAssessment;
 use App\Modules\Fiscal\Services\Assessments\PisCofinsAssessment;
 use App\Modules\Fiscal\Services\Assessments\SimplesAssessment;
@@ -23,7 +24,7 @@ use Illuminate\Validation\ValidationException;
  *
  * Cada regime gera, para um mês, uma lista de apurações:
  *   Simples → DAS · MEI → DAS-MEI · Presumido → ICMS por filial, PIS/COFINS cumulativo e, no mês que fecha o trimestre,
- *   IRPJ/CSLL · Real → 9.6C.
+ *   IRPJ/CSLL · Real → ICMS e IPI por filial, PIS/COFINS não cumulativo e IRPJ/CSLL (trimestral ou estimativa mensal).
  * Prévia: calculada na hora (nada gravado). Fechar (uma apuração por vez): grava o resultado com a memória de cálculo,
  * gera um título a pagar por guia e trava o mês. Reabrir: motivo obrigatório, guia não paga, auditoria.
  */
@@ -43,7 +44,7 @@ class AssessmentService
             'simples' => [SimplesAssessment::simples($tenant, $period, $profile->simples_annexes ?? [])],
             'mei' => [SimplesAssessment::mei($tenant, $period)],
             'presumido' => $this->presumido($tenant, $period),
-            default => throw ValidationException::withMessages(['period' => 'A apuração do Lucro Real chega na próxima parte da etapa 9.6 (9.6C).']),
+            default => $this->real($tenant, $period, $profile->irpj_period, $profile->estimate_method),
         };
 
         return [
@@ -147,6 +148,31 @@ class AssessmentService
         return $items;
     }
 
+    /**
+     * Lucro Real: ICMS e IPI por filial, PIS/COFINS não cumulativo e IRPJ/CSLL (trimestral ou estimativa mensal).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function real(Tenant $tenant, Carbon $period, string $irpjPeriod, ?string $estimateMethod): array
+    {
+        $items = [];
+        $branches = Branch::query()->where('tenant_id', $tenant->id)->whereNotNull('uf')->orderByDesc('is_headquarters')->orderBy('name')->get();
+        foreach ($branches as $branch) {
+            $items[] = IcmsAssessment::compute($tenant->id, $branch, $period);
+            if (($ipi = IpiAssessment::compute($tenant->id, $branch, $period)) !== null) {
+                $items[] = $ipi;
+            }
+        }
+        $items[] = PisCofinsAssessment::nonCumulative($tenant->id, $period);
+        if ($irpjPeriod === 'annual_estimate') {
+            $items[] = IrpjCsllAssessment::realEstimate($tenant, $period, $estimateMethod ?? 'revenue');
+        } elseif (IrpjCsllAssessment::isQuarterEnd($period)) {
+            $items[] = IrpjCsllAssessment::realQuarterly($tenant, $period);
+        }
+
+        return $items;
+    }
+
     /** IRPJ/CSLL é guardado pelo 1º mês do trimestre; os demais, pelo mês. */
     private static function storedPeriod(array $item, Carbon $period): string
     {
@@ -168,7 +194,8 @@ class AssessmentService
         return match ($item['kind']) {
             'simples' => 'DAS Simples Nacional '.$period->format('m/Y'),
             'mei' => 'DAS-MEI '.$period->format('m/Y'),
-            'irpj_csll' => "{$guide['label']} — ".str_replace('IRPJ/CSLL — ', '', $item['label']),
+            'irpj_csll' => "{$guide['label']} — ".preg_replace('/^IRPJ\/CSLL( \(Lucro Real\))? — /', '', $item['label']),
+            'irpj_csll_estimate' => "{$guide['label']} ".$period->format('m/Y'),
             default => "{$guide['label']} ".$period->format('m/Y').(isset($item['branch']) ? " — {$item['branch']['name']}" : ''),
         };
     }

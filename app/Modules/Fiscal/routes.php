@@ -6,6 +6,7 @@ use App\Modules\Fiscal\Http\Controllers\FiscalDocumentController;
 use App\Modules\Fiscal\Http\Controllers\FiscalProfileController;
 use App\Modules\Fiscal\Http\Controllers\FiscalSettingsController;
 use App\Modules\Fiscal\Http\Controllers\InboundController;
+use App\Modules\Fiscal\Http\Controllers\LalurController;
 use App\Modules\Fiscal\Http\Controllers\OperationController;
 use App\Modules\Fiscal\Http\Controllers\ParameterController;
 use App\Modules\Fiscal\Http\Controllers\ReferenceController;
@@ -95,6 +96,11 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:fiscal'])->prefix('fiscal/a
     Route::post('{id}/reopen', [AssessmentController::class, 'reopen'])->whereUuid('id')->middleware($manage);
     Route::get('inputs', [AssessmentController::class, 'inputs'])->middleware($view);
     Route::put('inputs', [AssessmentController::class, 'saveInputs'])->middleware($manage);
+
+    // LALUR/LACS (Lucro Real).
+    Route::get('lalur', [LalurController::class, 'index'])->middleware($view);
+    Route::post('lalur', [LalurController::class, 'store'])->middleware($manage);
+    Route::delete('lalur/{id}', [LalurController::class, 'destroy'])->whereUuid('id')->middleware($manage);
 });
 
 // Parâmetros fiscais com vigência, mantidos pela plataforma (salário mínimo…).
