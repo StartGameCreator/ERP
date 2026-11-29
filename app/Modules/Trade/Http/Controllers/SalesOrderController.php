@@ -131,7 +131,7 @@ class SalesOrderController
             'subtotal_cents' => $o->subtotal_cents, 'discount_cents' => $o->discount_cents, 'notes' => $o->notes,
             'fiscal' => [
                 'operation_id' => $o->fiscal_operation_id, 'status' => $o->fiscal_status, 'messages' => $o->fiscal_messages,
-                'totals' => $o->tax_totals, 'taxes_added_cents' => $o->taxes_added_cents, 'frozen_at' => $o->taxes_frozen_at?->toIso8601String(),
+                'totals' => $o->tax_totals, 'taxes_added_cents' => $o->taxes_added_cents, 'withheld_cents' => (int) $o->withheld_cents, 'frozen_at' => $o->taxes_frozen_at?->toIso8601String(),
             ],
             'confirmed_at' => $o->confirmed_at?->toIso8601String(), 'invoiced_at' => $o->invoiced_at?->toIso8601String(), 'canceled_at' => $o->canceled_at?->toIso8601String(),
             'items' => $o->items->map(fn ($i) => [
@@ -139,6 +139,7 @@ class SalesOrderController
                 'unit_price_cents' => $i->unit_price_cents, 'discount_cents' => $i->discount_cents, 'total_cents' => $i->total_cents,
                 'returned_quantity' => $returned[$i->product_id] ?? '0.000',
                 'cfop' => $i->cfop, 'order_discount_cents' => $i->order_discount_cents, 'taxes_added_cents' => $i->taxes_added_cents,
+                'is_service' => $i->product?->type === 'service',
                 'tax_steps' => $i->tax_memory['steps'] ?? [],
                 'taxes' => ($taxes[$i->id] ?? collect())->map(fn ($t) => ['tax' => $t->tax, 'code' => $t->code, 'base_cents' => (int) $t->base_cents, 'rate' => $t->rate, 'amount_cents' => (int) $t->amount_cents])->values()->all(),
             ])->all(),

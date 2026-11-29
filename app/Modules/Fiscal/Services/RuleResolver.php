@@ -27,6 +27,11 @@ class RuleResolver
 
     private const NCM_DIGIT = 2048;      // por dígito do prefixo de NCM (2 a 8 dígitos → 4.096 a 16.384)
 
+    /** ISS: item da LC 116 vence município, que vence qualquer condição de mercadoria. */
+    private const MUNICIPALITY = 1 << 15;
+
+    private const SERVICE_CODE = 1 << 16;
+
     private const PRODUCT = 1 << 20;
 
     /**
@@ -85,6 +90,12 @@ class RuleResolver
         }
         if ($rule->ncm_prefix !== null) {
             $score += strlen($rule->ncm_prefix) * self::NCM_DIGIT;
+        }
+        if ($rule->municipality !== null) {
+            $score += self::MUNICIPALITY;
+        }
+        if ($rule->service_code !== null) {
+            $score += self::SERVICE_CODE;
         }
         if ($rule->product_id !== null) {
             $score += self::PRODUCT;

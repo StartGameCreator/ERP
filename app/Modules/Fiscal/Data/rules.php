@@ -109,6 +109,17 @@ return [
             'legal_act' => 'Lei 10.637/2002, art. 3º, VIII; Lei 10.833/2003, art. 3º, VIII (bens devolvidos)'],
     ],
 
+    // ------------------------------------------------------------------ ISS (Fase 9.4C) por município de incidência
+    // Alíquota geral do município (LC 116/2003: mínimo 2%, máximo 5%). Alíquotas por item da LC 116, benefícios e a
+    // retenção pelo tomador (lei municipal) entram como regras da empresa ou novas regras com item/município.
+    // No Simples/MEI o ISS vai no DAS: a alíquota daqui só é usada quando o tomador retém (informe a efetiva do Simples).
+    'iss' => [
+        ['key' => 'goiania', 'name' => 'ISS Goiânia — alíquota geral', 'municipality' => '5208707', 'result' => ['rate' => '5.00', 'taxation' => '1', 'withholding' => 'never'],
+            'legal_act' => 'LC 116/2003, arts. 1º, 3º e 8º; Código Tributário Municipal de Goiânia (alíquotas por item a conferir)'],
+        ['key' => 'brasilia', 'name' => 'ISS Distrito Federal — alíquota geral', 'municipality' => '5300108', 'result' => ['rate' => '5.00', 'taxation' => '1', 'withholding' => 'never'],
+            'legal_act' => 'LC 116/2003; Lei Complementar DF 4/1994 e Decreto DF 25.508/2005 (RISS) — alíquotas por item a conferir'],
+    ],
+
     // ------------------------------------------------------------------ CBS/IBS — ano-teste 2026
     // Destaque informativo (CBS 0,9% e IBS 0,1%), compensável com PIS/COFINS; só regime normal.
     // As alíquotas de 2027 em diante entram como novas regras com vigência quando forem publicadas.

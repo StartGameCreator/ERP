@@ -8,7 +8,7 @@ import { SelectField, TextField } from '../../components/ui/FormField'
 import { Modal } from '../../components/ui/Modal'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
-import { cancelDocument, consultDocument, correctDocument, listDocuments, listNumberGaps, openDocumentFile, STATUS_TONE, transmitDocument, voidNumbers } from '../../features/fiscal/api'
+import { cancelDocument, cancelServiceDocument, consultDocument, correctDocument, listDocuments, listNumberGaps, modelLabel, openDocumentFile, STATUS_TONE, transmitDocument, voidNumbers } from '../../features/fiscal/api'
 import type { FiscalDocumentRow, NumberGap } from '../../features/fiscal/api'
 import { toApiError } from '../../lib/api'
 import { formatCents } from '../../lib/money'
@@ -42,16 +42,16 @@ function DocumentActions({ d, canIssue }: { d: FiscalDocumentRow; canIssue: bool
   const refresh = () => void client.invalidateQueries({ queryKey: ['fiscal', 'documents'] })
   const transmit = useMutation({ mutationFn: () => transmitDocument(d.id), onSuccess: (r) => { refresh(); toast.success(r.status_label) }, onError: fail('Não foi possível enviar') })
   const consult = useMutation({ mutationFn: () => consultDocument(d.id), onSuccess: (r) => { refresh(); toast.success(r.status_label) }, onError: fail('Não foi possível consultar') })
-  const cancel = useMutation({ mutationFn: (text: string) => cancelDocument(d.id, text), onSuccess: () => { setDialog(null); refresh(); toast.success('Nota cancelada', 'A venda continua faturada: cancele ou devolva o pedido se for o caso.') }, onError: fail('Cancelamento não feito') })
+  const cancel = useMutation({ mutationFn: (text: string) => (d.model === 99 ? cancelServiceDocument(d.id, '1', text) : cancelDocument(d.id, text)), onSuccess: () => { setDialog(null); refresh(); toast.success('Nota cancelada', 'A venda continua faturada: cancele ou devolva o pedido se for o caso.') }, onError: fail('Cancelamento não feito') })
   const correct = useMutation({ mutationFn: (text: string) => correctDocument(d.id, text), onSuccess: (r) => { setDialog(null); refresh(); toast.success(`Carta de correção nº ${r.sequence} registrada`) }, onError: fail('Carta de correção não registrada') })
   if (!canIssue) return null
   return (
     <>
       {PENDING.includes(d.status) && <Button size="sm" variant="primary" aria-label={`Enviar agora a nota ${d.number}`} loading={transmit.isPending} onClick={() => transmit.mutate()}>Enviar agora</Button>}
-      {d.status !== 'authorized' && d.status !== 'canceled' && <Button size="sm" aria-label={`Consultar na SEFAZ a nota ${d.number}`} loading={consult.isPending} onClick={() => consult.mutate()}>Consultar</Button>}
+      {d.status !== 'authorized' && d.status !== 'canceled' && d.model !== 99 && <Button size="sm" aria-label={`Consultar na SEFAZ a nota ${d.number}`} loading={consult.isPending} onClick={() => consult.mutate()}>Consultar</Button>}
       {d.status === 'authorized' && <Button size="sm" variant="danger" aria-label={`Cancelar a nota ${d.number}`} title={d.cancel_until ? `Prazo: até ${new Date(d.cancel_until).toLocaleString('pt-BR')}` : undefined} onClick={() => setDialog('cancel')}>Cancelar</Button>}
       {d.status === 'authorized' && d.model === 55 && <Button size="sm" aria-label={`Carta de correção da nota ${d.number}`} onClick={() => setDialog('correction')}>CC-e</Button>}
-      {dialog === 'cancel' && <EventDialog title={`Cancelar ${d.model === 65 ? 'NFC-e' : 'NF-e'} ${d.number}`} label="Justificativa" confirm="Cancelar nota" pending={cancel.isPending} onClose={() => setDialog(null)} onSubmit={(t) => cancel.mutate(t)} />}
+      {dialog === 'cancel' && <EventDialog title={`Cancelar ${modelLabel(d.model)} ${d.number}`} label="Justificativa" confirm="Cancelar nota" pending={cancel.isPending} onClose={() => setDialog(null)} onSubmit={(t) => cancel.mutate(t)} />}
       {dialog === 'correction' && <EventDialog title={`Carta de correção da NF-e ${d.number}`} label="Correção (não pode mudar valores, impostos, destinatário nem data)" confirm="Registrar correção" pending={correct.isPending} onClose={() => setDialog(null)} onSubmit={(t) => correct.mutate(t)} />}
     </>
   )
@@ -105,7 +105,7 @@ export default function FiscalDocumentsPage() {
   const docs = useQuery({ queryKey: ['fiscal', 'documents', status, model, page], queryFn: () => listDocuments({ status: status || undefined, model: model ? Number(model) : undefined, page }) })
 
   const columns: Column<FiscalDocumentRow>[] = [
-    { key: 'number', header: 'Nota', render: (d) => <span className="font-medium">{d.model === 65 ? 'NFC-e' : 'NF-e'} {d.number} <span className="text-xs text-muted">série {d.series}</span></span> },
+    { key: 'number', header: 'Nota', render: (d) => <span className="font-medium">{modelLabel(d.model)} {d.number} <span className="text-xs text-muted">série {d.series}</span></span> },
     { key: 'recipient', header: 'Destinatário', render: (d) => d.recipient_name ?? 'Consumidor não identificado' },
     { key: 'total', header: 'Total', render: (d) => formatCents(d.total_cents) },
     { key: 'issued', header: 'Emissão', render: (d) => (d.issued_at ? new Date(d.issued_at).toLocaleString('pt-BR') : '—') },
@@ -127,7 +127,7 @@ export default function FiscalDocumentsPage() {
         <span className="flex flex-wrap gap-2">
           <DocumentActions d={d} canIssue={canIssue} />
           <Button size="sm" aria-label={`XML da nota ${d.number}`} onClick={() => void open(d, 'xml')}>XML</Button>
-          <Button size="sm" aria-label={`${d.model === 65 ? 'DANFCE' : 'DANFE'} da nota ${d.number}`} onClick={() => void open(d, 'danfe')}>{d.model === 65 ? 'DANFCE' : 'DANFE'}</Button>
+          <Button size="sm" aria-label={`${d.model === 65 ? 'DANFCE' : d.model === 99 ? 'DANFSe' : 'DANFE'} da nota ${d.number}`} onClick={() => void open(d, 'danfe')}>{d.model === 65 ? 'DANFCE' : d.model === 99 ? 'DANFSe' : 'DANFE'}</Button>
         </span>
       ),
     },
@@ -138,7 +138,7 @@ export default function FiscalDocumentsPage() {
       <PageHeader title="Notas fiscais" description="NF-e e NFC-e emitidas a partir dos pedidos faturados. Ambiente de homologação: sem valor fiscal." breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Fiscal' }, { label: 'Notas fiscais' }]} />
       <div className="mb-4 grid max-w-xl gap-4 sm:grid-cols-2">
         <SelectField label="Situação" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} options={[{ value: '', label: 'Todas' }, { value: 'signed', label: 'Aguardando envio' }, { value: 'processing', label: 'Em processamento' }, { value: 'contingency', label: 'Em contingência' }, { value: 'authorized', label: 'Autorizadas' }, { value: 'rejected', label: 'Rejeitadas' }, { value: 'denied', label: 'Denegadas' }, { value: 'canceled', label: 'Canceladas' }]} />
-        <SelectField label="Modelo" value={model} onChange={(e) => { setModel(e.target.value); setPage(1) }} options={[{ value: '', label: 'NF-e e NFC-e' }, { value: '55', label: 'NF-e (55)' }, { value: '65', label: 'NFC-e (65)' }]} />
+        <SelectField label="Modelo" value={model} onChange={(e) => { setModel(e.target.value); setPage(1) }} options={[{ value: '', label: 'Todas' }, { value: '55', label: 'NF-e (55)' }, { value: '65', label: 'NFC-e (65)' }, { value: '99', label: 'NFS-e' }]} />
       </div>
       <DataTable
         caption="Notas fiscais"

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { Button } from '../../components/ui/Button'
-import { SelectField, TextField } from '../../components/ui/FormField'
+import { CheckboxField, SelectField, TextField } from '../../components/ui/FormField'
 import { Modal } from '../../components/ui/Modal'
 import { searchNcm } from '../fiscal/api'
 import { toApiError } from '../../lib/api'
@@ -9,7 +9,15 @@ import { useDebounced } from '../../lib/useDebounced'
 import { centsToField, parseMoney } from '../../lib/money'
 import { toast } from '../../stores/toastStore'
 import { listSupport, saveProduct } from './api'
-import type { Category, Product, ProductInput, Unit } from './api'
+import type { Category, FederalRetention, Product, ProductInput, Unit } from './api'
+
+/** Retenções na fonte que o serviço sofre quando o tomador é PJ (dispensadas até R$ 10,00 e, exceto o INSS, para o Simples). */
+const RETENTIONS: Array<[FederalRetention, string]> = [
+  ['pis_cofins_csll', 'PIS/COFINS/CSLL 4,65% (Lei 10.833/2003, art. 30)'],
+  ['irrf_1_5', 'IRRF 1,5% — serviços profissionais'],
+  ['irrf_1', 'IRRF 1% — limpeza, conservação, segurança, locação de mão de obra'],
+  ['inss', 'INSS 11% — cessão de mão de obra / empreitada'],
+]
 
 const ORIGINS = [
   '0 – Nacional', '1 – Estrangeira (importação direta)', '2 – Estrangeira (mercado interno)', '3 – Nacional, conteúdo importado > 40% e ≤ 70%',
@@ -48,9 +56,15 @@ function ProductForm({ product, onClose }: { product: Product | null; onClose: (
     ex_tipi: product?.ex_tipi ?? '',
     sped_item_type: product?.sped_item_type ?? (product?.type === 'service' ? '09' : ''),
     class_trib: product?.class_trib ?? '',
+    service_code: product?.service_code ?? '',
+    national_tax_code: product?.national_tax_code ?? '',
+    nbs: product?.nbs ?? '',
     cost: centsToField(product?.cost_cents),
     price: centsToField(product?.price_cents),
   })
+  const [retentions, setRetentions] = useState<FederalRetention[]>(product?.federal_retentions ?? [])
+  const toggleRetention = (r: FederalRetention, on: boolean) =>
+    setRetentions((list) => (on ? [...list.filter((x) => !(r.startsWith('irrf') && x.startsWith('irrf'))), r] : list.filter((x) => x !== r)))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = (k: keyof typeof d, v: string) => setD((s) => ({ ...s, [k]: v }))
   const cost = parseMoney(d.cost)
@@ -68,6 +82,10 @@ function ProductForm({ product, onClose }: { product: Product | null; onClose: (
         unit_id: unitId, category_id: d.category_id || null, barcode: d.barcode.trim() || null, ncm: d.ncm.trim() || null,
         cest: d.cest.trim() || null, origin: Number(d.origin),
         ex_tipi: d.ex_tipi.trim() || null, sped_item_type: d.sped_item_type || null, class_trib: d.class_trib.trim() || null, cost_cents: cost, price_cents: price ?? 0,
+        ...(d.type === 'service' ? {
+          service_code: d.service_code.trim() || null, national_tax_code: d.national_tax_code.replace(/\D/g, '') || null, nbs: d.nbs.replace(/\D/g, '') || null,
+          federal_retentions: retentions.length > 0 ? retentions : null,
+        } : {}),
       }
       return saveProduct(input, product?.id)
     },
@@ -131,6 +149,21 @@ function ProductForm({ product, onClose }: { product: Product | null; onClose: (
           <TextField label="Custo (R$)" inputMode="decimal" placeholder="0,00" value={d.cost} error={Number.isNaN(cost) ? 'Use o formato 99,90.' : undefined} onChange={(e) => set('cost', e.target.value)} />
           <TextField label="Código de barras (GTIN)" inputMode="numeric" value={d.barcode} error={errors.barcode} onChange={(e) => set('barcode', e.target.value)} />
         </div>
+        {d.type === 'service' && (
+          <fieldset className="grid gap-4 sm:grid-cols-3">
+            <legend className="mb-2 text-sm font-medium">Dados fiscais do serviço (ISS e NFS-e)</legend>
+            <TextField label="Item da lista de serviços (LC 116)" hint="Ex.: 17.01" value={d.service_code} error={errors.service_code} onChange={(e) => set('service_code', e.target.value)} />
+            <TextField label="Código de tributação nacional" inputMode="numeric" hint="cTribNac, 6 dígitos (NFS-e)" value={d.national_tax_code} error={errors.national_tax_code} onChange={(e) => set('national_tax_code', e.target.value)} />
+            <TextField label="NBS" inputMode="numeric" hint="Opcional, 9 dígitos" value={d.nbs} error={errors.nbs} onChange={(e) => set('nbs', e.target.value)} />
+            <div className="flex flex-col gap-2 sm:col-span-3" role="group" aria-label="Retenções federais quando o tomador é pessoa jurídica">
+              <span className="text-sm font-medium">Retenções federais (tomador pessoa jurídica) — confira com o contador</span>
+              {errors.federal_retentions && <p role="alert" className="text-xs text-danger">{errors.federal_retentions}</p>}
+              {RETENTIONS.map(([value, label]) => (
+                <CheckboxField key={value} label={label} checked={retentions.includes(value)} onChange={(e) => toggleRetention(value, e.target.checked)} />
+              ))}
+            </div>
+          </fieldset>
+        )}
         {d.type === 'product' && (
           <fieldset className="grid gap-4 sm:grid-cols-3">
             <legend className="mb-2 text-sm font-medium">Dados fiscais (o cálculo de impostos vem no módulo Fiscal)</legend>

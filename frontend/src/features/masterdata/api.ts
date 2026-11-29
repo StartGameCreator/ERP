@@ -49,12 +49,18 @@ export interface Product {
   ex_tipi?: string | null
   sped_item_type?: string | null
   class_trib?: string | null
+  /** Serviço (NFS-e): item da LC 116, código de tributação nacional, NBS e retenções federais. */
+  service_code?: string | null
+  national_tax_code?: string | null
+  nbs?: string | null
+  federal_retentions?: FederalRetention[] | null
   cost_cents: number | null
   price_cents: number
   active: boolean
   unit_code: string | null
   category_name: string | null
 }
+export type FederalRetention = 'pis_cofins_csll' | 'irrf_1_5' | 'irrf_1' | 'inss'
 export type ProductInput = Partial<Omit<Product, 'id' | 'unit_code' | 'category_name'>>
 
 export interface Unit { id: string; code: string; name: string; decimals: number; active: boolean }

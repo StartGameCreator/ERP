@@ -20,11 +20,12 @@ class FiscalRule extends Model
         'ipi' => 'IPI',
         'pis_cofins' => 'PIS/COFINS',
         'ibs_cbs' => 'CBS/IBS',
+        'iss' => 'ISS',
     ];
 
     public const CONDITIONS = [
         'operation_kind', 'operation_id', 'issuer_regime', 'uf_origin', 'uf_destination', 'scope', 'recipient_type',
-        'final_consumer', 'ncm_prefix', 'cest', 'product_origin', 'item_nature', 'product_id',
+        'final_consumer', 'ncm_prefix', 'cest', 'product_origin', 'item_nature', 'product_id', 'municipality', 'service_code',
     ];
 
     protected $fillable = [

@@ -54,13 +54,14 @@ function Certificate({ branchId, emitter, canManage }: { branchId: string; emitt
 
 function Numbering({ branchId, emitter, canManage }: { branchId: string; emitter: Emitter; canManage: boolean }) {
   const client = useQueryClient()
-  const [d, setD] = useState({ nfe_series: String(emitter.nfe_series), nfe_next_number: String(emitter.nfe_next_number), nfce_series: String(emitter.nfce_series), nfce_next_number: String(emitter.nfce_next_number), csc_id: emitter.csc_id ?? '', csc_token: '' })
+  const [d, setD] = useState({ nfe_series: String(emitter.nfe_series), nfe_next_number: String(emitter.nfe_next_number), nfce_series: String(emitter.nfce_series), nfce_next_number: String(emitter.nfce_next_number), csc_id: emitter.csc_id ?? '', csc_token: '', nfse_series: String(emitter.nfse_series ?? 1), nfse_next_number: String(emitter.nfse_next_number ?? 1) })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = (k: keyof typeof d, v: string) => setD((s) => ({ ...s, [k]: v }))
   const save = useMutation({
     mutationFn: () => saveEmitter(branchId, {
       nfe_series: Number(d.nfe_series), nfe_next_number: Number(d.nfe_next_number), nfce_series: Number(d.nfce_series), nfce_next_number: Number(d.nfce_next_number),
       csc_id: d.csc_id.trim() || null, ...(d.csc_token.trim() ? { csc_token: d.csc_token.trim() } : {}),
+      nfse_series: Number(d.nfse_series), nfse_next_number: Number(d.nfse_next_number),
     }),
     onSuccess: () => { setErrors({}); set('csc_token', ''); void client.invalidateQueries({ queryKey: ['fiscal', 'emitter', branchId] }); toast.success('Configuração salva') },
     onError: (e: unknown) => { setErrors(Object.fromEntries(Object.entries(toApiError(e).details).map(([k, v]) => [k, v[0] ?? '']))); fail(e) },
@@ -74,6 +75,8 @@ function Numbering({ branchId, emitter, canManage }: { branchId: string; emitter
       {field('nfe_next_number', 'Próximo número NF-e', { inputMode: 'numeric' })}
       {field('nfce_series', 'Série NFC-e', { inputMode: 'numeric' })}
       {field('nfce_next_number', 'Próximo número NFC-e', { inputMode: 'numeric' })}
+      {field('nfse_series', 'Série da DPS (NFS-e)', { inputMode: 'numeric' })}
+      {field('nfse_next_number', 'Próximo número da DPS', { inputMode: 'numeric' })}
       {field('csc_id', 'Identificador do CSC (NFC-e)', { inputMode: 'numeric' })}
       <div className="sm:col-span-2">{field('csc_token', emitter.has_csc ? 'CSC (deixe vazio para manter o atual)' : 'CSC (código de segurança da SEFAZ)', { type: 'password', autoComplete: 'off' })}</div>
       {canManage && <div className="flex items-end"><Button type="submit" variant="primary" loading={save.isPending}>Salvar</Button></div>}

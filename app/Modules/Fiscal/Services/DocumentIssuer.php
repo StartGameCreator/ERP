@@ -26,7 +26,7 @@ class DocumentIssuer
         if ($order->type !== 'order' || $order->status !== 'invoiced' || $order->taxes_frozen_at === null) {
             throw ValidationException::withMessages(['sales_order_id' => 'A nota é emitida a partir de um pedido faturado com o módulo fiscal.']);
         }
-        $existing = FiscalDocument::query()->where('source_type', 'sales_order')->where('source_id', $order->id)
+        $existing = FiscalDocument::query()->where('source_type', 'sales_order')->where('source_id', $order->id)->whereIn('model', [55, 65])
             ->whereNotIn('status', ['rejected', 'denied'])->first();
         if ($existing !== null) {
             throw ValidationException::withMessages(['sales_order_id' => "Este pedido já tem a nota {$existing->number} (".FiscalDocument::STATUSES[$existing->status].').']);
@@ -35,7 +35,10 @@ class DocumentIssuer
             throw ValidationException::withMessages(['model' => 'NFC-e é só para consumidor final: para contribuinte do ICMS, emita NF-e.']);
         }
 
-        $order->loadMissing('branch');
+        $order->loadMissing(['branch', 'items.product']);
+        if ($order->items->every(fn ($i) => $i->product?->type === 'service')) {
+            throw ValidationException::withMessages(['model' => 'Este pedido só tem serviços: emita a NFS-e.']);
+        }
         $emitter = $this->emitters->for($order->branch);
         if ($model === 65 && ($emitter->csc_id === null || $emitter->getRawOriginal('csc_token') === null)) {
             throw ValidationException::withMessages(['model' => 'Cadastre o CSC (código de segurança do contribuinte) da filial para emitir NFC-e.']);

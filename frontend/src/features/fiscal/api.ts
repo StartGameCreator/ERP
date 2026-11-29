@@ -43,8 +43,8 @@ export const searchNcm = (search: string) => data<NcmOption[]>({ method: 'GET', 
 export const listMunicipalities = (uf: string) => data<Municipality[]>({ method: 'GET', url: '/fiscal/reference/municipalities', params: { uf } })
 
 // ---------------------------------------------------------------- Motor de regras (Fase 9.2)
-export type Tax = 'cfop' | 'icms' | 'icms_st' | 'ipi' | 'pis_cofins' | 'ibs_cbs'
-export const TAX_LABELS: Record<Tax, string> = { cfop: 'CFOP', icms: 'ICMS', icms_st: 'ICMS-ST', ipi: 'IPI', pis_cofins: 'PIS/COFINS', ibs_cbs: 'CBS/IBS' }
+export type Tax = 'cfop' | 'icms' | 'icms_st' | 'ipi' | 'pis_cofins' | 'ibs_cbs' | 'iss'
+export const TAX_LABELS: Record<Tax, string> = { cfop: 'CFOP', icms: 'ICMS', icms_st: 'ICMS-ST', ipi: 'IPI', pis_cofins: 'PIS/COFINS', ibs_cbs: 'CBS/IBS', iss: 'ISS' }
 export type Source = 'platform' | 'company'
 
 export interface FiscalOperation {
@@ -72,8 +72,11 @@ export interface RuleConditions {
   ncm_prefix?: string | null
   cest?: string | null
   product_origin?: number | null
-  item_nature?: 'resale' | 'production' | null
+  item_nature?: 'resale' | 'production' | 'service' | null
   product_id?: string | null
+  /** ISS: município de incidência (IBGE, 7 dígitos) e item da LC 116. */
+  municipality?: string | null
+  service_code?: string | null
 }
 export interface FiscalRule extends RuleConditions {
   id: string
@@ -133,6 +136,7 @@ export const saveCreditRate = (input: { period: string; rate: string }) => data<
 export const TAX_NAMES: Record<string, string> = {
   icms: 'ICMS', icms_st: 'ICMS-ST', fcp: 'FCP', fcp_st: 'FCP-ST', icms_sn_credit: 'Crédito ICMS (Simples)', difal: 'DIFAL', difal_fcp: 'FCP do destino',
   ipi: 'IPI', pis: 'PIS', cofins: 'COFINS', cbs: 'CBS', ibs_uf: 'IBS estadual', ibs_mun: 'IBS municipal',
+  iss: 'ISS', ret_pis: 'PIS retido', ret_cofins: 'COFINS retida', ret_csll: 'CSLL retida', ret_irrf: 'IRRF retido', ret_inss: 'INSS retido',
 }
 
 // ---------------------------------------------------------------- Documentos eletrônicos (Fase 9.4)
@@ -149,12 +153,15 @@ export interface Emitter {
   /** NF-e: 4 EPEC, 6 SVC-AN, 7 SVC-RS. */
   contingency: null | { type: number; mode: 'svc' | 'epec'; reason: string | null; started_at: string | null }
   nfce_offline: null | { reason: string | null; started_at: string | null }
+  /** Série e próximo número da DPS (NFS-e nacional). */
+  nfse_series?: number
+  nfse_next_number?: number
 }
-export interface EmitterInput { nfe_series: number; nfe_next_number: number; nfce_series: number; nfce_next_number: number; csc_id: string | null; csc_token?: string }
+export interface EmitterInput { nfe_series: number; nfe_next_number: number; nfce_series: number; nfce_next_number: number; csc_id: string | null; csc_token?: string; nfse_series?: number; nfse_next_number?: number }
 export type DocumentStatus = 'signed' | 'processing' | 'authorized' | 'rejected' | 'denied' | 'canceled' | 'contingency'
 export interface FiscalDocumentRow {
   id: string
-  model: 55 | 65
+  model: 55 | 65 | 99
   series: number
   number: number
   access_key: string
@@ -194,6 +201,11 @@ export const listDocuments = async (params: { status?: string; model?: number; s
   const { data: rows, meta } = await request<FiscalDocumentRow[]>({ method: 'GET', url: '/fiscal/documents', params: Object.fromEntries(Object.entries(params).filter(([, v]) => v)) })
   return { rows, pagination: meta.pagination }
 }
+/** NFS-e: uma nota por código de tributação nacional dos serviços do pedido. */
+export const issueServiceDocuments = (salesOrderId: string) => data<FiscalDocumentRow[]>({ method: 'POST', url: '/fiscal/documents', data: { sales_order_id: salesOrderId, model: 99 } })
+export const cancelServiceDocument = (id: string, reason: '1' | '2' | '9', justification: string) => data<FiscalDocumentRow>({ method: 'POST', url: `/fiscal/documents/${id}/cancel`, data: { reason, justification } })
+/** Nome do modelo da nota: 55 NF-e, 65 NFC-e, 99 NFS-e (código interno). */
+export const modelLabel = (model: number) => (model === 65 ? 'NFC-e' : model === 99 ? 'NFS-e' : 'NF-e')
 export const issueDocument = (salesOrderId: string, model: 55 | 65) => data<FiscalDocumentRow>({ method: 'POST', url: '/fiscal/documents', data: { sales_order_id: salesOrderId, model } })
 /** Baixa o arquivo pela API (com a sessão) e abre/salva no navegador. */
 export async function openDocumentFile(id: string, kind: 'xml' | 'danfe', filename: string): Promise<void> {

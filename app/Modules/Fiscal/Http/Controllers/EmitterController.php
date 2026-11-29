@@ -33,6 +33,8 @@ class EmitterController
             'nfce_next_number' => ['required', 'integer', 'between:1,999999999'],
             'csc_id' => ['nullable', 'regex:/^\d{1,6}$/'],
             'csc_token' => ['nullable', 'string', 'min:16', 'max:36'],
+            'nfse_series' => ['sometimes', 'integer', 'between:1,99999'],
+            'nfse_next_number' => ['sometimes', 'integer', 'between:1,999999999999999'],
         ], ['csc_id.regex' => 'O identificador do CSC tem até 6 dígitos.']);
         // Numeração nunca volta para trás de uma nota já emitida na série (duplicidade na SEFAZ).
         foreach ([55 => 'nfe', 65 => 'nfce'] as $model => $prefix) {
@@ -40,6 +42,10 @@ class EmitterController
             if ($last !== null && $data["{$prefix}_next_number"] <= $last) {
                 throw ValidationException::withMessages(["{$prefix}_next_number" => "Já existe a nota {$last} nesta série: o próximo número deve ser maior."]);
             }
+        }
+        $lastDps = FiscalDocument::query()->where('branch_id', $emitter->branch_id)->where('model', 99)->where('series', $data['nfse_series'] ?? $emitter->nfse_series)->max('number');
+        if (isset($data['nfse_next_number']) && $lastDps !== null && $data['nfse_next_number'] <= $lastDps) {
+            throw ValidationException::withMessages(['nfse_next_number' => "Já existe a DPS {$lastDps} nesta série: o próximo número deve ser maior."]);
         }
         if (! $request->filled('csc_token')) {
             unset($data['csc_token']); // vazio = mantém o CSC já guardado

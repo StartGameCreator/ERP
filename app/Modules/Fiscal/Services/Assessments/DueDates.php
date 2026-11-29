@@ -42,6 +42,12 @@ final class DueDates
         return self::forward($period->copy()->startOfMonth()->addMonth()->day(self::ICMS_DAY[$uf] ?? 10));
     }
 
+    /** ISS próprio: dia 10 do mês seguinte em Goiânia e no DF (conferir a lei de cada município); adia se não for dia útil. */
+    public static function iss(Carbon $period): Carbon
+    {
+        return self::forward($period->copy()->startOfMonth()->addMonth()->day(10));
+    }
+
     private static function forward(Carbon $date): Carbon
     {
         while ($date->isWeekend()) {

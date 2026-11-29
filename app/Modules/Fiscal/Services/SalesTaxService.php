@@ -42,7 +42,7 @@ class SalesTaxService
             foreach ($order->items as $item) {
                 $item->forceFill(['cfop' => null, 'order_discount_cents' => 0, 'taxes_added_cents' => 0, 'tax_memory' => null])->save();
             }
-            $order->forceFill(['fiscal_status' => 'none', 'fiscal_messages' => null, 'tax_totals' => null, 'taxes_added_cents' => 0,
+            $order->forceFill(['fiscal_status' => 'none', 'fiscal_messages' => null, 'tax_totals' => null, 'taxes_added_cents' => 0, 'withheld_cents' => 0,
                 'total_cents' => $order->subtotal_cents - $order->discount_cents])->save();
 
             return;
@@ -56,6 +56,7 @@ class SalesTaxService
         $warnings = [];
         $totals = [];
         $added = 0;
+        $withheld = 0;
         $shares = $this->discountShares($order);
         $settings = [
             'exclude_icms_from_pis_cofins' => (bool) $tenant->fiscal_exclude_icms_from_pis_cofins,
@@ -68,7 +69,7 @@ class SalesTaxService
             $itemAdded = 0;
             $cfop = null;
             if ($operation !== null) {
-                [$memory, $itemRows, $itemAdded, $cfop, $itemErrors, $itemWarnings] = $this->item($order, $item, $operation, $date, $shares[$item->id] ?? 0, $settings);
+                [$memory, $itemRows, $itemAdded, $cfop, $itemErrors, $itemWarnings, $itemWithheld] = $this->item($order, $item, $operation, $date, $shares[$item->id] ?? 0, $settings);
                 foreach ($itemErrors as $e) {
                     $errors[] = "Item {$item->position} ({$item->description}): {$e}";
                 }
@@ -80,6 +81,7 @@ class SalesTaxService
             }
             $item->forceFill(['cfop' => $cfop, 'order_discount_cents' => $shares[$item->id] ?? 0, 'taxes_added_cents' => $itemAdded, 'tax_memory' => $memory])->save();
             $added += $itemAdded;
+            $withheld += $itemWithheld ?? 0;
         }
 
         $now = now();
@@ -99,6 +101,7 @@ class SalesTaxService
             'fiscal_messages' => ['errors' => $errors, 'warnings' => array_values(array_unique($warnings))],
             'tax_totals' => $totals,
             'taxes_added_cents' => $errors === [] ? $added : 0,
+            'withheld_cents' => $errors === [] ? $withheld : 0,
             'total_cents' => $order->subtotal_cents - $order->discount_cents + ($errors === [] ? $added : 0),
         ])->save();
     }
@@ -124,18 +127,18 @@ class SalesTaxService
 
     /**
      * @param  array{exclude_icms_from_pis_cofins: bool, sn_credit_rate: ?string}  $settings
-     * @return array{0: ?array<string, mixed>, 1: list<array<string, mixed>>, 2: int, 3: ?string, 4: list<string>, 5: list<string>}
+     * @return array{0: ?array<string, mixed>, 1: list<array<string, mixed>>, 2: int, 3: ?string, 4: list<string>, 5: list<string>, 6: int}
      */
     private function item(SalesOrder $order, SalesOrderItem $item, FiscalOperation $operation, Carbon $date, int $share, array $settings): array
     {
         try {
             $context = $this->contexts->build($operation, $order->branch, $item->product, $order->customer, $date, $order->channel === 'pos');
         } catch (ValidationException $e) {
-            return [['errors' => array_values(array_map(fn ($m) => $m[0], $e->errors()))], [], 0, null, array_values(array_map(fn ($m) => $m[0], $e->errors())), []];
+            return [['errors' => array_values(array_map(fn ($m) => $m[0], $e->errors()))], [], 0, null, array_values(array_map(fn ($m) => $m[0], $e->errors())), [], 0];
         }
         $determined = $this->determination->determine($context);
         if ($determined['errors'] !== []) {
-            return [['determination' => $determined], [], 0, $determined['cfop']['code'] ?? null, $determined['errors'], $determined['warnings']];
+            return [['determination' => $determined], [], 0, $determined['cfop']['code'] ?? null, $determined['errors'], $determined['warnings'], 0];
         }
         // Valor dos produtos = o gravado no item (líquido do item + desconto do item).
         $calc = $this->calculator->calculate($determined, [
@@ -146,7 +149,7 @@ class SalesTaxService
 
         return [
             ['determination' => $determined, 'steps' => $calc['memory']],
-            $calc['rows'], $calc['added_cents'], $determined['cfop']['code'] ?? null, $calc['errors'], $determined['warnings'],
+            $calc['rows'], $calc['added_cents'], $determined['cfop']['code'] ?? null, $calc['errors'], $determined['warnings'], $calc['withheld_cents'],
         ];
     }
 

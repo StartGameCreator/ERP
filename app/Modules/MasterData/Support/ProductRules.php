@@ -56,6 +56,16 @@ final class ProductRules
             'class_trib' => ['nullable', 'regex:/^\d{6}$/'],
             'cest' => ['nullable', 'regex:/^\d{7}$/'],
             'origin' => ['nullable', 'integer', 'between:0,8'],
+            // Serviço (NFS-e): item da LC 116, código de tributação nacional, NBS e retenções federais.
+            'service_code' => ['nullable', 'prohibited_unless:type,service', 'regex:/^\d{2}\.\d{2}$/'],
+            'national_tax_code' => ['nullable', 'prohibited_unless:type,service', 'regex:/^\d{6}$/'],
+            'nbs' => ['nullable', 'prohibited_unless:type,service', 'regex:/^\d{9}$/'],
+            'federal_retentions' => ['nullable', 'prohibited_unless:type,service', 'array', function (string $attribute, mixed $value, \Closure $fail) {
+                if (in_array('irrf_1_5', (array) $value, true) && in_array('irrf_1', (array) $value, true)) {
+                    $fail('Escolha só uma alíquota de IRRF (1,5% ou 1%).');
+                }
+            }],
+            'federal_retentions.*' => ['string', 'distinct', Rule::in(['pis_cofins_csll', 'irrf_1_5', 'irrf_1', 'inss'])],
             'cost_cents' => ['nullable', 'integer', 'min:0'],
             'price_cents' => ['required', 'integer', 'min:0'],
             'active' => ['boolean'],

@@ -21,11 +21,12 @@ class Product extends Model
 
     protected $fillable = [
         'tenant_id', 'type', 'code', 'name', 'description', 'unit_id', 'category_id', 'barcode', 'ncm', 'cest', 'origin', 'ex_tipi', 'sped_item_type', 'class_trib', 'cost_cents', 'price_cents', 'active',
+        'service_code', 'national_tax_code', 'nbs', 'federal_retentions',
     ];
 
     protected function casts(): array
     {
-        return ['origin' => 'integer', 'cost_cents' => 'integer', 'price_cents' => 'integer', 'active' => 'boolean'];
+        return ['origin' => 'integer', 'cost_cents' => 'integer', 'price_cents' => 'integer', 'active' => 'boolean', 'federal_retentions' => 'array'];
     }
 
     public function unit(): BelongsTo

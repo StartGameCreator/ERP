@@ -19,6 +19,16 @@ class FiscalContextBuilder
     /** Tipos de item do SPED que indicam produção do estabelecimento (CFOP x101 em vez de x102). */
     private const PRODUCTION_ITEM_TYPES = ['03', '04', '05'];
 
+    /**
+     * Itens da LC 116 cujo ISS é devido no local da prestação ou no domicílio do tomador (art. 3º, incisos, com a
+     * LC 157/2016). Os demais: no município do prestador.
+     */
+    private const ISS_AT_SERVICE_LOCATION = [
+        '03.05', '04.22', '04.23', '05.09', '07.02', '07.04', '07.05', '07.09', '07.10', '07.11', '07.12', '07.16', '07.17', '07.18', '07.19',
+        '10.04', '11.01', '11.02', '11.04', '12.01', '12.02', '12.03', '12.04', '12.05', '12.06', '12.07', '12.08', '12.09', '12.10', '12.11',
+        '12.12', '12.14', '12.15', '12.16', '12.17', '14.14', '15.01', '15.09', '16.01', '16.02', '17.05', '17.10', '20.01', '20.02', '20.03', '22.01',
+    ];
+
     public function __construct(private FiscalProfileService $profiles) {}
 
     /**
@@ -35,8 +45,12 @@ class FiscalContextBuilder
         if ($branch->uf === null) {
             $errors['branch_id'] = "Informe a UF da filial {$branch->name} (dados fiscais do estabelecimento).";
         }
-        if ($product->type === 'service') {
-            $errors['product_id'] = 'Serviço é tributado pelo ISS/CBS/IBS de serviços (NFS-e), fora do motor de mercadorias.';
+        $service = $product->type === 'service';
+        if ($service && $product->service_code === null) {
+            $errors['product_id'] = "Informe o item da lista de serviços (LC 116) do serviço {$product->name}.";
+        }
+        if ($service && $branch->city_ibge === null) {
+            $errors['branch_id'] = "Informe o município (IBGE) da filial {$branch->name}: é onde o ISS é devido.";
         }
         if ($operation->kind === 'transfer' && ! $recipient instanceof Branch) {
             $errors['destination_branch_id'] = 'Transferência é para outra filial da empresa.';
@@ -53,6 +67,13 @@ class FiscalContextBuilder
         }
         if ($ufDestination === null) {
             $errors[$recipient instanceof Branch ? 'destination_branch_id' : 'person_id'] = 'Informe a UF do destinatário.';
+        }
+        $municipality = null;
+        if ($service) {
+            // Regra geral: ISS no município do estabelecimento prestador; exceções do art. 3º: no local da prestação
+            // (aqui, o município do tomador).
+            $municipality = in_array($product->service_code, self::ISS_AT_SERVICE_LOCATION, true) && $recipient instanceof Person && $recipient->city_ibge
+                ? $recipient->city_ibge : $branch->city_ibge;
         }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
@@ -72,7 +93,12 @@ class FiscalContextBuilder
             ncm: $product->ncm,
             cest: $product->cest,
             productOrigin: (int) ($product->origin ?? 0),
-            itemNature: in_array($product->sped_item_type, self::PRODUCTION_ITEM_TYPES, true) ? 'production' : 'resale',
+            itemNature: $service ? 'service' : (in_array($product->sped_item_type, self::PRODUCTION_ITEM_TYPES, true) ? 'production' : 'resale'),
+            serviceCode: $service ? $product->service_code : null,
+            municipality: $municipality,
+            nationalTaxCode: $service ? $product->national_tax_code : null,
+            recipientIsCompany: $recipient instanceof Person && strlen(preg_replace('/\D/', '', (string) $recipient->document)) === 14,
+            federalRetentions: $service ? array_values($product->federal_retentions ?? []) : [],
         );
     }
 

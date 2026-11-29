@@ -127,6 +127,7 @@ class EmitterService
         return [
             'branch_id' => $e->branch_id, 'environment' => $e->environment,
             'nfe_series' => $e->nfe_series, 'nfe_next_number' => $e->nfe_next_number, 'nfce_series' => $e->nfce_series, 'nfce_next_number' => $e->nfce_next_number,
+            'nfse_series' => (int) $e->nfse_series, 'nfse_next_number' => (int) $e->nfse_next_number,
             'csc_id' => $e->csc_id, 'has_csc' => $e->getRawOriginal('csc_token') !== null,
             'certificate' => $e->hasCertificate() ? [
                 'subject' => $e->certificate_subject, 'cnpj' => $e->certificate_cnpj,

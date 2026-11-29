@@ -97,7 +97,10 @@ class NFeBuilder
         ]));
         $this->recipient($make, $customer, $model, $homologation);
 
-        foreach ($order->items as $n => $item) {
+        // Só mercadorias: serviços do mesmo pedido vão na NFS-e (9.4C).
+        $goods = $order->items->filter(fn ($i) => $i->product?->type !== 'service')->values();
+        $expected = (int) $goods->sum(fn ($i) => $i->total_cents - $i->order_discount_cents + $i->taxes_added_cents);
+        foreach ($goods as $n => $item) {
             $this->item($make, $n + 1, $item, $taxes[$item->id] ?? collect(), $crt);
         }
 
@@ -107,7 +110,7 @@ class NFeBuilder
         $tPag = $method ? self::TPAG[$method->type] ?? '99' : ($model === 65 ? '01' : '90');
         $make->tagdetPag($this->std([
             'tPag' => $tPag, 'xPag' => $tPag === '99' ? mb_substr((string) $method?->name, 0, 60) : null,
-            'vPag' => $tPag === '90' ? '0.00' : $this->money($order->total_cents),
+            'vPag' => $tPag === '90' ? '0.00' : $this->money($expected),
         ]));
         $info = trim(($homologation ? 'Documento emitido em ambiente de homologação, sem valor fiscal. ' : '').($order->notes ?? '')." Pedido {$order->number}.");
         $make->taginfAdic($this->std(['infCpl' => mb_substr($info, 0, 2000)]));
@@ -118,8 +121,8 @@ class NFeBuilder
             throw ValidationException::withMessages(['xml' => array_map(fn ($e) => 'XML: '.$e, $errors)]);
         }
         $vNF = (int) round((float) $this->tagValue($xml, 'vNF') * 100);
-        if ($vNF !== $order->total_cents) {
-            throw ValidationException::withMessages(['xml' => "O total do XML ({$this->money($vNF)}) não confere com o do pedido ({$this->money($order->total_cents)}). Refature o pedido."]);
+        if ($vNF !== $expected) {
+            throw ValidationException::withMessages(['xml' => "O total do XML ({$this->money($vNF)}) não confere com o das mercadorias do pedido ({$this->money($expected)}). Refature o pedido."]);
         }
 
         return ['xml' => $xml, 'key' => $make->getChave(), 'total_cents' => $vNF];

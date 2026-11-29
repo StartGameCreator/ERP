@@ -9,6 +9,7 @@ use App\Modules\Finance\Services\TitleService;
 use App\Modules\Fiscal\Services\Assessments\IcmsAssessment;
 use App\Modules\Fiscal\Services\Assessments\IpiAssessment;
 use App\Modules\Fiscal\Services\Assessments\IrpjCsllAssessment;
+use App\Modules\Fiscal\Services\Assessments\IssAssessment;
 use App\Modules\Fiscal\Services\Assessments\PisCofinsAssessment;
 use App\Modules\Fiscal\Services\Assessments\SimplesAssessment;
 use App\Modules\Tenants\Models\Branch;
@@ -139,6 +140,9 @@ class AssessmentService
         $branches = Branch::query()->where('tenant_id', $tenant->id)->whereNotNull('uf')->orderByDesc('is_headquarters')->orderBy('name')->get();
         foreach ($branches as $branch) {
             $items[] = IcmsAssessment::compute($tenant->id, $branch, $period);
+            if (($iss = IssAssessment::compute($tenant->id, $branch, $period)) !== null) {
+                $items[] = $iss;
+            }
         }
         $items[] = PisCofinsAssessment::cumulative($tenant->id, $period);
         if (IrpjCsllAssessment::isQuarterEnd($period)) {
@@ -161,6 +165,9 @@ class AssessmentService
             $items[] = IcmsAssessment::compute($tenant->id, $branch, $period);
             if (($ipi = IpiAssessment::compute($tenant->id, $branch, $period)) !== null) {
                 $items[] = $ipi;
+            }
+            if (($iss = IssAssessment::compute($tenant->id, $branch, $period)) !== null) {
+                $items[] = $iss;
             }
         }
         $items[] = PisCofinsAssessment::nonCumulative($tenant->id, $period);

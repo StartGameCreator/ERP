@@ -22,7 +22,7 @@ class FiscalEmitter extends Model
     protected $fillable = [
         'tenant_id', 'branch_id', 'environment', 'nfe_series', 'nfe_next_number', 'nfce_series', 'nfce_next_number', 'csc_id', 'csc_token',
         'certificate_pfx', 'certificate_password', 'certificate_subject', 'certificate_cnpj', 'certificate_valid_from', 'certificate_valid_until',
-        'contingency_type', 'contingency_reason', 'contingency_started_at', 'efd_profile', 'efd_activity', 'nfce_offline_since', 'nfce_offline_reason',
+        'contingency_type', 'contingency_reason', 'contingency_started_at', 'efd_profile', 'efd_activity', 'nfce_offline_since', 'nfce_offline_reason', 'nfse_series', 'nfse_next_number',
     ];
 
     protected $hidden = ['csc_token', 'certificate_pfx', 'certificate_password'];

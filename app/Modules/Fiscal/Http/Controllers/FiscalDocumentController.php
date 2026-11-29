@@ -4,6 +4,7 @@ namespace App\Modules\Fiscal\Http\Controllers;
 
 use App\Modules\Fiscal\Models\FiscalDocument;
 use App\Modules\Fiscal\Models\FiscalDocumentEvent;
+use App\Modules\Fiscal\Nfse\NfseIssuer;
 use App\Modules\Fiscal\Services\DanfeRenderer;
 use App\Modules\Fiscal\Services\DocumentEvents;
 use App\Modules\Fiscal\Services\DocumentIssuer;
@@ -23,7 +24,7 @@ class FiscalDocumentController
     {
         $data = $request->validate([
             'status' => ['nullable', Rule::in(array_keys(FiscalDocument::STATUSES))],
-            'model' => ['nullable', Rule::in([55, 65])],
+            'model' => ['nullable', Rule::in([55, 65, 99])],
             'sales_order_id' => ['nullable', 'uuid'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
@@ -45,26 +46,33 @@ class FiscalDocumentController
         ]);
     }
 
-    public function store(Request $request, DocumentIssuer $issuer): JsonResponse
+    /** NF-e (55), NFC-e (65) ou NFS-e (99): a NFS-e pode gerar mais de uma nota (uma por código de serviço). */
+    public function store(Request $request, DocumentIssuer $issuer, NfseIssuer $nfse): JsonResponse
     {
         $data = $request->validate([
             'sales_order_id' => ['required', 'uuid'],
-            'model' => ['required', 'integer', Rule::in([55, 65])],
+            'model' => ['required', 'integer', Rule::in([55, 65, NfseIssuer::MODEL])],
         ]);
         $order = SalesOrder::query()->with(['customer', 'branch'])->findOrFail($data['sales_order_id']);
+        if ((int) $data['model'] === NfseIssuer::MODEL) {
+            $documents = $nfse->fromSalesOrder($order);
+
+            return ApiResponse::success(array_map(fn ($d) => self::present($d->load('branch:id,name')), $documents), 201);
+        }
 
         return ApiResponse::success(self::present($issuer->fromSalesOrder($order, (int) $data['model'])->load('branch:id,name')), 201);
     }
 
     /** Envia de novo agora (sem esperar a próxima tentativa agendada) ou consulta o recibo. */
-    public function transmit(string $id, DocumentTransmitter $transmitter): JsonResponse
+    public function transmit(string $id, DocumentTransmitter $transmitter, NfseIssuer $nfse): JsonResponse
     {
         $document = FiscalDocument::query()->findOrFail($id);
         if (! in_array($document->status, ['signed', 'contingency', 'processing'], true)) {
             throw ValidationException::withMessages(['document' => 'Esta nota não está pendente de envio.']);
         }
+        $sent = $document->model === NfseIssuer::MODEL ? $nfse->transmit($document) : $transmitter->transmit($document);
 
-        return ApiResponse::success(self::present($transmitter->transmit($document)->load('branch:id,name')));
+        return ApiResponse::success(self::present($sent->load('branch:id,name')));
     }
 
     /** Consulta a situação na SEFAZ pela chave (corrige a nota se a SEFAZ tiver outro resultado). */
@@ -73,10 +81,14 @@ class FiscalDocumentController
         return ApiResponse::success(self::present($transmitter->consult(FiscalDocument::query()->findOrFail($id))->load('branch:id,name')));
     }
 
-    public function cancel(Request $request, string $id, DocumentEvents $events): JsonResponse
+    public function cancel(Request $request, string $id, DocumentEvents $events, NfseIssuer $nfse): JsonResponse
     {
-        $data = $request->validate(['justification' => ['required', 'string', 'min:15', 'max:255']],
+        $data = $request->validate(['justification' => ['required', 'string', 'min:15', 'max:255'], 'reason' => ['nullable', Rule::in(array_keys(NfseIssuer::CANCEL_REASONS))]],
             ['justification.min' => 'A justificativa precisa ter pelo menos 15 caracteres (exigência da SEFAZ).']);
+        $document = FiscalDocument::query()->findOrFail($id);
+        if ($document->model === NfseIssuer::MODEL) {
+            return ApiResponse::success(self::present($nfse->cancel($document, $data['reason'] ?? '1', $data['justification'])->load('branch:id,name')));
+        }
 
         return ApiResponse::success(self::present($events->cancel(FiscalDocument::query()->findOrFail($id), $data['justification'])->load('branch:id,name')));
     }
@@ -112,9 +124,12 @@ class FiscalDocumentController
         ]);
     }
 
-    public function danfe(string $id, DanfeRenderer $renderer): Response
+    public function danfe(string $id, DanfeRenderer $renderer, NfseIssuer $nfse): Response
     {
         $document = FiscalDocument::query()->findOrFail($id);
+        if ($document->model === NfseIssuer::MODEL) {
+            return response($nfse->danfse($document), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => "inline; filename=\"danfse-{$document->number}.pdf\""]);
+        }
 
         return response($renderer->render($document), 200, [
             'Content-Type' => 'application/pdf',
@@ -132,7 +147,7 @@ class FiscalDocumentController
                 'branch' => ['id' => $d->branch_id, 'name' => $d->branch?->name],
                 'issued_at' => $d->issued_at?->toIso8601String(), 'authorized_at' => $d->authorized_at?->toIso8601String(), 'canceled_at' => $d->canceled_at?->toIso8601String(),
                 'next_attempt_at' => $d->next_attempt_at?->toIso8601String(),
-                'cancel_until' => $d->status === 'authorized' && $d->authorized_at ? $d->authorized_at->copy()->addMinutes(DocumentEvents::CANCEL_MINUTES[$d->model])->toIso8601String() : null,
+                'cancel_until' => $d->status === 'authorized' && $d->authorized_at && $d->model !== NfseIssuer::MODEL ? $d->authorized_at->copy()->addMinutes((DocumentEvents::CANCEL_MINUTES[$d->model] ?? 0))->toIso8601String() : null,
             ];
     }
 }

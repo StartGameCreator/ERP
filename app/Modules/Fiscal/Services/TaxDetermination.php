@@ -35,6 +35,9 @@ class TaxDetermination
         $this->errors = [];
         $this->warnings = [];
 
+        if ($context->isService()) {
+            return $this->service($context);
+        }
         $icms = $this->icms($context);
         $st = $this->icmsSt($context, $icms);
         if ($st !== null && $icms !== null) {
@@ -52,6 +55,71 @@ class TaxDetermination
         ];
 
         return $result + ['errors' => $this->errors, 'warnings' => array_values(array_unique($this->warnings))];
+    }
+
+    /**
+     * Serviço: ISS (município de incidência + item da LC 116), PIS/COFINS e CBS/IBS. Sem CFOP, ICMS e IPI.
+     * As retenções federais vêm do cadastro do serviço e valem quando o tomador é pessoa jurídica.
+     *
+     * @return array<string, mixed>
+     */
+    private function service(FiscalContext $context): array
+    {
+        $iss = $this->simple('iss', $context, required: true);
+        if ($iss !== null) {
+            $iss += ['taxation' => '1', 'withholding' => 'never'];
+            $iss['withheld'] = match ($iss['withholding']) {
+                'always' => true,
+                'company_customer' => $context->recipientIsCompany,
+                default => false,
+            };
+            $iss['municipality'] = $context->municipality;
+            $iss['in_das'] = in_array($context->regime, ['simples', 'mei'], true);
+        }
+        if ($context->nationalTaxCode === null) {
+            $this->warnings[] = 'Serviço sem o código de tributação nacional (cTribNac): obrigatório para emitir a NFS-e.';
+        }
+
+        return [
+            'context' => $context->toArray(),
+            'icms' => null, 'icms_st' => null, 'difal' => null, 'cfop' => null, 'ipi' => null,
+            'iss' => $iss,
+            'retentions' => $this->retentions($context),
+            'pis_cofins' => $this->simple('pis_cofins', $context, required: true),
+            'ibs_cbs' => $this->simple('ibs_cbs', $context, required: false),
+            'errors' => $this->errors, 'warnings' => array_values(array_unique($this->warnings)),
+        ];
+    }
+
+    /**
+     * Retenções federais na fonte (tomador PJ): PIS 0,65% + COFINS 3% + CSLL 1% (Lei 10.833/2003, art. 30), IRRF 1,5%
+     * (serviços profissionais, RIR/2018 art. 714) ou 1% (limpeza, vigilância, locação de mão de obra, art. 716) e
+     * INSS 11% (cessão de mão de obra/empreitada, Lei 8.212/1991, art. 31). Optante do Simples não sofre PIS/COFINS/CSLL
+     * nem IRRF (IN RFB 459/2004, art. 3º; IN 1.234/2012); o INSS vale para todos (conferir os anexos do Simples).
+     *
+     * @return array<string, string> tributo → alíquota
+     */
+    private function retentions(FiscalContext $context): array
+    {
+        if (! $context->recipientIsCompany || $context->federalRetentions === []) {
+            return [];
+        }
+        $simples = in_array($context->regime, ['simples', 'mei'], true);
+        $rates = [];
+        foreach ($context->federalRetentions as $kind) {
+            if ($kind === 'inss') {
+                $rates['ret_inss'] = '11.00';
+            } elseif (! $simples && $kind === 'pis_cofins_csll') {
+                $rates += ['ret_pis' => '0.65', 'ret_cofins' => '3.00', 'ret_csll' => '1.00'];
+            } elseif (! $simples && in_array($kind, ['irrf_1_5', 'irrf_1'], true)) {
+                $rates['ret_irrf'] = $kind === 'irrf_1_5' ? '1.50' : '1.00';
+            }
+        }
+        if ($simples && array_diff($context->federalRetentions, ['inss']) !== []) {
+            $this->warnings[] = 'Prestador do Simples Nacional: sem retenção de PIS/COFINS/CSLL e IRRF.';
+        }
+
+        return $rates;
     }
 
     /** @return ?array<string, mixed> */

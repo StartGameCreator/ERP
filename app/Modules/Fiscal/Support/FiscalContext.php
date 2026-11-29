@@ -25,8 +25,19 @@ final readonly class FiscalContext
         public ?string $ncm,
         public ?string $cest,
         public int $productOrigin,
-        public string $itemNature,      // resale | production
+        public string $itemNature,      // resale | production | service
+        public ?string $serviceCode = null,      // item da LC 116 (serviços)
+        public ?string $municipality = null,     // município de incidência do ISS (IBGE)
+        public ?string $nationalTaxCode = null,  // cTribNac da NFS-e
+        public bool $recipientIsCompany = false, // tomador pessoa jurídica (retenções federais)
+        /** @var list<string> */
+        public array $federalRetentions = [],
     ) {}
+
+    public function isService(): bool
+    {
+        return $this->itemNature === 'service';
+    }
 
     public function scope(): string
     {
@@ -55,6 +66,8 @@ final readonly class FiscalContext
             'product_origin' => $this->productOrigin,
             'item_nature' => $this->itemNature,
             'product_id' => $this->productId,
+            'service_code' => $this->serviceCode,
+            'municipality' => $this->municipality,
         ];
     }
 
@@ -68,6 +81,8 @@ final readonly class FiscalContext
             'uf_origin' => $this->ufOrigin, 'uf_destination' => $this->ufDestination, 'scope' => $this->scope(),
             'recipient_type' => $this->recipientType, 'final_consumer' => $this->finalConsumer,
             'ncm' => $this->ncm, 'cest' => $this->cest, 'product_origin' => $this->productOrigin, 'item_nature' => $this->itemNature,
+            'service_code' => $this->serviceCode, 'municipality' => $this->municipality, 'national_tax_code' => $this->nationalTaxCode,
+            'recipient_is_company' => $this->recipientIsCompany, 'federal_retentions' => $this->federalRetentions,
         ];
     }
 }

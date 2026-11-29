@@ -248,7 +248,7 @@ function SalesEditor({ type, doc }: { type: SalesType; doc?: SalesOrder }) {
           )}
         </Section>
 
-        {fiscalOn && doc?.status === 'invoiced' && doc.fiscal?.frozen_at && <OrderDocuments orderId={doc.id} canIssue={can(user, 'fiscal.issue')} />}
+        {fiscalOn && doc?.status === 'invoiced' && doc.fiscal?.frozen_at && <OrderDocuments orderId={doc.id} canIssue={can(user, 'fiscal.issue')} hasGoods={doc.items.some((i) => !i.is_service)} hasServices={doc.items.some((i) => i.is_service)} />}
         {doc?.fiscal && <DocumentTaxes fiscal={doc.fiscal} items={doc.items} subtotal={doc.subtotal_cents} discount={doc.discount_cents} total={doc.total_cents} />}
 
         {doc && doc.returns.length > 0 && (

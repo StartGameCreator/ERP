@@ -3,6 +3,7 @@
 namespace App\Modules\Fiscal\Jobs;
 
 use App\Modules\Fiscal\Models\FiscalDocument;
+use App\Modules\Fiscal\Nfse\NfseIssuer;
 use App\Modules\Fiscal\Services\DocumentTransmitter;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -24,11 +25,11 @@ class TransmitDocumentJob implements ShouldQueue
         $this->onQueue('fiscal');
     }
 
-    public function handle(DocumentTransmitter $transmitter): void
+    public function handle(DocumentTransmitter $transmitter, NfseIssuer $nfse): void
     {
         $doc = FiscalDocument::withoutGlobalScopes()->find($this->documentId);
         if ($doc !== null) {
-            $transmitter->transmit($doc);
+            $doc->model === NfseIssuer::MODEL ? $nfse->transmit($doc) : $transmitter->transmit($doc);
         }
     }
 }

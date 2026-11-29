@@ -9,7 +9,7 @@ import { toast } from '../../stores/toastStore'
 import { listCsts, saveRule, TAX_LABELS } from './api'
 import type { FiscalOperation, FiscalRule, FiscalRuleInput, Tax } from './api'
 
-type Field = { name: string; label: string; hint?: string; kind?: 'text' | 'check' | 'cst'; cst?: 'icms' | 'csosn' | 'ipi' | 'pis_cofins' }
+type Field = { name: string; label: string; hint?: string; kind?: 'text' | 'check' | 'cst' | 'select'; cst?: 'icms' | 'csosn' | 'ipi' | 'pis_cofins'; options?: Array<{ value: string; label: string }> }
 
 /** Campos do resultado de cada tributo (o servidor valida o formato). */
 const RESULT_FIELDS: Record<Tax, Field[]> = {
@@ -49,6 +49,12 @@ const RESULT_FIELDS: Record<Tax, Field[]> = {
     { name: 'ibs_uf_rate', label: 'IBS estadual (%)' },
     { name: 'ibs_mun_rate', label: 'IBS municipal (%)' },
   ],
+  iss: [
+    { name: 'rate', label: 'Alíquota do ISS (%)', hint: '2% a 5%; no Simples, a efetiva (usada só quando o tomador retém)' },
+    { name: 'taxation', label: 'Tributação (tribISSQN)', kind: 'select', options: [{ value: '1', label: '1 – Tributável' }, { value: '2', label: '2 – Imunidade' }, { value: '3', label: '3 – Exportação' }, { value: '4', label: '4 – Não incidência' }] },
+    { name: 'withholding', label: 'Retenção pelo tomador', kind: 'select', options: [{ value: 'never', label: 'Nunca' }, { value: 'company_customer', label: 'Quando o tomador é PJ (lei municipal)' }, { value: 'always', label: 'Sempre' }] },
+    { name: 'base_reduction_pct', label: 'Redução da base (%)' },
+  ],
 }
 
 const ANY = { value: '', label: 'Qualquer' }
@@ -58,7 +64,7 @@ const UF_OPTIONS = [ANY, ...UFS.map((uf) => ({ value: uf, label: uf }))]
 type Draft = Record<string, string | boolean>
 
 function toDraft(rule: FiscalRule | null, tax: Tax): Draft {
-  const conditions = ['operation_kind', 'operation_id', 'issuer_regime', 'uf_origin', 'uf_destination', 'scope', 'recipient_type', 'ncm_prefix', 'cest', 'item_nature'] as const
+  const conditions = ['operation_kind', 'operation_id', 'issuer_regime', 'uf_origin', 'uf_destination', 'scope', 'recipient_type', 'ncm_prefix', 'cest', 'item_nature', 'municipality', 'service_code'] as const
   const draft: Draft = {
     tax, name: rule?.name ?? '', valid_from: rule?.valid_from ?? new Date().toISOString().slice(0, 10), valid_until: rule?.valid_until ?? '',
     legal_act: rule?.legal_act ?? '', notes: rule?.notes ?? '', validated: rule?.validated ?? false, active: rule?.active ?? true,
@@ -68,7 +74,7 @@ function toDraft(rule: FiscalRule | null, tax: Tax): Draft {
   for (const c of conditions) draft[c] = (rule?.[c] as string | null | undefined) ?? ''
   for (const f of RESULT_FIELDS[tax]) {
     const value = rule?.result[f.name]
-    draft[`result.${f.name}`] = f.kind === 'check' ? value === true : value === undefined ? (f.name === 'rate' || f.name === 'internal_rate' ? 'auto' : '') : String(value)
+    draft[`result.${f.name}`] = f.kind === 'check' ? value === true : value === undefined ? ((f.name === 'rate' && tax !== 'iss') || f.name === 'internal_rate' ? 'auto' : (f.options?.[0]?.value ?? '')) : String(value)
   }
   return draft
 }
@@ -112,6 +118,7 @@ export function RuleFormModal({ rule, tax, operations, kinds, readOnly, onCopy, 
         uf_origin: nullable('uf_origin'), uf_destination: nullable('uf_destination'), scope: nullable('scope') as FiscalRuleInput['scope'],
         recipient_type: nullable('recipient_type') as FiscalRuleInput['recipient_type'], ncm_prefix: nullable('ncm_prefix')?.replace(/\D/g, '') ?? null,
         cest: nullable('cest')?.replace(/\D/g, '') ?? null, item_nature: nullable('item_nature') as FiscalRuleInput['item_nature'],
+        municipality: nullable('municipality')?.replace(/\D/g, '') ?? null, service_code: nullable('service_code'),
         final_consumer: text('final_consumer') === '' ? null : text('final_consumer') === 'true',
         product_origin: text('product_origin') === '' ? null : Number(text('product_origin')),
       }
@@ -172,10 +179,19 @@ export function RuleFormModal({ rule, tax, operations, kinds, readOnly, onCopy, 
           {select('scope', 'Âmbito', [ANY, { value: 'state', label: 'Interna' }, { value: 'interstate', label: 'Interestadual' }])}
           {select('recipient_type', 'Destinatário', [ANY, { value: 'contributor', label: 'Contribuinte do ICMS' }, { value: 'exempt', label: 'Contribuinte isento' }, { value: 'non_contributor', label: 'Não contribuinte' }])}
           {select('final_consumer', 'Consumidor final', [ANY, { value: 'true', label: 'Sim' }, { value: 'false', label: 'Não' }])}
-          {select('item_nature', 'Natureza do item', [ANY, { value: 'resale', label: 'Revenda' }, { value: 'production', label: 'Produção própria' }])}
-          {input('ncm_prefix', 'NCM (ou início do NCM)', '2 a 8 dígitos')}
-          {input('cest', 'CEST')}
-          {select('product_origin', 'Origem da mercadoria', [ANY, ...Array.from({ length: 9 }, (_, i) => ({ value: String(i), label: String(i) }))])}
+          {select('item_nature', 'Natureza do item', [ANY, { value: 'resale', label: 'Revenda' }, { value: 'production', label: 'Produção própria' }, { value: 'service', label: 'Serviço' }])}
+          {tax === 'iss' ? (
+            <>
+              {input('municipality', 'Município de incidência (IBGE)', '7 dígitos — ex.: 5208707 Goiânia, 5300108 Brasília')}
+              {input('service_code', 'Item da LC 116', 'Ex.: 17.01')}
+            </>
+          ) : (
+            <>
+              {input('ncm_prefix', 'NCM (ou início do NCM)', '2 a 8 dígitos')}
+              {input('cest', 'CEST')}
+              {select('product_origin', 'Origem da mercadoria', [ANY, ...Array.from({ length: 9 }, (_, i) => ({ value: String(i), label: String(i) }))])}
+            </>
+          )}
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-2">
@@ -184,6 +200,7 @@ export function RuleFormModal({ rule, tax, operations, kinds, readOnly, onCopy, 
           {fields.map((f) => {
             const key = `result.${f.name}`
             if (f.kind === 'check') return <div key={key} className="flex items-end sm:col-span-2"><CheckboxField label={f.label} disabled={readOnly} checked={d[key] === true} onChange={(e) => set(key, e.target.checked)} /></div>
+            if (f.kind === 'select') return <div key={key}>{select(key, f.label, f.options ?? [])}</div>
             if (f.kind === 'cst') return <div key={key}>{select(key, f.label, [{ value: '', label: '—' }, ...cstOptions(f.cst!).map((c) => ({ value: c.code, label: `${c.code} – ${c.description}` }))])}</div>
             return <div key={key}>{input(key, f.label, f.hint)}</div>
           })}

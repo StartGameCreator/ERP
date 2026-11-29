@@ -48,6 +48,9 @@ class TaxCalculator
         $context = $determination['context'];
         $net = max(0, $item['gross_cents'] - $item['discount_cents']);
         $this->memory[] = 'Valor líquido = '.$this->money($item['gross_cents']).' − '.$this->money($item['discount_cents']).' = '.$this->money($net);
+        if (($context['item_nature'] ?? null) === 'service') {
+            return $this->service($determination, $net);
+        }
 
         $ipi = $this->ipi($determination['ipi'] ?? null, $net);
         [$icmsAmount, $icmsBase, $ownForSt] = $this->icms($determination['icms'] ?? null, $context, $net, $ipi, $item['sn_credit_rate']);
@@ -62,7 +65,62 @@ class TaxCalculator
             $this->memory[] = 'Somado ao total (ST + FCP-ST + IPI) = '.$this->money($added);
         }
 
-        return ['rows' => $this->rows, 'added_cents' => $added, 'memory' => $this->memory, 'errors' => $this->errors];
+        return ['rows' => $this->rows, 'added_cents' => $added, 'withheld_cents' => 0, 'memory' => $this->memory, 'errors' => $this->errors];
+    }
+
+    /**
+     * Serviço: ISS = base × alíquota (base = valor líquido − redução); no Simples/MEI o ISS vai no DAS (sem destaque),
+     * salvo quando o tomador retém. Retenções federais sobre o valor do serviço, dispensadas quando o valor retido for
+     * de até R$ 10,00 (Lei 10.833/2003, art. 31, §3º; Lei 9.430/1996, art. 67; INSS: valor mínimo de recolhimento).
+     * Nada soma ao total; o que é retido (ISS retido + federais) sai do valor a receber.
+     *
+     * @param  array<string, mixed>  $determination
+     * @return array{rows: list<array<string, mixed>>, added_cents: int, withheld_cents: int, memory: list<string>, errors: list<string>}
+     */
+    private function service(array $determination, int $net): array
+    {
+        $context = $determination['context'];
+        $withheld = 0;
+        $iss = $determination['iss'] ?? null;
+        $issAmount = 0;
+        if ($iss !== null) {
+            $base = isset($iss['base_reduction_pct']) ? $this->reduce($net, (string) $iss['base_reduction_pct']) : $net;
+            $taxable = $iss['taxation'] === '1';
+            $owed = $taxable && (! $iss['in_das'] || $iss['withheld']);
+            $issAmount = $owed ? $this->pct($base, (string) $iss['rate']) : 0;
+            $this->row('iss', $iss['taxation'], $taxable ? $base : 0, $owed ? (string) $iss['rate'] : '0', $issAmount,
+                ['withheld' => $iss['withheld'] && $issAmount > 0, 'municipality' => $iss['municipality'], 'in_das' => $iss['in_das'] && ! $iss['withheld']], $iss['rule']['id'] ?? null);
+            $this->memory[] = match (true) {
+                ! $taxable => 'ISS: operação não tributável (tribISSQN '.$iss['taxation'].')',
+                ! $owed => 'ISS: recolhido no DAS (Simples Nacional), sem destaque',
+                default => "ISS = {$this->money($base)} × {$this->rate((string) $iss['rate'])} = {$this->money($issAmount)}".($iss['withheld'] ? ' (retido pelo tomador)' : ''),
+            };
+            if ($iss['withheld']) {
+                $withheld += $issAmount;
+            }
+        }
+        $retentions = $determination['retentions'] ?? [];
+        $amounts = array_map(fn ($rate) => $this->pct($net, $rate), $retentions);
+        $pcc = ($amounts['ret_pis'] ?? 0) + ($amounts['ret_cofins'] ?? 0) + ($amounts['ret_csll'] ?? 0);
+        foreach ($amounts as $tax => $amount) {
+            $group = in_array($tax, ['ret_pis', 'ret_cofins', 'ret_csll'], true) ? $pcc : $amount;
+            $dispensed = $group <= 1000;
+            $final = $dispensed ? 0 : $amount;
+            $this->row($tax, null, $net, $retentions[$tax], $final, $dispensed ? ['dispensed' => true] : null, null);
+            $withheld += $final;
+        }
+        if ($amounts !== []) {
+            $this->memory[] = 'Retenções na fonte: '.implode('; ', array_map(fn ($tax) => strtoupper(substr($tax, 4))." {$this->rate($retentions[$tax])} = {$this->money($amounts[$tax])}", array_keys($amounts)))
+                .($pcc > 0 && $pcc <= 1000 ? ' — PIS/COFINS/CSLL dispensados (até R$ 10,00)' : '');
+        }
+        $regular = in_array($context['regime'], ['presumido', 'real'], true);
+        [$pis, $cofins] = $this->pisCofins($determination['pis_cofins'] ?? null, $net, 0);
+        $this->ibsCbs($determination['ibs_cbs'] ?? null, $net - ($regular ? $issAmount : 0) - $pis - $cofins);
+        if ($withheld > 0) {
+            $this->memory[] = 'Retido pelo tomador (sai do valor a receber) = '.$this->money($withheld);
+        }
+
+        return ['rows' => $this->rows, 'added_cents' => 0, 'withheld_cents' => $withheld, 'memory' => $this->memory, 'errors' => $this->errors];
     }
 
     private function ipi(?array $ipi, int $net): int

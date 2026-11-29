@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Fiscal\Nfse\NfseClient;
+use App\Modules\Fiscal\Nfse\NfseNacionalClient;
 use App\Modules\Fiscal\Sefaz\NfephpSefaz;
 use App\Modules\Fiscal\Sefaz\SefazClient;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -14,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Comunicação com a SEFAZ (os testes trocam por uma SEFAZ simulada).
         $this->app->bind(SefazClient::class, NfephpSefaz::class);
+        $this->app->bind(NfseClient::class, NfseNacionalClient::class);
     }
 
     public function boot(): void

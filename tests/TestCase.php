@@ -2,9 +2,11 @@
 
 namespace Tests;
 
+use App\Modules\Fiscal\Nfse\NfseClient;
 use App\Modules\Fiscal\Sefaz\SefazClient;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use RuntimeException;
+use Tests\Support\FakeNfse;
 use Tests\Support\FakeSefaz;
 
 abstract class TestCase extends BaseTestCase
@@ -12,11 +14,15 @@ abstract class TestCase extends BaseTestCase
     /** SEFAZ simulada: nenhum teste fala com a SEFAZ de verdade. */
     protected FakeSefaz $sefaz;
 
+    protected FakeNfse $nfse;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->sefaz = new FakeSefaz;
         $this->app->instance(SefazClient::class, $this->sefaz);
+        $this->nfse = new FakeNfse;
+        $this->app->instance(NfseClient::class, $this->nfse);
     }
 
     /**

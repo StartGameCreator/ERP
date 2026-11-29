@@ -63,10 +63,12 @@ class TitleService
 
     public function fromSale(SalesOrder $order): void
     {
-        if (! $this->enabled($order->tenant_id) || $order->total_cents === 0) {
+        // Tributos retidos pelo tomador (ISS e federais sobre serviços) não são recebidos: o título é o líquido.
+        $receivable = $order->total_cents - (int) $order->withheld_cents;
+        if (! $this->enabled($order->tenant_id) || $receivable <= 0) {
             return;
         }
-        $this->installments('receivable', $order->tenant_id, $order->branch_id, $order->customer_id, $order->total_cents, $order->invoiced_at ?? now(),
+        $this->installments('receivable', $order->tenant_id, $order->branch_id, $order->customer_id, $receivable, $order->invoiced_at ?? now(),
             $order->payment_term_id ? PaymentTerm::query()->find($order->payment_term_id) : null,
             FinanceDefaults::categoryId($order->tenant_id, 'sales'), "Pedido de venda {$order->number}", $order);
     }

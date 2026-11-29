@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3, 9.4A, 9.4B, 9.5, 9.6 e 9.7 ✔ em código; GO e DF primeiro)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3, 9.4A, 9.4B, 9.4C, 9.5, 9.6 e 9.7 ✔ em código; GO e DF primeiro)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -136,7 +136,7 @@ Decisão: docs/decisions/0009-financeiro.md (escopo definido com o usuário em 2
 - [ ] Boleto/Pix/cartão integrados (→ Fase 10) · DRE e centros de custo
 
 ## FASE 9 — Motor fiscal [~] EM ANDAMENTO · 9.1 a 9.3, 9.4A, 9.5 e 9.6 prontas em código · UFs iniciais: GO e DF
-Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 0011 (9.2 motor de regras) 0012 (9.3 cálculo) 0013 (9.4 documentos), 0020 (9.4B SEFAZ), 0015 (9.5 entradas) 0016 (9.6A Simples/MEI) 0017 (9.6B Presumido/ICMS) e 0018 (9.6C Lucro Real) em docs/decisions
+Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 0011 (9.2 motor de regras) 0012 (9.3 cálculo) 0013 (9.4 documentos), 0020 (9.4B SEFAZ), 0021 (9.4C ISS/NFS-e), 0015 (9.5 entradas) 0016 (9.6A Simples/MEI) 0017 (9.6B Presumido/ICMS) e 0018 (9.6C Lucro Real) em docs/decisions
 - [x] 9.1 Tabelas oficiais com vigência e fonte: NCM (Siscomex), municípios (IBGE), CFOP, CST/CSOSN, ICMS interestadual 4/7/12%, interna GO 19% e DF 20% (a validar)
 - [x] 9.1 Comando erp:fiscal:reference (semeadura + importações com registro de versão)
 - [x] 9.1 Regime tributário com histórico (MEI, Simples, Presumido, Real) e CRT/PIS-COFINS/IRPJ derivados; tela "Regime tributário"
@@ -165,7 +165,12 @@ Plano: docs/fiscal/PLANO-MOTOR-FISCAL.md · Decisões: 0010 (9.1 fundação), 00
 - [x] 9.4B Telas: ações na lista de notas, números a inutilizar, SEFAZ e contingência no emissor, avisos no PDV · SEFAZ simulada em todos os testes
 - [x] 9.4B Testes: 9 back-end e 3 front-end novos (e os de emissão/PDV adaptados)
 - [ ] 9.4B Testar em homologação real (A1 + credenciamento + CSC) · prazos de cancelamento por UF · aviso de off-line perto de 24 h · desfazer venda ao cancelar
-- [ ] 9.4C NFS-e (depende do motor de ISS)
+- [x] 9.4C Serviço no cadastro (item LC 116, cTribNac, NBS, retenções) e regras de ISS por município/item (Goiânia e Brasília semeados a conferir)
+- [x] 9.4C Cálculo: ISS (local de incidência, Simples no DAS, retenção pelo tomador), retenções PIS/COFINS/CSLL, IRRF e INSS com dispensa até R$ 10; título a receber líquido
+- [x] 9.4C NFS-e Padrão Nacional: DPS assinada por código de serviço, envio à API nacional, rejeição, reenvio agendado, cancelamento e DANFSe; NF-e só com as mercadorias
+- [x] 9.4C Apuração do ISS por filial e município (Presumido/Real) · telas: serviço no produto, regra de ISS, NFS-e no pedido, série da DPS
+- [x] 9.4C Testes: 9 back-end e 3 front-end novos
+- [ ] 9.4C Validar DPS/evento no XSD e na produção restrita (A1) · alíquotas por item GO/DF · provedores municipais · Bloco A do SPED · retenções como crédito · ISS como tomador
 - [ ] Certificado A1 real + credenciamento na SEFAZ GO/DF + CSC (do lado do negócio) · instalar php8.4-soap no host
 - [x] 9.5 Importação do XML (.xml ou .zip) com proteção contra XXE; fornecedor criado pela nota; recusa duplicada e de outra empresa
 - [x] 9.5 Vínculo item → produto (memória por fornecedor, GTIN) com fator de conversão; conferência com o pedido de compra

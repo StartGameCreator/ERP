@@ -38,6 +38,9 @@ class PlatformRulesSeeder
             foreach ($data['pis_cofins'] as $rule) {
                 $created['rules'] += $this->rule("pis_cofins.{$rule['key']}", 'pis_cofins', $rule);
             }
+            foreach ($data['iss'] as $rule) {
+                $created['rules'] += $this->rule("iss.{$rule['key']}", 'iss', $rule);
+            }
             foreach ($data['ibs_cbs'] as $rule) {
                 $created['rules'] += $this->rule("ibs_cbs.{$rule['key']}", 'ibs_cbs', $rule + $data['ibs_cbs_2026']);
             }

@@ -59,6 +59,8 @@ export interface SalesItem {
   returned_quantity: string
   /** Módulo fiscal (Fase 9.3). */
   cfop?: string | null
+  /** Serviço: vai na NFS-e, não na NF-e/NFC-e. */
+  is_service?: boolean
   order_discount_cents?: number
   taxes_added_cents?: number
   tax_steps?: string[]
@@ -70,6 +72,8 @@ export interface SalesFiscal {
   messages: { errors: string[]; warnings: string[] } | null
   totals: Record<string, number> | null
   taxes_added_cents: number
+  /** ISS e tributos federais retidos pelo tomador: saem do valor a receber. */
+  withheld_cents?: number
   frozen_at: string | null
 }
 export interface DocReturn { id: string; number: number; total_cents: number; reason: string; created_at: string | null }

@@ -40,6 +40,11 @@ export function DocumentTaxes({ fiscal, items, subtotal, discount, total }: { fi
             Produtos {formatCents(subtotal)} − desconto {formatCents(discount)} + ST/FCP-ST/IPI {formatCents(fiscal.taxes_added_cents)} = <strong data-testid="invoice-total">{formatCents(total)}</strong>
           </p>
         )}
+        {fiscal.status === 'ok' && (fiscal.withheld_cents ?? 0) > 0 && (
+          <p className="text-sm" data-testid="withheld">
+            Retido pelo tomador (ISS e tributos federais) {formatCents(fiscal.withheld_cents!)} · <strong>a receber {formatCents(total - fiscal.withheld_cents!)}</strong>
+          </p>
+        )}
         <ul className="flex flex-col gap-3">
           {items.map((item, i) => (
             <li key={`${item.product_id}-${i}`} className="rounded-lg border border-line p-3 text-sm">

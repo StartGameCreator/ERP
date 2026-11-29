@@ -52,7 +52,7 @@ final class SpedData
     public function outputs(): array
     {
         $docs = DB::table('fiscal_documents as f')->leftJoin('sales_orders as o', fn ($j) => $j->on('o.id', '=', 'f.source_id')->where('f.source_type', 'sales_order'))
-            ->where('f.tenant_id', $this->tenant->id)->where('f.branch_id', $this->branch->id)->whereBetween('f.issued_at', [$this->from, $this->to])
+            ->where('f.tenant_id', $this->tenant->id)->where('f.branch_id', $this->branch->id)->whereIn('f.model', [55, 65])->whereBetween('f.issued_at', [$this->from, $this->to])
             ->orderBy('f.model')->orderBy('f.series')->orderBy('f.number')
             ->get(['f.*', 'o.customer_id', 'o.payment_term_id', 'o.channel']);
 

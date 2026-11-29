@@ -33,7 +33,9 @@ final class RuleSchema
             'ncm_prefix' => ['nullable', 'regex:/^\d{2,8}$/'],
             'cest' => ['nullable', 'regex:/^\d{7}$/'],
             'product_origin' => ['nullable', 'integer', 'between:0,8'],
-            'item_nature' => ['nullable', Rule::in(['resale', 'production'])],
+            'item_nature' => ['nullable', Rule::in(['resale', 'production', 'service'])],
+            'municipality' => ['nullable', 'regex:/^\d{7}$/'],
+            'service_code' => ['nullable', 'regex:/^\d{2}\.\d{2}$/'],
             // Regra por produto só existe na empresa (a plataforma não conhece os produtos).
             'product_id' => $tenantId === null ? ['prohibited'] : ['nullable', 'uuid', $product],
         ];
@@ -93,6 +95,14 @@ final class RuleSchema
                 'cbs_rate' => ['required', 'numeric', 'min:0', 'max:100'],
                 'ibs_uf_rate' => ['required', 'numeric', 'min:0', 'max:100'],
                 'ibs_mun_rate' => ['required', 'numeric', 'min:0', 'max:100'],
+            ],
+            'iss' => [
+                'rate' => ['required', 'numeric', 'min:0', 'max:5'],      // 2% a 5% (LC 116, art. 8º e 8º-A); 0 = no DAS / não incide
+                // tribISSQN da NFS-e: 1 tributável, 2 imunidade, 3 exportação, 4 não incidência.
+                'taxation' => ['nullable', Rule::in(['1', '2', '3', '4'])],
+                // Retenção pelo tomador: nunca, quando o tomador é PJ (lei municipal) ou sempre.
+                'withholding' => ['nullable', Rule::in(['never', 'company_customer', 'always'])],
+                'base_reduction_pct' => $pct,
             ],
             default => [],
         };

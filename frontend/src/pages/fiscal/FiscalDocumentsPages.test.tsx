@@ -88,7 +88,7 @@ describe('emissor de notas', () => {
     await user.type(screen.getByLabelText(/^CSC \(código/), 'ABCDEF0123456789')
     await user.click(screen.getByRole('button', { name: 'Salvar' }))
 
-    await waitFor(() => expect(saveEmitter).toHaveBeenCalledWith('b1', { nfe_series: 1, nfe_next_number: 5, nfce_series: 1, nfce_next_number: 1, csc_id: '1', csc_token: 'ABCDEF0123456789' }))
+    await waitFor(() => expect(saveEmitter).toHaveBeenCalledWith('b1', { nfe_series: 1, nfe_next_number: 5, nfce_series: 1, nfce_next_number: 1, csc_id: '1', csc_token: 'ABCDEF0123456789', nfse_series: 1, nfse_next_number: 1 }))
     expect(await screen.findByLabelText('Próximo número NF-e')).toHaveAccessibleDescription('Já existe a nota 12 nesta série: o próximo número deve ser maior.')
   })
 })
