@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → **Fase 9 (motor fiscal: 9.1 a 9.3, 9.4A, 9.4B, 9.4C, 9.5, 9.6 e 9.7 ✔ em código; GO e DF primeiro)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → **Fase 10 (HUB de pagamentos: 10A ✔ em código; Mercado Pago)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -209,8 +209,20 @@ Decisão: docs/decisions/0014-pdv-frente-de-caixa.md
 - [x] Testes: 10 back-end e 8 front-end novos
 - [ ] Offline com sincronização (Fase 18 — SEUPDV) · TEF/maquininha e Pix automático (Fase 10) · impressora térmica · PWA instalável
 
-## FASES 10–20 (Prompt Mestre) — todas [ ]
-10 HUB de pagamentos · 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
+## FASE 10 — HUB de pagamentos [~] EM ANDAMENTO · 10A pronta em código · provedor: Mercado Pago
+Decisão: docs/decisions/0022-hub-de-pagamentos.md
+- [x] 10A Conta de recebimento por empresa/revendedor/plataforma (credenciais criptografadas, teste de conexão, conta financeira)
+- [x] 10A Cobranças Pix, boleto e link de cartão para títulos a receber e faturas da plataforma; uma pendente por vez; cancelar
+- [x] 10A Webhook assinado (guarda → fila → confere → consulta o provedor) + consulta de segurança (erp:payments:sync)
+- [x] 10A Baixa automática no título (conta financeira) e na fatura (reativa assinatura); nunca em dobro; estorno sinalizado
+- [x] 10A Telas: Pagamentos, botão Cobrar (receber e faturas), Pagar em Minha assinatura · RLS testado
+- [x] 10A Testes: 10 back-end e 4 front-end novos
+- [ ] 10A Testar com credenciais de teste do Mercado Pago e webhook (precisa de https) · tarifa como despesa · multa/juros no boleto
+- [ ] 10B Pix no PDV (QR dinâmico, venda confirma sozinha) · maquininha Mercado Pago Point
+- [ ] Outros provedores · split/subcontas
+
+## FASES 11–20 (Prompt Mestre) — todas [ ]
+11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim

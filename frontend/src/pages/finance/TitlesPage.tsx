@@ -11,6 +11,7 @@ import { SearchInput } from '../../components/ui/SearchInput'
 import { cancelTitle, listTitles } from '../../features/finance/api'
 import type { Title, TitleKind } from '../../features/finance/api'
 import { SettleModal } from '../../features/finance/SettleModal'
+import { ChargeDialog } from '../../features/payments/ChargeDialog'
 import { TitleDetailModal, TitleFormModal } from '../../features/finance/TitleModals'
 import { toApiError } from '../../lib/api'
 import { cn } from '../../lib/cn'
@@ -24,7 +25,10 @@ const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR'
 
 export default function TitlesPage({ kind }: { kind: TitleKind }) {
   const client = useQueryClient()
-  const canManage = can(useAuthStore((s) => s.user), 'finance.manage')
+  const user = useAuthStore((s) => s.user)
+  const canManage = can(user, 'finance.manage')
+  const payments = (user?.modules ?? []).includes('pagamentos')
+  const [charging, setCharging] = useState<Title | null>(null)
   const receivable = kind === 'receivable'
   const [status, setStatus] = useState('pending')
   const [q, setQ] = useState('')
@@ -66,6 +70,9 @@ export default function TitlesPage({ kind }: { kind: TitleKind }) {
           {canManage && (t.status === 'open' || t.status === 'partial') && (
             <Button size="sm" variant="primary" onClick={() => setSettling(t)} aria-label={`${receivable ? 'Receber' : 'Pagar'} título ${t.number}`}>{receivable ? 'Receber' : 'Pagar'}</Button>
           )}
+          {receivable && payments && canManage && (t.status === 'open' || t.status === 'partial') && (
+            <Button size="sm" onClick={() => setCharging(t)} aria-label={`Cobrar título ${t.number}`}>Cobrar</Button>
+          )}
           <Button size="sm" onClick={() => setDetail(t.id)} aria-label={`Detalhes do título ${t.number}`}>Detalhes</Button>
           {canManage && t.status === 'open' && t.paid_cents === 0 && (
             <Button size="sm" variant="ghost" onClick={() => setCanceling(t)} aria-label={`Cancelar título ${t.number}`}>Cancelar</Button>
@@ -105,6 +112,7 @@ export default function TitlesPage({ kind }: { kind: TitleKind }) {
         pagination={pagination ? { page: pagination.current_page, lastPage: pagination.last_page, total: pagination.total, onPageChange: setPage } : undefined}
       />
       <SettleModal title={settling} onClose={() => setSettling(null)} />
+      {charging && <ChargeDialog payableType="title" payableId={charging.id} label={`título ${charging.number}`} amountCents={charging.open_cents} canCharge onClose={() => setCharging(null)} />}
       <TitleDetailModal id={detail} canManage={canManage} onClose={() => setDetail(null)} />
       <TitleFormModal kind={kind} open={creating} onClose={() => setCreating(false)} />
       <ConfirmationDialog

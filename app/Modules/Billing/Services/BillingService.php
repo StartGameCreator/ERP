@@ -111,15 +111,15 @@ class BillingService
         return $invoice;
     }
 
-    /** Baixa manual do pagamento; se não restar fatura vencida, a assinatura volta a ativa (e o acesso, se a cobrança o suspendeu). */
-    public function markPaid(Invoice $invoice, string $method, ?Carbon $paidAt, ?string $notes, User $by): Invoice
+    /** Baixa do pagamento (manual, ou automática pelo HUB de pagamentos com $by nulo); se não restar fatura vencida, a assinatura volta a ativa (e o acesso, se a cobrança o suspendeu). */
+    public function markPaid(Invoice $invoice, string $method, ?Carbon $paidAt, ?string $notes, ?User $by): Invoice
     {
         if ($invoice->status !== 'open') {
             throw ValidationException::withMessages(['invoice' => 'Só faturas em aberto podem receber baixa.']);
         }
 
         DB::transaction(function () use ($invoice, $method, $paidAt, $notes, $by) {
-            $invoice->update(['status' => 'paid', 'paid_at' => $paidAt ?? now(), 'payment_method' => $method, 'notes' => $notes, 'paid_by' => $by->id]);
+            $invoice->update(['status' => 'paid', 'paid_at' => $paidAt ?? now(), 'payment_method' => $method, 'notes' => $notes, 'paid_by' => $by?->id]);
             $this->refreshStanding($invoice->subscription);
         });
 

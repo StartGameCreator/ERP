@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Badge, StatusBadge } from '../../components/ui/Badge'
+import { Button } from '../../components/ui/Button'
 import { DataTable } from '../../components/ui/DataTable'
 import type { Column } from '../../components/ui/DataTable'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -13,10 +15,11 @@ import { toApiError } from '../../lib/api'
 import { formatCents } from '../../lib/money'
 import { accessLevel } from '../../lib/permissions'
 import { useAuthStore } from '../../stores/authStore'
+import { ChargeDialog } from '../../features/payments/ChargeDialog'
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—')
 
-const columns: Column<Invoice>[] = [
+const baseColumns: Column<Invoice>[] = [
   { key: 'number', header: 'Fatura', render: (i) => <code className="text-xs">{i.number}</code> },
   { key: 'period', header: 'Período', render: (i) => `${date(i.period_start)} a ${date(i.period_end)}` },
   { key: 'due', header: 'Vencimento', render: (i) => date(i.due_at) },
@@ -26,6 +29,11 @@ const columns: Column<Invoice>[] = [
 
 /** Visão do cliente (empresa ou revendedor): plano, situação, módulos e faturas. */
 export default function MyBillingPage() {
+  const [paying, setPaying] = useState<Invoice | null>(null)
+  const columns: Column<Invoice>[] = [...baseColumns, {
+    key: 'pay', header: 'Pagamento', render: (i) => (i.status === 'open'
+      ? <Button size="sm" variant={i.overdue ? 'primary' : 'secondary'} onClick={() => setPaying(i)} aria-label={`Pagar fatura ${i.number}`}>Pagar</Button> : null),
+  }]
   const isReseller = accessLevel(useAuthStore((s) => s.user)) === 'reseller'
   const query = useQuery({ queryKey: ['billing', 'my'], queryFn: fetchMyBilling })
   const header = (
@@ -104,6 +112,7 @@ export default function MyBillingPage() {
 
         <Section title="Faturas">
           <DataTable caption="Minhas faturas" columns={columns} rows={invoices} getRowKey={(i) => i.id} emptyTitle="Nenhuma fatura ainda" />
+          {paying && <ChargeDialog payableType="invoice" payableId={paying.id} label={`fatura ${paying.number}`} amountCents={paying.amount_cents} canCharge={false} onClose={() => setPaying(null)} />}
         </Section>
       </div>
     </>

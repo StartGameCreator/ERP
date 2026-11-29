@@ -4,9 +4,11 @@ namespace Tests;
 
 use App\Modules\Fiscal\Nfse\NfseClient;
 use App\Modules\Fiscal\Sefaz\SefazClient;
+use App\Modules\Payments\Gateways\PaymentGateway;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use RuntimeException;
 use Tests\Support\FakeNfse;
+use Tests\Support\FakePaymentGateway;
 use Tests\Support\FakeSefaz;
 
 abstract class TestCase extends BaseTestCase
@@ -16,6 +18,8 @@ abstract class TestCase extends BaseTestCase
 
     protected FakeNfse $nfse;
 
+    protected FakePaymentGateway $payments;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -23,6 +27,8 @@ abstract class TestCase extends BaseTestCase
         $this->app->instance(SefazClient::class, $this->sefaz);
         $this->nfse = new FakeNfse;
         $this->app->instance(NfseClient::class, $this->nfse);
+        $this->payments = new FakePaymentGateway;
+        $this->app->instance(PaymentGateway::class, $this->payments);
     }
 
     /**

@@ -8,3 +8,4 @@ Schedule::job(new PurgeExpiredTokensJob)->name('purge-expired-tokens')->dailyAt(
 Schedule::command('erp:domains:verify')->hourly()->withoutOverlapping();
 Schedule::command('erp:billing:run')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('erp:fiscal:transmit')->everyMinute()->withoutOverlapping(); // notas pendentes de envio à SEFAZ (9.4B)
+Schedule::command('erp:payments:sync')->everyMinute()->withoutOverlapping(); // consulta de segurança das cobranças (Fase 10)

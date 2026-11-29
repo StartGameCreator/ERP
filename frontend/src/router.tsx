@@ -15,6 +15,7 @@ const BranchesPage = lazy(() => import('./pages/BranchesPage'))
 const BrandSettingsPage = lazy(() => import('./pages/BrandSettingsPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ClientMapPage = lazy(() => import('./pages/ClientMapPage'))
+const PaymentAccountPage = lazy(() => import('./pages/payments/PaymentAccountPage'))
 const EmailVerifiedPage = lazy(() => import('./pages/EmailVerifiedPage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
@@ -123,6 +124,7 @@ export const routes: RouteObject[] = [
           { path: '/billing/subscriptions', element: guarded('billing.manage', <SubscriptionsPage />) },
           { path: '/billing/invoices', element: guarded('billing.manage', <InvoicesPage />) },
           { path: '/billing/my', element: guarded('billing.view', <MyBillingPage />) },
+          { path: '/payments', element: page(<PaymentAccountPage />) },
         ],
       },
     ],

@@ -9,6 +9,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { invoiceStatus, listInvoices } from '../../features/billing/api'
 import type { Invoice } from '../../features/billing/api'
 import { InvoiceActionModal } from '../../features/billing/InvoiceActionModal'
+import { ChargeDialog } from '../../features/payments/ChargeDialog'
 import { toApiError } from '../../lib/api'
 import { formatCents } from '../../lib/money'
 
@@ -18,6 +19,7 @@ export default function InvoicesPage() {
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const [target, setTarget] = useState<{ invoice: Invoice; action: 'pay' | 'void' } | null>(null)
+  const [charging, setCharging] = useState<Invoice | null>(null)
   const query = useQuery({ queryKey: ['billing', 'invoices', { status, page }], queryFn: () => listInvoices({ status, page }) })
   const pagination = query.data?.pagination
 
@@ -34,6 +36,7 @@ export default function InvoicesPage() {
       render: (i) =>
         i.status === 'open' ? (
           <div className="flex gap-2">
+            <Button size="sm" onClick={() => setCharging(i)} aria-label={`Cobrar fatura ${i.number}`}>Cobrar</Button>
             <Button size="sm" variant="primary" onClick={() => setTarget({ invoice: i, action: 'pay' })} aria-label={`Registrar pagamento da fatura ${i.number}`}>
               Registrar pagamento
             </Button>
@@ -74,6 +77,7 @@ export default function InvoicesPage() {
         pagination={pagination ? { page: pagination.current_page, lastPage: pagination.last_page, total: pagination.total, onPageChange: setPage } : undefined}
       />
       <InvoiceActionModal invoice={target?.invoice ?? null} action={target?.action ?? 'pay'} onClose={() => setTarget(null)} />
+      {charging && <ChargeDialog payableType="invoice" payableId={charging.id} label={`fatura ${charging.number}`} amountCents={charging.amount_cents} canCharge onClose={() => setCharging(null)} />}
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -45,6 +45,8 @@ export const navItems: NavItem[] = [
   { to: '/finance/cash', label: 'Caixa', icon: Landmark, permission: 'cash.operate', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') && !u.permissions.includes('finance.view') && !u.permissions.includes('*') },
   { to: '/finance/cash-flow', label: 'Fluxo de caixa', icon: ChartNoAxesColumn, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
   { to: '/finance/reconciliation', label: 'Conciliação', icon: FileCheck2, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
+  // HUB de pagamentos (Fase 10): conta Mercado Pago da empresa.
+  { to: '/payments', label: 'Pagamentos', icon: Wallet, permission: 'finance.manage', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') && u.modules.includes('pagamentos') },
   { to: '/finance/settings', label: 'Plano de contas', icon: BookOpen, permission: 'finance.view', visible: (u) => u.tenant_id !== null && u.modules.includes('financeiro') },
   // Fiscal (Fase 9): regime tributário é dado cadastral da empresa, não depende do módulo "fiscal".
   { to: '/fiscal/profile', label: 'Regime tributário', icon: Scale, permission: 'fiscal.view', visible: (u) => u.tenant_id !== null },
@@ -62,6 +64,7 @@ export const navItems: NavItem[] = [
   { to: '/billing/plans', label: 'Planos', icon: Package, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/subscriptions', label: 'Assinaturas', icon: CreditCard, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/invoices', label: 'Faturas', icon: FileText, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
+  { to: '/payments', label: 'Recebimento (Mercado Pago)', icon: Wallet, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/my', label: 'Minha assinatura', icon: ReceiptText, permission: 'billing.view', visible: (u) => !u.is_platform_admin && u.reseller_id !== null },
   { to: '/audit', label: 'Auditoria', icon: ScrollText, permission: 'audit.view' },
   { to: '/profile', label: 'Meu perfil', icon: UserRound },
