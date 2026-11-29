@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -275,8 +275,17 @@ Decisão: docs/decisions/0026-pet.md
 - [x] Testes: 6 back-end (inclui RLS) e 3 front-end novos
 - [ ] Depois: fotos · pacotes de banho · hotel/creche · leva e traz
 
-## FASES 15–20 (Prompt Mestre) — todas [ ]
-15 Agro
+## FASE 15 — Agro [x] PRONTA EM CÓDIGO (lavoura)
+Decisão: docs/decisions/0027-agro.md
+- [x] Fazendas (filial do estoque, CAR, inscrição de produtor) e talhões
+- [x] Safras com produto colhido e meta; plantio por talhão (área ≤ talhão, cultivar)
+- [x] Caderno de campo: insumos baixam do estoque, custo de serviços, carência na pulverização, estorno com motivo
+- [x] Colheita entra no estoque (custo da safra); colher na carência só com justificativa (auditoria)
+- [x] Resultado: custo/ha, produtividade × meta, custo por unidade colhida, por talhão
+- [x] Testes: 9 back-end (inclui RLS) e 2 front-end
+- [ ] Depois: NF-e de produtor (A1) · pecuária · máquinas e mapas · contratos e receita por safra
+
+## FASES 16–20 (Prompt Mestre) — todas [ ]
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim

@@ -28,6 +28,9 @@ const PatientPage = lazy(() => import('./pages/clinic/PatientPage'))
 const InsurancePage = lazy(() => import('./pages/clinic/InsurancePage'))
 const PetsPage = lazy(() => import('./pages/pet/PetsPage'))
 const PetPage = lazy(() => import('./pages/pet/PetPage'))
+const FarmsPage = lazy(() => import('./pages/agro/FarmsPage'))
+const SeasonsPage = lazy(() => import('./pages/agro/SeasonsPage'))
+const SeasonPage = lazy(() => import('./pages/agro/SeasonPage'))
 const PrintRecordPage = lazy(() => import('./pages/clinic/PrintRecordPage'))
 const PublicBookingPage = lazy(() => import('./pages/agenda/PublicBookingPage'))
 const PublicBookingStatusPage = lazy(() => import('./pages/agenda/PublicBookingPage').then((m) => ({ default: m.PublicBookingStatusPage })))
@@ -153,6 +156,9 @@ export const routes: RouteObject[] = [
           { path: '/food/reservations', element: guarded('pos.sell', <ReservationsPage />) },
           { path: '/clinic/patients', element: guarded('clinic.patients', <PatientsPage />) },
           { path: '/clinic/patients/:id', element: guarded('clinic.patients', <PatientPage />) },
+          { path: '/agro/farms', element: guarded('agro.manage', <FarmsPage />) },
+          { path: '/agro/seasons', element: guarded('agro.manage', <SeasonsPage />) },
+          { path: '/agro/seasons/:id', element: guarded('agro.manage', <SeasonPage />) },
           { path: '/pet/pets', element: guarded('pet.manage', <PetsPage />) },
           { path: '/pet/pets/:id', element: guarded('pet.manage', <PetPage />) },
           { path: '/clinic/insurance', element: guarded('clinic.billing', <InsurancePage />) },

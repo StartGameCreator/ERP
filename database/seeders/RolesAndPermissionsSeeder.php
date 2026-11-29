@@ -31,6 +31,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'clinic' => ['clinic.patients' => 'Cadastrar e ver pacientes (ficha, sem dados de saúde)', 'clinic.records' => 'Ver e registrar prontuário e dados de saúde (profissional de saúde)',
             'clinic.billing' => 'Convênios: operadoras, tabela de preços, guias e lotes'],
         'pet' => ['pet.manage' => 'Cadastrar pets e tutores; banho e tosa', 'pet.records' => 'Prontuário veterinário, vacinas e receitas (veterinário)'],
+        'agro' => ['agro.manage' => 'Fazendas, safras e caderno de campo (Agro)'],
         'agenda' => ['agenda.book' => 'Agendar e atender (agenda)', 'agenda.manage' => 'Configurar profissionais, expediente e serviços da agenda'],
         'billing' => ['billing.view' => 'Ver a própria assinatura e faturas', 'billing.manage' => 'Vender planos, assinaturas e dar baixa em faturas'],
     ];
@@ -40,9 +41,9 @@ class RolesAndPermissionsSeeder extends Seeder
         'reseller_admin' => ['Administrador do revendedor', 'reseller',
             ['resellers.view', 'tenants.view', 'tenants.manage', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'brand.manage', 'billing.view', 'billing.manage']],
         'tenant_admin' => ['Administrador da empresa', 'tenant',
-            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage', 'finance.view', 'finance.manage', 'cash.operate', 'fiscal.view', 'fiscal.manage', 'fiscal.issue', 'pos.sell', 'agenda.book', 'agenda.manage', 'clinic.patients', 'clinic.records', 'clinic.billing', 'pet.manage', 'pet.records']],
-        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage', 'finance.view', 'finance.manage', 'cash.operate', 'fiscal.view', 'fiscal.issue', 'pos.sell', 'agenda.book', 'agenda.manage', 'clinic.patients', 'clinic.billing', 'pet.manage']],
-        'employee' => ['Funcionário', 'tenant', ['branches.view', 'people.view', 'products.view', 'stock.view', 'sales.view', 'sales.manage', 'purchases.view', 'cash.operate', 'pos.sell', 'agenda.book', 'clinic.patients', 'pet.manage']],
+            ['tenants.view', 'branches.view', 'branches.manage', 'users.view', 'users.manage', 'roles.manage', 'audit.view', 'settings.manage', 'billing.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage', 'finance.view', 'finance.manage', 'cash.operate', 'fiscal.view', 'fiscal.manage', 'fiscal.issue', 'pos.sell', 'agenda.book', 'agenda.manage', 'clinic.patients', 'clinic.records', 'clinic.billing', 'pet.manage', 'pet.records', 'agro.manage']],
+        'manager' => ['Gerente', 'tenant', ['tenants.view', 'branches.view', 'users.view', 'audit.view', 'people.view', 'people.manage', 'products.view', 'products.manage', 'stock.view', 'stock.manage', 'sales.view', 'sales.manage', 'purchases.view', 'purchases.manage', 'finance.view', 'finance.manage', 'cash.operate', 'fiscal.view', 'fiscal.issue', 'pos.sell', 'agenda.book', 'agenda.manage', 'clinic.patients', 'clinic.billing', 'pet.manage', 'agro.manage']],
+        'employee' => ['Funcionário', 'tenant', ['branches.view', 'people.view', 'products.view', 'stock.view', 'sales.view', 'sales.manage', 'purchases.view', 'cash.operate', 'pos.sell', 'agenda.book', 'clinic.patients', 'pet.manage', 'agro.manage']],
         // Atende e registra no prontuário; não mexe em financeiro, estoque nem configurações.
         'health_professional' => ['Profissional de saúde', 'tenant', ['branches.view', 'people.view', 'agenda.book', 'clinic.patients', 'clinic.records', 'pet.manage', 'pet.records']],
     ];

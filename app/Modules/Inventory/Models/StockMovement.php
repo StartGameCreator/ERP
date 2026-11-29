@@ -25,6 +25,9 @@ class StockMovement extends Model
         'inventory_count' => 'Inventário (contagem)',
         'transfer_in' => 'Transferência recebida',
         'transfer_out' => 'Transferência enviada',
+        'field_use' => 'Uso na lavoura (Agro)',
+        'harvest' => 'Colheita (Agro)',
+        'field_reversal' => 'Estorno de operação de campo (Agro)',
     ];
 
     protected $fillable = ['tenant_id', 'branch_id', 'product_id', 'direction', 'reason', 'quantity', 'balance_after', 'unit_cost_cents', 'document_type', 'document_id', 'notes', 'user_id'];
