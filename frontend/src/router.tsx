@@ -14,6 +14,7 @@ const AuditPage = lazy(() => import('./pages/AuditPage'))
 const BranchesPage = lazy(() => import('./pages/BranchesPage'))
 const BrandSettingsPage = lazy(() => import('./pages/BrandSettingsPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const ClientMapPage = lazy(() => import('./pages/ClientMapPage'))
 const EmailVerifiedPage = lazy(() => import('./pages/EmailVerifiedPage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
@@ -84,6 +85,7 @@ export const routes: RouteObject[] = [
           { path: '/resellers/:id/brand', element: guarded('brand.manage', <BrandSettingsPage />) },
           { path: '/brand', element: guarded('brand.manage', <BrandSettingsPage />) },
           { path: '/tenants', element: guarded('tenants.view', <TenantsPage />) },
+          { path: '/client-map', element: guarded('tenants.view', <ClientMapPage />) },
           { path: '/branches', element: guarded('branches.view', <BranchesPage />) },
           { path: '/users', element: guarded('users.view', <UsersPage />) },
           { path: '/roles', element: guarded('roles.manage', <RolesPage />) },

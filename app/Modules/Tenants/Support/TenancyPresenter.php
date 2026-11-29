@@ -24,6 +24,8 @@ class TenancyPresenter
             'status' => $reseller->status,
             'contact_email' => $reseller->contact_email,
             'max_tenants' => $reseller->max_tenants,
+            'uf' => $reseller->uf,
+            'city_ibge' => $reseller->city_ibge,
             'created_at' => $reseller->created_at?->toIso8601String(),
         ];
     }

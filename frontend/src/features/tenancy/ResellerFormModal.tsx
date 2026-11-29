@@ -1,12 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '../../components/ui/Button'
 import { SelectField, TextField } from '../../components/ui/FormField'
 import { Modal } from '../../components/ui/Modal'
 import { toApiError } from '../../lib/api'
+import { UFS } from '../../lib/br'
+import { listMunicipalities } from '../fiscal/api'
 import { applyServerErrors } from '../../lib/forms'
 import { toast } from '../../stores/toastStore'
 import { createReseller, updateReseller } from './api'
@@ -19,6 +21,8 @@ const schema = z.object({
   contact_email: z.union([z.literal(''), z.string().trim().email('E-mail inválido.')]),
   max_tenants: z.string().regex(LIMIT_PATTERN, 'Use um número inteiro ou deixe vazio.'),
   status: z.enum(['active', 'suspended']),
+  uf: z.string(),
+  city_ibge: z.string(),
 })
 type Form = z.infer<typeof schema>
 
@@ -28,6 +32,8 @@ const toForm = (r?: Reseller | null): Form => ({
   contact_email: r?.contact_email ?? '',
   max_tenants: limitField(r?.max_tenants ?? null),
   status: r?.status ?? 'active',
+  uf: r?.uf ?? '',
+  city_ibge: r?.city_ibge ?? '',
 })
 
 /** Cria ou edita um revendedor (somente administração da plataforma). */
@@ -35,7 +41,9 @@ export function ResellerFormModal({ open, reseller, onClose }: { open: boolean; 
   const client = useQueryClient()
   const formId = useId()
   const editing = Boolean(reseller)
-  const { register, handleSubmit, reset, setError, formState } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: toForm(reseller) })
+  const { register, handleSubmit, reset, setError, control, formState } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: toForm(reseller) })
+  const uf = useWatch({ control, name: 'uf' }) ?? ''
+  const municipalities = useQuery({ queryKey: ['fiscal', 'municipalities', uf], queryFn: () => listMunicipalities(uf), enabled: open && uf !== '' })
 
   useEffect(() => {
     if (open) reset(toForm(reseller))
@@ -43,7 +51,7 @@ export function ResellerFormModal({ open, reseller, onClose }: { open: boolean; 
 
   const mutation = useMutation({
     mutationFn: (v: Form) => {
-      const input = { name: v.name, slug: v.slug, contact_email: v.contact_email || null, max_tenants: parseLimit(v.max_tenants) }
+      const input = { name: v.name, slug: v.slug, contact_email: v.contact_email || null, max_tenants: parseLimit(v.max_tenants), uf: v.uf || null, city_ibge: v.uf ? v.city_ibge || null : null }
       return reseller ? updateReseller(reseller.id, { ...input, status: v.status }) : createReseller(input)
     },
     onSuccess: () => {
@@ -77,6 +85,14 @@ export function ResellerFormModal({ open, reseller, onClose }: { open: boolean; 
         <TextField label="Identificador" hint="Ex.: loja-azul" error={formState.errors.slug?.message} {...register('slug')} />
         <TextField label="E-mail de contato" type="email" error={formState.errors.contact_email?.message} {...register('contact_email')} />
         <TextField label="Limite de empresas" inputMode="numeric" hint="Vazio = sem limite" error={formState.errors.max_tenants?.message} {...register('max_tenants')} />
+        <SelectField label="UF" options={[{ value: '', label: 'Não informada' }, ...UFS.map((u) => ({ value: u, label: u }))]} {...register('uf')} />
+        <SelectField
+          label="Município"
+          disabled={uf === ''}
+          error={formState.errors.city_ibge?.message}
+          options={[{ value: '', label: uf === '' ? 'Escolha a UF' : 'Selecione' }, ...(municipalities.data ?? []).map((m) => ({ value: m.code, label: m.name }))]}
+          {...register('city_ibge')}
+        />
         {editing && (
           <SelectField
             label="Situação"

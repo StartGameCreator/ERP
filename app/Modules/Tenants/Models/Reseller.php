@@ -22,7 +22,7 @@ class Reseller extends Model
     /** @use HasFactory<ResellerFactory> */
     use Auditable, HasFactory, HasUuids, SoftDeletes;
 
-    protected $fillable = ['name', 'slug', 'status', 'contact_email', 'max_tenants'];
+    protected $fillable = ['name', 'slug', 'status', 'contact_email', 'max_tenants', 'uf', 'city_ibge'];
 
     protected function casts(): array
     {

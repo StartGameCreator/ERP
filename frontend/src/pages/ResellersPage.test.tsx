@@ -30,7 +30,7 @@ describe('tela de revendedores', () => {
     await user.type(within(dialog).getByLabelText('Identificador'), 'loja-verde')
     await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
 
-    await waitFor(() => expect(vi.mocked(createReseller).mock.calls[0]?.[0]).toEqual({ name: 'Loja Verde', slug: 'loja-verde', contact_email: null, max_tenants: null }))
+    await waitFor(() => expect(vi.mocked(createReseller).mock.calls[0]?.[0]).toEqual({ name: 'Loja Verde', slug: 'loja-verde', contact_email: null, max_tenants: null, uf: null, city_ibge: null }))
   })
 
   it('mostra no campo o erro devolvido pela API', async () => {

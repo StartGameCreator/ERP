@@ -2,6 +2,8 @@
 
 namespace App\Modules\Tenants\Http\Controllers;
 
+use App\Modules\Fiscal\Support\FiscalRules;
+use App\Modules\Fiscal\Support\Uf;
 use App\Modules\Shared\Support\ApiResponse;
 use App\Modules\Tenants\Models\Reseller;
 use App\Modules\Tenants\Support\TenancyPresenter;
@@ -48,6 +50,8 @@ class ResellerController
             'contact_email' => ['nullable', 'email', 'max:255'],
             'status' => ['nullable', Rule::in(['active', 'suspended'])],
             'max_tenants' => ['nullable', 'integer', 'min:0'],
+            'uf' => ['nullable', Rule::in(Uf::all())],
+            'city_ibge' => ['nullable', 'required_with:uf', 'regex:/^\d{7}$/', FiscalRules::municipality($request->input('uf'))],
         ]);
 
         $reseller = DB::transaction(function () use ($data) {
@@ -71,6 +75,8 @@ class ResellerController
             'contact_email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'status' => ['sometimes', 'required', Rule::in(['active', 'suspended'])],
             'max_tenants' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'uf' => ['sometimes', 'nullable', Rule::in(Uf::all())],
+            'city_ibge' => ['sometimes', 'nullable', 'required_with:uf', 'regex:/^\d{7}$/', FiscalRules::municipality($request->input('uf', $reseller->uf))],
         ]);
 
         $reseller->update($data);

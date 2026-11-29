@@ -1,4 +1,4 @@
-import { FileCode2, FileDown, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -19,6 +19,8 @@ export const navItems: NavItem[] = [
   { to: '/pdv', label: 'PDV (frente de caixa)', icon: ScanBarcode, permission: 'pos.sell', visible: (u) => u.tenant_id !== null && u.modules.includes('pdv') },
   { to: '/resellers', label: 'Revendedores', icon: Store, permission: 'resellers.view' },
   { to: '/tenants', label: 'Empresas', icon: Building2, permission: 'tenants.view' },
+  // Mapa de clientes (revendedores e empresas por estado e cidade) — painel da plataforma e do revendedor.
+  { to: '/client-map', label: 'Mapa de clientes', icon: MapIcon, permission: 'tenants.view', visible: (u) => u.tenant_id === null },
   { to: '/branches', label: 'Filiais', icon: MapPin, permission: 'branches.view' },
   // Marca do próprio revendedor; a plataforma acessa pela tela de Revendedores.
   { to: '/brand', label: 'Marca', icon: Palette, permission: 'brand.manage', visible: (u) => u.reseller_id !== null && u.tenant_id === null },

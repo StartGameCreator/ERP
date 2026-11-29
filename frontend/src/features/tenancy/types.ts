@@ -9,6 +9,9 @@ export interface Reseller {
   status: Status
   contact_email: string | null
   max_tenants: number | null
+  /** Localização (mapa de clientes). */
+  uf?: string | null
+  city_ibge?: string | null
   created_at: string | null
 }
 

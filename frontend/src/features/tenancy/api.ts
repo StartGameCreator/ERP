@@ -27,7 +27,7 @@ async function list<T>(url: string, filters: ListFilters): Promise<Page<T>> {
 
 // Revendedores
 export const listResellers = (filters: ListFilters = {}) => list<Reseller>('/resellers', filters)
-export type ResellerInput = Pick<Reseller, 'name' | 'slug' | 'contact_email' | 'max_tenants'> & { status?: Reseller['status'] }
+export type ResellerInput = Pick<Reseller, 'name' | 'slug' | 'contact_email' | 'max_tenants' | 'uf' | 'city_ibge'> & { status?: Reseller['status'] }
 export async function createReseller(input: ResellerInput): Promise<Reseller> {
   return (await request<Reseller>({ method: 'post', url: '/resellers', data: input })).data
 }
@@ -107,3 +107,17 @@ export async function fetchResellerDashboard(): Promise<ResellerDashboard> {
 export async function bulkTenantStatus(ids: string[], status: 'active' | 'suspended'): Promise<number> {
   return (await request<{ updated: number }>({ method: 'post', url: '/tenants/bulk-status', data: { ids, status } })).data.updated
 }
+
+// Mapa de clientes do painel: revendedores (só plataforma) e empresas por UF e município.
+export type ClientMapKind = 'resellers' | 'tenants'
+export interface ClientMapItem { id: string; name: string; status: string; uf: string | null; city_ibge: string | null; city: string | null; detail: string | null }
+export interface ClientMap {
+  kind: ClientMapKind
+  total: number
+  located: number
+  without_location: number
+  by_uf: Array<{ uf: string; count: number }>
+  by_city: Array<{ uf: string; city_ibge: string | null; city: string; count: number }>
+  items: ClientMapItem[]
+}
+export const getClientMap = async (kind: ClientMapKind): Promise<ClientMap> => (await request<ClientMap>({ method: 'get', url: '/dashboard/client-map', params: { kind } })).data

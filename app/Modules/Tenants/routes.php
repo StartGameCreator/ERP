@@ -2,6 +2,7 @@
 
 use App\Modules\Tenants\Http\Controllers\BranchController;
 use App\Modules\Tenants\Http\Controllers\BrandController;
+use App\Modules\Tenants\Http\Controllers\ClientMapController;
 use App\Modules\Tenants\Http\Controllers\DomainController;
 use App\Modules\Tenants\Http\Controllers\ResellerController;
 use App\Modules\Tenants\Http\Controllers\ResellerDashboardController;
@@ -40,6 +41,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('dashboard/reseller', ResellerDashboardController::class)->middleware('permission:tenants.view');
+    // Mapa de clientes: revendedores (só plataforma) e empresas, por UF e município.
+    Route::get('dashboard/client-map', ClientMapController::class)->middleware('permission:tenants.view');
 
     Route::prefix('branches')->group(function () {
         Route::get('/', [BranchController::class, 'index'])->middleware('permission:branches.view');
