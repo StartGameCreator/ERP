@@ -6,7 +6,7 @@ import { toApiError } from '../../lib/api'
 import { formatCents } from '../../lib/money'
 import { toast } from '../../stores/toastStore'
 import { cancelCharge, CHARGE_TONE, createCharge, listCharges, METHOD_LABELS, refreshCharge } from './api'
-import type { Charge, ChargeMethod } from './api'
+import type { Charge, AccountMethod } from './api'
 
 const fail = (title: string) => (e: unknown) => toast.error(title, Object.values(toApiError(e).details).flat()[0] ?? toApiError(e).message)
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR') : '—')
@@ -64,18 +64,18 @@ export function ChargeInstructions({ charge }: { charge: Charge }) {
  * Sem permissão de cobrar (o cliente da fatura), só mostra a cobrança pendente para pagar.
  */
 export function ChargeDialog({ payableType, payableId, label, amountCents, methods, canCharge, onClose }: {
-  payableType: Charge['payable_type']; payableId: string; label: string; amountCents: number; methods?: ChargeMethod[]; canCharge: boolean; onClose: () => void
+  payableType: Charge['payable_type']; payableId: string; label: string; amountCents: number; methods?: AccountMethod[]; canCharge: boolean; onClose: () => void
 }) {
   const client = useQueryClient()
   const key = ['payments', 'charges', payableType, payableId]
   const charges = useQuery({ queryKey: key, queryFn: () => listCharges(payableType, payableId) })
   const done = () => { void client.invalidateQueries({ queryKey: key }); void client.invalidateQueries({ queryKey: ['finance'] }); void client.invalidateQueries({ queryKey: ['billing'] }) }
-  const create = useMutation({ mutationFn: (m: ChargeMethod) => createCharge(payableType, payableId, m), onSuccess: () => { done(); toast.success('Cobrança gerada') }, onError: fail('Não foi possível gerar a cobrança') })
+  const create = useMutation({ mutationFn: (m: AccountMethod) => createCharge(payableType, payableId, m), onSuccess: () => { done(); toast.success('Cobrança gerada') }, onError: fail('Não foi possível gerar a cobrança') })
   const refresh = useMutation({ mutationFn: refreshCharge, onSuccess: (c) => { done(); toast.success(c.status_label) }, onError: fail('Não foi possível consultar') })
   const cancel = useMutation({ mutationFn: cancelCharge, onSuccess: () => { done(); toast.success('Cobrança cancelada') }, onError: fail('Não foi possível cancelar') })
   const list = charges.data ?? []
   const pending = list.find((c) => c.status === 'pending')
-  const options: ChargeMethod[] = methods ?? ['pix', 'boleto', 'card_link']
+  const options: AccountMethod[] = methods ?? ['pix', 'boleto', 'card_link']
   return (
     <Modal open onClose={onClose} title={`Cobrança — ${label}`} footer={<Button onClick={onClose}>Fechar</Button>}>
       <div className="flex flex-col gap-4">

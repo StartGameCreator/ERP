@@ -20,7 +20,7 @@ class SalesOrder extends Model
 
     protected function casts(): array
     {
-        return ['number' => 'integer', 'issue_date' => 'date', 'valid_until' => 'date', 'subtotal_cents' => 'integer', 'discount_cents' => 'integer', 'total_cents' => 'integer', 'confirmed_at' => 'datetime', 'invoiced_at' => 'datetime', 'canceled_at' => 'datetime', 'fiscal_messages' => 'array', 'tax_totals' => 'array', 'taxes_added_cents' => 'integer', 'withheld_cents' => 'integer', 'taxes_frozen_at' => 'datetime'];
+        return ['number' => 'integer', 'issue_date' => 'date', 'valid_until' => 'date', 'subtotal_cents' => 'integer', 'discount_cents' => 'integer', 'total_cents' => 'integer', 'confirmed_at' => 'datetime', 'invoiced_at' => 'datetime', 'canceled_at' => 'datetime', 'fiscal_messages' => 'array', 'tax_totals' => 'array', 'taxes_added_cents' => 'integer', 'withheld_cents' => 'integer', 'service_fee_cents' => 'integer', 'taxes_frozen_at' => 'datetime'];
     }
 
     public function items(): HasMany

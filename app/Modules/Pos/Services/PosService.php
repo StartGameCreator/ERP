@@ -126,7 +126,12 @@ class PosService
             ]);
             $this->sales->confirm($order->fresh());
             $order = $this->sales->invoice($order->fresh());
-            $change = $this->payments($order, $data['payments'], $session);
+            // Taxa de serviço (gorjeta, Food): cobrada junto nos pagamentos, fora da nota fiscal.
+            $fee = max(0, (int) ($data['service_fee_cents'] ?? 0));
+            if ($fee > 0) {
+                $order->forceFill(['service_fee_cents' => $fee])->save();
+            }
+            $change = $this->payments($order, $data['payments'], $session, $fee);
 
             return $order;
         });
@@ -149,7 +154,7 @@ class PosService
      *
      * @param  list<array{payment_method_id: string, amount_cents: int, charge_id?: ?string}>  $payments
      */
-    private function payments(SalesOrder $order, array $payments, ?CashSession $session): int
+    private function payments(SalesOrder $order, array $payments, ?CashSession $session, int $fee = 0): int
     {
         $methods = PaymentMethod::query()->where('active', true)->whereIn('id', array_column($payments, 'payment_method_id'))->get()->keyBy('id');
         $chargeIds = array_values(array_filter(array_column($payments, 'charge_id')));
@@ -174,7 +179,7 @@ class PosService
             $paid += $p['amount_cents'];
             $cash += $methods[$p['payment_method_id']]->type === 'cash' ? $p['amount_cents'] : 0;
         }
-        $total = $order->total_cents;
+        $total = $order->total_cents + $fee;
         if ($paid < $total) {
             throw ValidationException::withMessages(['payments' => 'Faltam '.self::money($total - $paid).' para completar o pagamento de '.self::money($total).'.']);
         }

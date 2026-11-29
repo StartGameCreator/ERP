@@ -82,7 +82,7 @@ class ProductController
     public static function present(Product $p): array
     {
         return $p->only(['id', 'type', 'code', 'name', 'description', 'unit_id', 'category_id', 'barcode', 'ncm', 'cest', 'origin', 'ex_tipi', 'sped_item_type', 'class_trib', 'cost_cents', 'price_cents', 'active',
-            'service_code', 'national_tax_code', 'nbs', 'federal_retentions'])
+            'service_code', 'national_tax_code', 'nbs', 'federal_retentions', 'kitchen_station'])
             + ['unit_code' => $p->unit?->code, 'category_name' => $p->category?->name];
     }
 }

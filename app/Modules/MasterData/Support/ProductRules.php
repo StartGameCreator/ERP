@@ -66,6 +66,7 @@ final class ProductRules
                 }
             }],
             'federal_retentions.*' => ['string', 'distinct', Rule::in(['pis_cofins_csll', 'irrf_1_5', 'irrf_1', 'inss'])],
+            'kitchen_station' => ['nullable', 'string', 'max:20'], // Food: onde é preparado (cozinha, bar…)
             'cost_cents' => ['nullable', 'integer', 'min:0'],
             'price_cents' => ['required', 'integer', 'min:0'],
             'active' => ['boolean'],

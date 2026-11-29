@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → **Fase 10 (HUB de pagamentos: 10A e 10B ✔ em código; Mercado Pago)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → **Fase 11 (Food: 11A ✔ em código)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -224,7 +224,16 @@ Decisão: docs/decisions/0022-hub-de-pagamentos.md
 - [ ] 10B Testar com maquininha real (modo PDV) · webhook do Point · estorno no PDV · TEF de outras adquirentes
 - [ ] Outros provedores · split/subcontas
 
-## FASES 11–20 (Prompt Mestre) — todas [ ]
+## FASE 11 — Food (restaurantes) [~] 11A PRONTA EM CÓDIGO
+Decisão: docs/decisions/0023-food-restaurantes.md
+- [x] 11A Cardápio com estação de produção e grupos de opções/adicionais (mín./máx., acréscimo)
+- [x] 11A Mesas por filial (lote), comandas por mesa ou avulsas, transferir, cancelar item (motivo se já enviado) e comanda
+- [x] 11A Produção (KDS) por estação: fila por antiguidade, opções e observação, avanço por toque, destaque de atraso
+- [x] 11A Conta com taxa de serviço opcional e divisão; fechamento como venda do PDV (estoque, financeiro, NFC-e, Pix/maquininha), taxa fora da nota
+- [x] 11A Testes: 9 back-end (inclui RLS) e 3 front-end novos
+- [ ] 11B Delivery/balcão com endereço e taxa de entrega · iFood e marketplaces · reservas · app do garçom · impressão na cozinha
+
+## FASES 12–20 (Prompt Mestre) — todas [ ]
 11 Food · 12 Agenda · 13 Clínicas · 14 Pet · 15 Agro
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 

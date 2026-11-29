@@ -16,6 +16,10 @@ const BrandSettingsPage = lazy(() => import('./pages/BrandSettingsPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ClientMapPage = lazy(() => import('./pages/ClientMapPage'))
 const PaymentAccountPage = lazy(() => import('./pages/payments/PaymentAccountPage'))
+const FoodFloorPage = lazy(() => import('./pages/food/FoodFloorPage'))
+const FoodTabPage = lazy(() => import('./pages/food/FoodTabPage'))
+const KitchenPage = lazy(() => import('./pages/food/KitchenPage'))
+const FoodSettingsPage = lazy(() => import('./pages/food/FoodSettingsPage'))
 const EmailVerifiedPage = lazy(() => import('./pages/EmailVerifiedPage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
@@ -125,6 +129,10 @@ export const routes: RouteObject[] = [
           { path: '/billing/invoices', element: guarded('billing.manage', <InvoicesPage />) },
           { path: '/billing/my', element: guarded('billing.view', <MyBillingPage />) },
           { path: '/payments', element: page(<PaymentAccountPage />) },
+          { path: '/food', element: guarded('pos.sell', <FoodFloorPage />) },
+          { path: '/food/tabs/:id', element: guarded('pos.sell', <FoodTabPage />) },
+          { path: '/food/kitchen', element: guarded('pos.sell', <KitchenPage />) },
+          { path: '/food/settings', element: guarded('products.manage', <FoodSettingsPage />) },
         ],
       },
     ],

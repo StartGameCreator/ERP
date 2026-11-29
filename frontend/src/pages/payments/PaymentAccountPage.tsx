@@ -9,7 +9,7 @@ import { ErrorState, LoadingState } from '../../components/ui/States'
 import { listAccounts } from '../../features/finance/api'
 import { TerminalsSection } from '../../features/payments/TerminalsSection'
 import { checkPaymentAccount, getPaymentAccount, METHOD_LABELS, savePaymentAccount } from '../../features/payments/api'
-import type { ChargeMethod, PaymentAccountState } from '../../features/payments/api'
+import type { AccountMethod, PaymentAccountState } from '../../features/payments/api'
 import { toApiError } from '../../lib/api'
 import { toast } from '../../stores/toastStore'
 
@@ -23,7 +23,7 @@ function AccountForm({ state }: { state: PaymentAccountState }) {
     financial_account_id: a?.financial_account_id ?? '', boleto_days: String(a?.boleto_days ?? 3), pix_hours: String(Math.round((a?.pix_minutes ?? 1440) / 60)),
     active: a?.active ?? true,
   })
-  const [methods, setMethods] = useState<ChargeMethod[]>(a?.methods ?? ['pix', 'boleto', 'card_link'])
+  const [methods, setMethods] = useState<AccountMethod[]>(a?.methods ?? ['pix', 'boleto', 'card_link'])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = (k: keyof typeof d, v: string | boolean) => setD((s) => ({ ...s, [k]: v }))
   const done = (s: PaymentAccountState) => {
@@ -46,7 +46,7 @@ function AccountForm({ state }: { state: PaymentAccountState }) {
     },
   })
   const check = useMutation({ mutationFn: checkPaymentAccount, onSuccess: done, onError: (e: unknown) => toast.error('Não foi possível testar', toApiError(e).message) })
-  const toggle = (m: ChargeMethod, on: boolean) => setMethods((list) => (on ? [...new Set([...list, m])] : list.filter((x) => x !== m)))
+  const toggle = (m: AccountMethod, on: boolean) => setMethods((list) => (on ? [...new Set([...list, m])] : list.filter((x) => x !== m)))
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -71,7 +71,7 @@ function AccountForm({ state }: { state: PaymentAccountState }) {
           <fieldset className="flex flex-col gap-2 sm:col-span-2">
             <legend className="mb-1 text-sm font-medium">Meios de pagamento oferecidos</legend>
             {errors.methods && <p role="alert" className="text-xs text-danger">{errors.methods}</p>}
-            {(Object.keys(METHOD_LABELS) as ChargeMethod[]).map((m) => <CheckboxField key={m} label={METHOD_LABELS[m]} checked={methods.includes(m)} onChange={(e) => toggle(m, e.target.checked)} />)}
+            {(Object.keys(METHOD_LABELS) as AccountMethod[]).map((m) => <CheckboxField key={m} label={METHOD_LABELS[m]} checked={methods.includes(m)} onChange={(e) => toggle(m, e.target.checked)} />)}
           </fieldset>
           <TextField label="Validade do Pix (horas)" inputMode="numeric" value={d.pix_hours} error={errors.pix_minutes} onChange={(e) => set('pix_hours', e.target.value)} />
           <TextField label="Prazo do boleto (dias)" inputMode="numeric" hint="Quando o título já venceu" value={d.boleto_days} error={errors.boleto_days} onChange={(e) => set('boleto_days', e.target.value)} />
