@@ -24,6 +24,9 @@ class FakePaymentGateway implements PaymentGateway
     /** @var list<array{0: string, 1: array<string, mixed>}> */
     public array $requests = [];
 
+    /** @var array<string, array{state: string, payment_id: ?string, device: string, reference: string, amount_cents: int, type: string}> intenções na maquininha */
+    public array $intents = [];
+
     private int $sequence = 1000;
 
     public function check(PaymentAccount $account): array
@@ -82,6 +85,48 @@ class FakePaymentGateway implements PaymentGateway
         if (isset($this->payments[$providerId])) {
             $this->payments[$providerId]['status'] = 'cancelled';
         }
+    }
+
+    public function pointDevices(PaymentAccount $account): array
+    {
+        $this->guard();
+
+        return [['id' => 'PAX_A910__SMARTPOS1', 'operating_mode' => 'PDV'], ['id' => 'GERTEC_MP35P__8701', 'operating_mode' => 'STANDALONE']];
+    }
+
+    public function createPointIntent(PaymentAccount $account, string $deviceId, string $reference, int $amountCents, string $description, string $type, int $installments): string
+    {
+        $this->guard();
+        $id = 'intent-'.++$this->sequence;
+        $this->intents[$id] = ['state' => 'OPEN', 'payment_id' => null, 'device' => $deviceId, 'reference' => $reference, 'amount_cents' => $amountCents, 'type' => $type];
+
+        return $id;
+    }
+
+    public function pointIntent(PaymentAccount $account, string $intentId): array
+    {
+        $this->guard();
+
+        return ['state' => $this->intents[$intentId]['state'], 'payment_id' => $this->intents[$intentId]['payment_id']];
+    }
+
+    public function cancelPointIntent(PaymentAccount $account, string $deviceId, string $intentId): void
+    {
+        $this->guard();
+        $this->intents[$intentId]['state'] = 'CANCELED';
+    }
+
+    /** O cliente passa o cartão na maquininha: a intenção termina e vira um pagamento aprovado. */
+    public function swipe(string $intentId, string $status = 'approved'): string
+    {
+        $intent = $this->intents[$intentId];
+        $id = (string) ++$this->sequence;
+        $this->payments[$id] = ['id' => $id, 'status' => $status, 'reference' => $intent['reference'], 'amount_cents' => $intent['amount_cents'],
+            'net_cents' => null, 'fee_cents' => 50, 'paid_at' => now()->toIso8601String(), 'method' => $intent['type']];
+        $this->intents[$intentId]['state'] = $status === 'approved' ? 'FINISHED' : 'ERROR';
+        $this->intents[$intentId]['payment_id'] = $id;
+
+        return $id;
     }
 
     public function verifyWebhook(PaymentAccount $account, array $headers, array $query, string $body): bool

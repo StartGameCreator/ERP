@@ -210,6 +210,8 @@ function Pos({ boot }: { boot: PosBootstrap }) {
           total={total}
           methods={boot.payment_methods}
           fiscal={boot.fiscal}
+          branchId={branchId}
+          online={boot.online_payments}
           loading={sell.isPending}
           onClose={() => setPaying(false)}
           onConfirm={(p) => sell.mutate({

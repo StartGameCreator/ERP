@@ -103,3 +103,51 @@ Escopo definido com o usuário em 29/11/2026:
 - Split ou subcontas.
 - Pix no PDV e maquininha Point (**10B**).
 - Outros provedores.
+
+---
+
+# Fase 10B — Pix com QR e maquininha Point no PDV (29/11/2026)
+
+O escopo foi decidido sem nova pergunta, seguindo a 10A e a regra de autonomia do usuário.
+
+## Fluxo
+
+1. **A cobrança vem antes da venda.** No pagamento do PDV, cada linha Pix ganha **Gerar QR Pix**, e cada linha de cartão
+   (crédito ou débito) ganha **Cobrar na maquininha** quando há maquininha ativa na filial.
+2. `POST /pos/charges` cria a cobrança (`payable_type = pos`):
+   - **Pix**: usa a API de pagamentos, mostra QR e copia e cola na tela, com validade conforme a conta. O e-mail do
+     pagador é o da própria empresa quando o consumidor não é identificado.
+   - **Point**: cria uma intenção de pagamento na maquininha, em centavos, com crédito em 1 a 12x ou débito, e
+     `external_reference` igual ao id da cobrança.
+3. A tela consulta a cada 3 s (`/pos/charges/{id}/refresh`); a consulta de segurança do HUB também passa.
+   - **Paga**: a linha trava (valor e remoção bloqueados).
+   - **Cancelada, abandonada ou com erro na maquininha**: a cobrança fica cancelada ou recusada e a linha volta a ser
+     editável.
+   - **Cancelar cobrança**: cancela o Pix ou a intenção na maquininha.
+   - **Finalizar venda** fica bloqueado enquanto há cobrança em andamento.
+4. **A venda usa a cobrança paga**: o pagamento leva o `charge_id`.
+   - O `PosService` confere que a cobrança é da empresa, é do PDV, está paga, não foi usada (travada na transação), tem
+     o mesmo valor e uma forma compatível (Pix com Pix; maquininha com cartão).
+   - Com o financeiro, **o título sai baixado na conta financeira do Mercado Pago**, e a cobrança passa a apontar para
+     o título (com a baixa).
+   - Sem o financeiro, a cobrança aponta para o pedido.
+   - `pos_payments.charge_id` guarda a ligação.
+5. A baixa só acontece quando a venda usa a cobrança. Se o caixa desistir da venda depois do Pix pago, a cobrança fica
+   "paga" sem venda, visível para devolução.
+
+## Maquininhas
+
+- A tabela `payment_terminals` liga cada maquininha a uma filial.
+- Na tela **Pagamentos**, seção **Maquininhas**: lista os aparelhos da conta no Mercado Pago (`/point/integration-api/devices`),
+  vincula cada um a uma filial com um nome, e ativa ou desativa.
+- No Mercado Pago, o aparelho precisa estar no modo **PDV** (integrado); a tela avisa quando não está.
+- O `bootstrap` do PDV informa `online_payments`: se o Pix está ativo e quais maquininhas há.
+- Tudo depende do módulo `pagamentos` e da conta configurada.
+
+## A conferir / fora
+
+- Teste com credenciais e maquininha reais.
+- Webhook do Point (hoje só por consulta).
+- Estorno no PDV.
+- TEF de outras adquirentes.
+- Pix sem conexão (o PDV off-line é a Fase 18).

@@ -69,3 +69,10 @@ export const METHOD_LABELS: Record<ChargeMethod, string> = { pix: 'Pix', boleto:
 export const CHARGE_TONE: Record<ChargeStatus, 'neutral' | 'success' | 'warning' | 'danger' | 'accent'> = {
   pending: 'warning', paid: 'success', canceled: 'neutral', expired: 'neutral', failed: 'danger', refunded: 'danger',
 }
+
+// Maquininhas Mercado Pago Point (Fase 10B)
+export interface PaymentTerminal { id: string; branch_id: string; device_id: string; name: string; active: boolean }
+export interface TerminalsState { terminals: PaymentTerminal[]; devices: Array<{ id: string; operating_mode: string | null; linked: boolean }>; devices_error: string | null }
+export const listTerminals = () => data<TerminalsState>({ method: 'GET', url: '/payments/terminals' })
+export const addTerminal = (input: { device_id: string; branch_id: string; name: string }) => data<PaymentTerminal>({ method: 'POST', url: '/payments/terminals', data: input })
+export const updateTerminal = (id: string, input: Partial<Pick<PaymentTerminal, 'branch_id' | 'name' | 'active'>>) => data<PaymentTerminal>({ method: 'PATCH', url: `/payments/terminals/${id}`, data: input })

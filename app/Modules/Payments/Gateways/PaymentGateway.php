@@ -40,6 +40,21 @@ interface PaymentGateway
     /** Cancela o Pix/boleto ou expira o link. */
     public function cancel(PaymentAccount $account, string $method, string $providerId): void;
 
+    /** Maquininhas Point da conta. @return list<array{id: string, operating_mode: ?string}> */
+    public function pointDevices(PaymentAccount $account): array;
+
+    /**
+     * Manda a cobrança para a maquininha (intenção de pagamento). $type: credit_card | debit_card.
+     *
+     * @return string id da intenção
+     */
+    public function createPointIntent(PaymentAccount $account, string $deviceId, string $reference, int $amountCents, string $description, string $type, int $installments): string;
+
+    /** Situação da intenção: OPEN, ON_TERMINAL, PROCESSING, FINISHED, CANCELED, ABANDONED, ERROR. @return array{state: string, payment_id: ?string} */
+    public function pointIntent(PaymentAccount $account, string $intentId): array;
+
+    public function cancelPointIntent(PaymentAccount $account, string $deviceId, string $intentId): void;
+
     /** Confere a assinatura do aviso (webhook) com o segredo da conta. @param array<string, string> $headers @param array<string, string> $query */
     public function verifyWebhook(PaymentAccount $account, array $headers, array $query, string $body): bool;
 

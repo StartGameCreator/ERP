@@ -1,5 +1,6 @@
 import { request } from '../../lib/api'
 import type { FiscalDocumentRow } from '../fiscal/api'
+import type { Charge } from '../payments/api'
 
 const data = async <T>(config: Parameters<typeof request>[0]) => (await request<T>(config)).data
 
@@ -23,6 +24,8 @@ export interface PosBootstrap {
   requires_cash_session: boolean
   fiscal: boolean
   quick_products: PosLine[]
+  /** Pix com QR e maquininha Point (Fase 10B); ausente em respostas antigas. */
+  online_payments?: { pix: boolean; terminals: Array<{ id: string; name: string; branch_id: string }> }
 }
 export interface PosSaleInput {
   branch_id: string
@@ -31,7 +34,7 @@ export interface PosSaleInput {
   customer_name?: string
   document?: 'nfce' | 'nfe' | 'none'
   items: Array<{ product_id: string; quantity: string; discount_cents: number }>
-  payments: Array<{ payment_method_id: string; amount_cents: number }>
+  payments: Array<{ payment_method_id: string; amount_cents: number; charge_id?: string }>
 }
 export interface PosReceipt {
   id: string
@@ -52,3 +55,9 @@ export interface PosReceipt {
 export const posBootstrap = () => data<PosBootstrap>({ method: 'GET', url: '/pos/bootstrap' })
 export const posLookup = (q: string) => data<PosLine[]>({ method: 'GET', url: '/pos/lookup', params: { q } })
 export const posSell = (input: PosSaleInput) => data<PosReceipt>({ method: 'POST', url: '/pos/sales', data: input })
+
+// Pagamento online no caixa (Fase 10B): Pix com QR ou cartão na maquininha Point.
+export interface PosChargeInput { branch_id: string; method: 'pix' | 'point'; amount_cents: number; terminal_id?: string; card_type?: 'credit_card' | 'debit_card'; installments?: number }
+export const createPosCharge = (input: PosChargeInput) => data<Charge>({ method: 'POST', url: '/pos/charges', data: input })
+export const refreshPosCharge = (id: string) => data<Charge>({ method: 'POST', url: `/pos/charges/${id}/refresh` })
+export const cancelPosCharge = (id: string) => data<Charge>({ method: 'POST', url: `/pos/charges/${id}/cancel` })

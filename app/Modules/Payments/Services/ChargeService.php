@@ -14,6 +14,7 @@ use App\Modules\Payments\Gateways\GatewayUnavailable;
 use App\Modules\Payments\Gateways\PaymentGateway;
 use App\Modules\Payments\Models\PaymentAccount;
 use App\Modules\Payments\Models\PaymentCharge;
+use App\Modules\Payments\Models\PaymentTerminal;
 use App\Modules\Tenants\Models\Branch;
 use App\Modules\Tenants\Models\Reseller;
 use App\Modules\Tenants\Models\Tenant;
@@ -33,7 +34,10 @@ use Throwable;
 class ChargeService
 {
     /** Intervalo da consulta de segurança, em minutos, por meio. */
-    private const CHECK_MINUTES = ['pix' => 2, 'card_link' => 10, 'boleto' => 60];
+    private const CHECK_MINUTES = ['pix' => 2, 'card_link' => 10, 'boleto' => 60, 'point' => 1];
+
+    /** Situações da intenção na maquininha que encerram a cobrança sem pagamento. */
+    private const POINT_CLOSED = ['CANCELED' => 'canceled', 'ABANDONED' => 'canceled', 'ERROR' => 'failed'];
 
     public function __construct(private PaymentGateway $gateway, private SettlementService $settlements, private BillingService $billing) {}
 
@@ -83,6 +87,69 @@ class ChargeService
     }
 
     /**
+     * Cobrança do PDV (10B), antes de a venda existir: Pix com QR na tela ou cartão na maquininha Point da filial.
+     * Paga, ela fica "paga" sem baixa; a venda que a usar faz a baixa do título dela ({@see consumeForPos}).
+     *
+     * @param  array{name?: ?string, email?: ?string, document?: ?string}  $payer
+     */
+    public function forPos(string $tenantId, string $branchId, string $method, int $amount, ?string $terminalId, string $cardType = 'credit_card', int $installments = 1, array $payer = []): PaymentCharge
+    {
+        $account = $this->usableAccount(PaymentAccountService::of($tenantId, null), 'pix', checkMethod: $method === 'pix');
+        $intent = (string) Str::uuid();
+        $owner = ['tenant_id' => $tenantId];
+        if ($method === 'pix') {
+            $payer += ['name' => null, 'email' => null, 'document' => null];
+
+            return $this->create($account, 'pix', 'pos', $intent, $amount, 'Venda no PDV', [
+                'name' => $payer['name'] ?: 'Consumidor', 'email' => $payer['email'] ?: $this->tenantEmail($tenantId), 'document' => $payer['document'],
+                'zip' => null, 'street' => null, 'number' => null, 'district' => null, 'city' => null, 'uf' => null,
+            ], now(), $owner);
+        }
+        $terminal = PaymentTerminal::query()->where('tenant_id', $tenantId)->where('branch_id', $branchId)->where('active', true)->find($terminalId);
+        if ($terminal === null) {
+            throw ValidationException::withMessages(['terminal_id' => 'Escolha uma maquininha ativa desta filial.']);
+        }
+        if ($amount < 100) {
+            throw ValidationException::withMessages(['amount_cents' => 'A maquininha aceita cobranças a partir de R$ 1,00.']);
+        }
+        $id = (string) Str::uuid();
+        try {
+            $intentId = $this->gateway->createPointIntent($account, $terminal->device_id, $id, $amount, 'Venda no PDV', $cardType, $installments);
+        } catch (GatewayUnavailable $e) {
+            throw ValidationException::withMessages(['method' => 'O Mercado Pago não respondeu. Tente de novo ou use outra forma de pagamento.']);
+        } catch (GatewayRejected $e) {
+            throw ValidationException::withMessages(['method' => $e->getMessage()]);
+        }
+        $charge = (new PaymentCharge)->forceFill($owner + ['id' => $id, 'account_id' => $account->id, 'payable_type' => 'pos', 'payable_id' => $intent, 'method' => 'point',
+            'amount_cents' => $amount, 'status' => 'pending', 'provider_id' => $intentId, 'provider_status' => 'OPEN', 'terminal_id' => $terminal->id,
+            'expires_at' => now()->addMinutes(10), 'next_check_at' => now()->addMinute(), 'user_id' => Auth::id()]);
+        $charge->save();
+        AuditService::record('payment_charge.created', null, [], ['charge_id' => $charge->id, 'payable' => 'pos', 'method' => 'point', 'amount_cents' => $amount]);
+
+        return $charge;
+    }
+
+    /**
+     * A venda do PDV usa a cobrança paga: baixa do título dela na conta financeira da conta de recebimento e a
+     * cobrança passa a apontar para o título (ou para o pedido, sem o financeiro).
+     */
+    public function consumeForPos(PaymentCharge $charge, ?Title $title, string $orderId): void
+    {
+        $values = ['payable_type' => $title ? 'title' : 'sales_order', 'payable_id' => $title?->id ?? $orderId];
+        if ($title !== null) {
+            $account = PaymentAccount::query()->findOrFail($charge->account_id);
+            if ($account->financial_account_id === null) {
+                throw ValidationException::withMessages(['payments' => 'A conta de recebimento não tem conta financeira para a baixa: configure em Pagamentos.']);
+            }
+            $values['settlement_id'] = $this->settlements->settle($title, [
+                'account_id' => $account->financial_account_id, 'paid_at' => ($charge->paid_at ?? now())->toDateString(), 'principal_cents' => $title->openCents(),
+                'interest_cents' => 0, 'fine_cents' => 0, 'discount_cents' => 0,
+            ])->id;
+        }
+        $charge->forceFill($values)->save();
+    }
+
+    /**
      * Consulta o provedor e aplica o resultado (usado pelo aviso e pela consulta de segurança).
      * $paymentId: o pagamento citado no aviso (nulo = consulta pela própria cobrança).
      */
@@ -92,6 +159,9 @@ class ChargeService
             return $charge;
         }
         $account = PaymentAccount::query()->findOrFail($charge->account_id);
+        if ($charge->method === 'point' && $paymentId === null) {
+            return $this->refreshPoint($charge, $account);
+        }
         try {
             if ($paymentId !== null) {
                 $payments = array_filter([$this->gateway->payment($account, $paymentId)]);
@@ -141,6 +211,27 @@ class ChargeService
         return $charge;
     }
 
+    /** Maquininha: a intenção terminou (pagamento) ou foi cancelada/abandonada/com erro na maquininha. */
+    private function refreshPoint(PaymentCharge $charge, PaymentAccount $account): PaymentCharge
+    {
+        try {
+            $intent = $this->gateway->pointIntent($account, (string) $charge->provider_id);
+            $payment = $intent['state'] === 'FINISHED' && $intent['payment_id'] ? $this->gateway->payment($account, $intent['payment_id']) : null;
+        } catch (GatewayUnavailable|GatewayRejected $e) {
+            $charge->forceFill(['error' => mb_substr($e->getMessage(), 0, 500), 'next_check_at' => now()->addMinute()])->save();
+
+            return $charge;
+        }
+        if ($payment !== null && $payment['status'] === 'approved') {
+            return $this->markPaid($charge, $payment);
+        }
+        $closed = self::POINT_CLOSED[$intent['state']] ?? ($payment !== null ? 'failed' : null);
+        $charge->forceFill(['provider_status' => $intent['state'], 'status' => $closed ?? 'pending', 'next_check_at' => $closed ? null : now()->addMinute(),
+            'error' => $closed === 'failed' ? 'Pagamento recusado na maquininha.' : null])->save();
+
+        return $charge;
+    }
+
     public function cancel(PaymentCharge $charge): PaymentCharge
     {
         if ($charge->status !== 'pending') {
@@ -151,7 +242,10 @@ class ChargeService
             throw ValidationException::withMessages(['charge' => 'A cobrança mudou de situação no provedor: '.PaymentCharge::STATUSES[$charge->status].'.']);
         }
         try {
-            $this->gateway->cancel(PaymentAccount::query()->findOrFail($charge->account_id), $charge->method, (string) $charge->provider_id);
+            $account = PaymentAccount::query()->findOrFail($charge->account_id);
+            $charge->method === 'point'
+                ? $this->gateway->cancelPointIntent($account, (string) PaymentTerminal::query()->find($charge->terminal_id)?->device_id, (string) $charge->provider_id)
+                : $this->gateway->cancel($account, $charge->method, (string) $charge->provider_id);
         } catch (GatewayUnavailable $e) {
             throw ValidationException::withMessages(['charge' => 'O Mercado Pago não respondeu. Tente de novo em alguns minutos.']);
         } catch (GatewayRejected $e) {
@@ -224,9 +318,12 @@ class ChargeService
                 return; // outro processo já aplicou
             }
             try {
-                $values['settlement_id'] = $charge->payable_type === 'title'
-                    ? $this->settleTitle($charge, $payment['amount_cents'], $paidAt)
-                    : $this->payInvoice($charge, $paidAt);
+                // PDV: a venda ainda não existe; a baixa sai quando a venda usar a cobrança (consumeForPos).
+                $values['settlement_id'] = match ($charge->payable_type) {
+                    'title' => $this->settleTitle($charge, $payment['amount_cents'], $paidAt),
+                    'invoice' => $this->payInvoice($charge, $paidAt),
+                    default => null,
+                };
             } catch (Throwable $e) {
                 // Pago no provedor, mas a baixa não pôde ser feita (título já baixado à mão, conta financeira removida…).
                 $values['error'] = mb_substr('Pagamento recebido, mas a baixa automática falhou: '.self::reason($e).' Faça a baixa manual.', 0, 500);
@@ -260,12 +357,12 @@ class ChargeService
         return null;
     }
 
-    private function usableAccount(?PaymentAccount $account, string $method): PaymentAccount
+    private function usableAccount(?PaymentAccount $account, string $method, bool $checkMethod = true): PaymentAccount
     {
         if ($account === null || ! $account->active || ! $account->hasToken()) {
             throw ValidationException::withMessages(['method' => 'Configure a conta de recebimento (Mercado Pago) em Pagamentos antes de gerar cobranças.']);
         }
-        if (! in_array($method, $account->methods ?? [], true)) {
+        if ($checkMethod && ! in_array($method, $account->methods ?? [], true)) {
             throw ValidationException::withMessages(['method' => 'Este meio de pagamento não está habilitado na conta de recebimento.']);
         }
 

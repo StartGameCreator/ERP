@@ -4,7 +4,7 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → **Fase 10 (HUB de pagamentos: 10A ✔ em código; Mercado Pago)** … Fase 20.
+Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → **Fase 10 (HUB de pagamentos: 10A e 10B ✔ em código; Mercado Pago)** … Fase 20.
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
@@ -209,7 +209,7 @@ Decisão: docs/decisions/0014-pdv-frente-de-caixa.md
 - [x] Testes: 10 back-end e 8 front-end novos
 - [ ] Offline com sincronização (Fase 18 — SEUPDV) · TEF/maquininha e Pix automático (Fase 10) · impressora térmica · PWA instalável
 
-## FASE 10 — HUB de pagamentos [~] EM ANDAMENTO · 10A pronta em código · provedor: Mercado Pago
+## FASE 10 — HUB de pagamentos [~] PRONTA EM CÓDIGO (10A e 10B) · falta testar com conta real · provedor: Mercado Pago
 Decisão: docs/decisions/0022-hub-de-pagamentos.md
 - [x] 10A Conta de recebimento por empresa/revendedor/plataforma (credenciais criptografadas, teste de conexão, conta financeira)
 - [x] 10A Cobranças Pix, boleto e link de cartão para títulos a receber e faturas da plataforma; uma pendente por vez; cancelar
@@ -218,7 +218,10 @@ Decisão: docs/decisions/0022-hub-de-pagamentos.md
 - [x] 10A Telas: Pagamentos, botão Cobrar (receber e faturas), Pagar em Minha assinatura · RLS testado
 - [x] 10A Testes: 10 back-end e 4 front-end novos
 - [ ] 10A Testar com credenciais de teste do Mercado Pago e webhook (precisa de https) · tarifa como despesa · multa/juros no boleto
-- [ ] 10B Pix no PDV (QR dinâmico, venda confirma sozinha) · maquininha Mercado Pago Point
+- [x] 10B Pix com QR no PDV (consulta a cada 3 s, trava a linha paga, cancelar) e cartão na maquininha Point (crédito 1–12x/débito)
+- [x] 10B Venda usa a cobrança paga (conferida e travada): título baixado na conta do Mercado Pago · maquininhas por filial na tela Pagamentos
+- [x] 10B Testes: 3 back-end e 4 front-end novos
+- [ ] 10B Testar com maquininha real (modo PDV) · webhook do Point · estorno no PDV · TEF de outras adquirentes
 - [ ] Outros provedores · split/subcontas
 
 ## FASES 11–20 (Prompt Mestre) — todas [ ]

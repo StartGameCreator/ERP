@@ -2,6 +2,7 @@
 
 use App\Modules\Payments\Http\Controllers\ChargeController;
 use App\Modules\Payments\Http\Controllers\PaymentAccountController;
+use App\Modules\Payments\Http\Controllers\TerminalController;
 use App\Modules\Payments\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,13 @@ Route::middleware('auth:sanctum')->prefix('payments')->group(function () {
     Route::get('account', [PaymentAccountController::class, 'show'])->middleware($manageAccount);
     Route::put('account', [PaymentAccountController::class, 'update'])->middleware($manageAccount);
     Route::post('account/check', [PaymentAccountController::class, 'check'])->middleware($manageAccount);
+
+    // Maquininhas Point da empresa (10B).
+    Route::middleware(['tenant', 'module:pagamentos', 'permission:finance.manage'])->group(function () {
+        Route::get('terminals', [TerminalController::class, 'index']);
+        Route::post('terminals', [TerminalController::class, 'store']);
+        Route::patch('terminals/{id}', [TerminalController::class, 'update'])->whereUuid('id');
+    });
 
     Route::get('charges', [ChargeController::class, 'index'])->middleware('permission:finance.view,billing.view,billing.manage');
     Route::post('charges/title', [ChargeController::class, 'forTitle'])->middleware(['tenant', 'module:financeiro', 'module:pagamentos', 'permission:finance.manage']);

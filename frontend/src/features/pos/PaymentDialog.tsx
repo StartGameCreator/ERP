@@ -6,9 +6,11 @@ import { onlyDigits } from '../../lib/br'
 import { centsToField, formatCents, parseMoney } from '../../lib/money'
 import type { PosBootstrap, PosSaleInput } from './api'
 import { paymentSummary } from './cart'
+import { OnlinePayment } from './OnlinePayment'
 
 type Method = PosBootstrap['payment_methods'][number]
-interface Entry { key: number; method: Method; amount: string }
+/** chargeId: pagamento online já pago (trava o valor); pending: cobrança online em andamento (bloqueia finalizar). */
+interface Entry { key: number; method: Method; amount: string; chargeId?: string | null; pending?: boolean }
 
 const NOTES = [1000, 2000, 5000, 10000]
 let seq = 0
@@ -17,10 +19,13 @@ let seq = 0
  * Pagamento: várias formas na mesma venda. Tocar numa forma lança o que falta; dinheiro tem atalhos de notas.
  * Troco só do dinheiro. CPF/CNPJ na nota opcional; com CNPJ pode emitir NF-e em vez de NFC-e.
  */
-export function PaymentDialog({ total, methods, fiscal, loading, onConfirm, onClose }: {
+export function PaymentDialog({ total, methods, fiscal, loading, onConfirm, onClose, branchId = '', online }: {
   total: number
   methods: Method[]
   fiscal: boolean
+  /** Filial da venda e pagamentos online disponíveis (Pix com QR, maquininha Point). */
+  branchId?: string
+  online?: PosBootstrap['online_payments']
   loading: boolean
   onConfirm: (input: Pick<PosSaleInput, 'payments' | 'customer_document' | 'customer_name' | 'document'>) => void
   onClose: () => void
@@ -48,7 +53,11 @@ export function PaymentDialog({ total, methods, fiscal, loading, onConfirm, onCl
     if (cash) return list.map((e) => (e === cash ? { ...e, amount: centsToField(cents(e) + note) } : e))
     return [...list, { key: ++seq, method: cashMethod, amount: centsToField(note) }]
   })
-  const ready = entries.length > 0 && summary.remaining === 0 && !summary.changeWithoutCash && !documentInvalid && entries.every((e) => cents(e) > 0)
+  const ready = entries.length > 0 && summary.remaining === 0 && !summary.changeWithoutCash && !documentInvalid && entries.every((e) => cents(e) > 0 && !e.pending)
+  const terminals = (online?.terminals ?? []).filter((t) => t.branch_id === branchId)
+  const onlineKind = (m: Method): 'pix' | 'card' | null =>
+    m.type === 'pix' && online?.pix ? 'pix' : (m.type === 'credit_card' || m.type === 'debit_card') && terminals.length > 0 ? 'card' : null
+  const patch = (key: number, values: Partial<Entry>) => setEntries((list) => list.map((x) => (x.key === key ? { ...x, ...values } : x)))
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Pagamento" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center">
@@ -78,12 +87,19 @@ export function PaymentDialog({ total, methods, fiscal, loading, onConfirm, onCl
           {entries.length > 0 && (
             <ul aria-label="Pagamentos lançados" className="flex flex-col gap-2">
               {entries.map((e) => (
-                <li key={e.key} className="flex items-end gap-2">
-                  <div className="flex-1">
-                    <TextField label={e.method.name} inputMode="decimal" value={e.amount}
-                      onChange={(ev) => setEntries((list) => list.map((x) => (x.key === e.key ? { ...x, amount: ev.target.value } : x)))} />
+                <li key={e.key} className="flex flex-col gap-2">
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <TextField label={e.method.name} inputMode="decimal" value={e.amount} disabled={Boolean(e.chargeId) || e.pending}
+                        onChange={(ev) => setEntries((list) => list.map((x) => (x.key === e.key ? { ...x, amount: ev.target.value } : x)))} />
+                    </div>
+                    <Button variant="ghost" className="h-10 w-10 shrink-0 px-0" aria-label={`Remover ${e.method.name}`} disabled={Boolean(e.chargeId) || e.pending}
+                      onClick={() => setEntries((list) => list.filter((x) => x.key !== e.key))}><Trash2 className="size-5" aria-hidden="true" /></Button>
                   </div>
-                  <Button variant="ghost" className="h-10 w-10 shrink-0 px-0" aria-label={`Remover ${e.method.name}`} onClick={() => setEntries((list) => list.filter((x) => x.key !== e.key))}><Trash2 className="size-5" aria-hidden="true" /></Button>
+                  {onlineKind(e.method) && (
+                    <OnlinePayment kind={onlineKind(e.method)!} branchId={branchId} amountCents={cents(e)} terminals={terminals}
+                      onPending={(pending) => patch(e.key, { pending })} onPaid={(chargeId) => patch(e.key, { chargeId })} />
+                  )}
                 </li>
               ))}
             </ul>
@@ -100,7 +116,7 @@ export function PaymentDialog({ total, methods, fiscal, loading, onConfirm, onCl
         <div className="border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Button variant="primary" className="h-12 w-full text-base" disabled={!ready} loading={loading}
             onClick={() => onConfirm({
-              payments: entries.map((e) => ({ payment_method_id: e.method.id, amount_cents: cents(e) })),
+              payments: entries.map((e) => ({ payment_method_id: e.method.id, amount_cents: cents(e), ...(e.chargeId ? { charge_id: e.chargeId } : {}) })),
               ...(digits ? { customer_document: digits, customer_name: name.trim() || undefined } : {}),
               document: fiscal ? (nfe && digits.length === 14 ? 'nfe' : 'nfce') : 'none',
             })}>

@@ -14,6 +14,8 @@ use App\Modules\MasterData\Models\PaymentMethod;
 use App\Modules\MasterData\Models\Person;
 use App\Modules\MasterData\Models\Product;
 use App\Modules\MasterData\Services\PriceResolver;
+use App\Modules\Payments\Models\PaymentCharge;
+use App\Modules\Payments\Services\ChargeService;
 use App\Modules\Pos\Models\PosPayment;
 use App\Modules\Pos\Support\ScaleBarcode;
 use App\Modules\Tenants\Models\Branch;
@@ -30,7 +32,8 @@ use Illuminate\Validation\ValidationException;
  * - Itens: produto, quantidade (fracionada para KG) e preço da tabela padrão (ou o da etiqueta de balança).
  * - Pagamentos: várias formas; a soma cobre o total; troco só sai do dinheiro.
  * - Financeiro (se contratado): exige caixa aberto. Dinheiro entra no caixa na hora (título baixado);
- *   Pix e cartão ficam como título a receber do dia, para conciliar com o banco/adquirente (automático na Fase 10).
+ *   Pix e cartão ficam como título a receber do dia, para conciliar com o banco/adquirente. Pix com QR e cartão na
+ *   maquininha Point (10B) chegam já pagos (charge_id): o título sai baixado na conta do Mercado Pago.
  * - Documento: com o módulo fiscal, a NFC-e é gerada logo após a venda; se falhar, a venda continua válida
  *   e a nota pode ser emitida depois pelo pedido.
  */
@@ -42,6 +45,7 @@ class PosService
         private TitleService $titles,
         private SettlementService $settlements,
         private DocumentIssuer $issuer,
+        private ChargeService $charges,
     ) {}
 
     /**
@@ -139,15 +143,33 @@ class PosService
         return ['order' => $order->fresh(['items', 'customer']), 'change_cents' => $change, 'document' => $document, 'document_error' => $documentError];
     }
 
-    /** @param  list<array{payment_method_id: string, amount_cents: int}>  $payments */
+    /**
+     * Pagamento com charge_id = Pix/cartão online (10B) já pago: a cobrança precisa ser desta empresa, do PDV, paga,
+     * ainda não usada, do mesmo valor e de forma compatível (Pix → Pix; maquininha → cartão).
+     *
+     * @param  list<array{payment_method_id: string, amount_cents: int, charge_id?: ?string}>  $payments
+     */
     private function payments(SalesOrder $order, array $payments, ?CashSession $session): int
     {
         $methods = PaymentMethod::query()->where('active', true)->whereIn('id', array_column($payments, 'payment_method_id'))->get()->keyBy('id');
+        $chargeIds = array_values(array_filter(array_column($payments, 'charge_id')));
+        $charges = PaymentCharge::query()->where('tenant_id', $order->tenant_id)->whereIn('id', $chargeIds)->lockForUpdate()->get()->keyBy('id');
         $paid = 0;
         $cash = 0;
         foreach ($payments as $i => $p) {
             if (! $methods->has($p['payment_method_id'])) {
                 throw ValidationException::withMessages(["payments.{$i}.payment_method_id" => 'Forma de pagamento inválida ou inativa.']);
+            }
+            if (! empty($p['charge_id'])) {
+                $charge = $charges->get($p['charge_id']);
+                $type = $methods[$p['payment_method_id']]->type;
+                $compatible = $charge !== null && ($charge->method === 'pix' ? $type === 'pix' : in_array($type, ['credit_card', 'debit_card'], true));
+                if ($charge === null || $charge->payable_type !== 'pos' || $charge->status !== 'paid') {
+                    throw ValidationException::withMessages(["payments.{$i}.charge_id" => 'Este pagamento online não está confirmado ou já foi usado em outra venda.']);
+                }
+                if ($charge->amount_cents !== $p['amount_cents'] || ! $compatible) {
+                    throw ValidationException::withMessages(["payments.{$i}.charge_id" => 'O pagamento online não confere com a forma ou o valor lançado.']);
+                }
             }
             $paid += $p['amount_cents'];
             $cash += $methods[$p['payment_method_id']]->type === 'cash' ? $p['amount_cents'] : 0;
@@ -180,9 +202,15 @@ class PosService
                         'interest_cents' => 0, 'fine_cents' => 0, 'discount_cents' => 0, 'payment_method_id' => $method->id]);
                 }
             }
+            // Pix/cartão online já pago: baixa o título na conta do Mercado Pago (sem esperar conciliação).
+            $charge = ! empty($p['charge_id']) ? $charges[$p['charge_id']] : null;
+            if ($charge !== null) {
+                $this->charges->consumeForPos($charge, $title, $order->id);
+            }
             PosPayment::create([
                 'tenant_id' => $order->tenant_id, 'sales_order_id' => $order->id, 'payment_method_id' => $method->id, 'method_type' => $method->type,
                 'amount_cents' => $p['amount_cents'], 'change_cents' => $changeHere, 'cash_session_id' => $session?->id, 'title_id' => $title?->id,
+                'charge_id' => $charge?->id,
             ]);
         }
 

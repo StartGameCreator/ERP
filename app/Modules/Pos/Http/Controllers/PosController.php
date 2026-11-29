@@ -8,6 +8,8 @@ use App\Modules\Fiscal\Http\Controllers\FiscalDocumentController;
 use App\Modules\Fiscal\Models\FiscalEmitter;
 use App\Modules\MasterData\Models\PaymentMethod;
 use App\Modules\MasterData\Rules\BrazilianDocument;
+use App\Modules\Payments\Models\PaymentTerminal;
+use App\Modules\Payments\Services\PaymentAccountService;
 use App\Modules\Pos\Models\PosPayment;
 use App\Modules\Pos\Services\PosService;
 use App\Modules\Shared\Support\ApiResponse;
@@ -49,6 +51,7 @@ class PosController
             'requires_cash_session' => in_array('financeiro', $modules, true),
             'fiscal' => in_array('fiscal', $modules, true),
             'quick_products' => $this->pos->quickProducts($tenant->id),
+            'online_payments' => $this->onlinePayments($modules, $tenant->id),
         ]);
     }
 
@@ -74,6 +77,7 @@ class PosController
             'payments' => ['required', 'array', 'min:1', 'max:10'],
             'payments.*.payment_method_id' => ['required', 'uuid'],
             'payments.*.amount_cents' => ['required', 'integer', 'min:1'],
+            'payments.*.charge_id' => ['nullable', 'uuid', 'distinct'],
         ] + TradeRules::items(false), ['payments.required' => 'Informe o pagamento.']);
         if (($data['document'] ?? 'nfce') === 'nfe' && strlen((string) ($data['customer_document'] ?? '')) !== 14) {
             return ApiResponse::error('VALIDATION_ERROR', 'Dados inválidos.', 422, ['customer_document' => ['NF-e no PDV é para cliente empresa: informe o CNPJ.']]);
@@ -98,6 +102,25 @@ class PosController
             'items' => $order->items->map(fn ($i) => ['description' => $i->description, 'quantity' => (string) $i->quantity, 'unit_price_cents' => $i->unit_price_cents, 'total_cents' => $i->total_cents])->all(),
             'subtotal_cents' => $order->subtotal_cents, 'discount_cents' => $order->discount_cents, 'taxes_added_cents' => $order->taxes_added_cents, 'total_cents' => $order->total_cents,
             'payments' => $payments->map(fn ($p) => ['method' => $p->method?->name, 'type' => $p->method_type, 'amount_cents' => $p->amount_cents, 'change_cents' => $p->change_cents])->all(),
+        ];
+    }
+
+    /**
+     * Pix com QR e maquininha Point (10B): disponíveis com o módulo de pagamentos e a conta Mercado Pago configurada.
+     *
+     * @param  list<string>  $modules
+     * @return array{pix: bool, terminals: list<array{id: string, name: string, branch_id: string}>}
+     */
+    private function onlinePayments(array $modules, string $tenantId): array
+    {
+        $account = in_array('pagamentos', $modules, true) ? PaymentAccountService::of($tenantId, null) : null;
+        if ($account === null || ! $account->active || ! $account->hasToken()) {
+            return ['pix' => false, 'terminals' => []];
+        }
+
+        return [
+            'pix' => in_array('pix', $account->methods ?? [], true),
+            'terminals' => PaymentTerminal::query()->where('account_id', $account->id)->where('active', true)->orderBy('name')->get(['id', 'name', 'branch_id'])->toArray(),
         ];
     }
 }

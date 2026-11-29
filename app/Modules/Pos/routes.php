@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Pos\Http\Controllers\PosChargeController;
 use App\Modules\Pos\Http\Controllers\PosController;
 use Illuminate\Support\Facades\Route;
 
@@ -8,4 +9,10 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:pdv', 'permission:pos.sell'
     Route::get('bootstrap', [PosController::class, 'bootstrap']);
     Route::get('lookup', [PosController::class, 'lookup']);
     Route::post('sales', [PosController::class, 'sell']);
+    // Pix com QR e maquininha Point (Fase 10B).
+    Route::middleware('module:pagamentos')->group(function () {
+        Route::post('charges', [PosChargeController::class, 'store']);
+        Route::post('charges/{id}/refresh', [PosChargeController::class, 'refresh'])->whereUuid('id');
+        Route::post('charges/{id}/cancel', [PosChargeController::class, 'cancel'])->whereUuid('id');
+    });
 });

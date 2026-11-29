@@ -109,6 +109,37 @@ class MercadoPagoGateway implements PaymentGateway
             : $this->send(fn (PendingRequest $http) => $http->put(self::API.'/v1/payments/'.urlencode($providerId), ['status' => 'cancelled']), $account);
     }
 
+    public function pointDevices(PaymentAccount $account): array
+    {
+        $json = $this->send(fn (PendingRequest $http) => $http->get(self::API.'/point/integration-api/devices', ['limit' => 50]), $account)->json();
+
+        return array_map(fn ($d) => ['id' => (string) $d['id'], 'operating_mode' => $d['operating_mode'] ?? null], $json['devices'] ?? []);
+    }
+
+    public function createPointIntent(PaymentAccount $account, string $deviceId, string $reference, int $amountCents, string $description, string $type, int $installments): string
+    {
+        // Valor em centavos (inteiro), como a API do Point pede.
+        $json = $this->send(fn (PendingRequest $http) => $http->post(self::API.'/point/integration-api/devices/'.rawurlencode($deviceId).'/payment-intents', [
+            'amount' => $amountCents, 'description' => mb_substr($description, 0, 60),
+            'payment' => ['type' => $type, 'installments' => $installments, 'installments_cost' => 'seller'],
+            'additional_info' => ['external_reference' => $reference, 'print_on_terminal' => true],
+        ]), $account)->json();
+
+        return (string) $json['id'];
+    }
+
+    public function pointIntent(PaymentAccount $account, string $intentId): array
+    {
+        $json = $this->send(fn (PendingRequest $http) => $http->get(self::API.'/point/integration-api/payment-intents/'.rawurlencode($intentId)), $account)->json();
+
+        return ['state' => (string) ($json['state'] ?? 'OPEN'), 'payment_id' => isset($json['payment']['id']) ? (string) $json['payment']['id'] : null];
+    }
+
+    public function cancelPointIntent(PaymentAccount $account, string $deviceId, string $intentId): void
+    {
+        $this->send(fn (PendingRequest $http) => $http->delete(self::API.'/point/integration-api/devices/'.rawurlencode($deviceId).'/payment-intents/'.rawurlencode($intentId)), $account);
+    }
+
     public function verifyWebhook(PaymentAccount $account, array $headers, array $query, string $body): bool
     {
         $secret = (string) $account->webhook_secret;

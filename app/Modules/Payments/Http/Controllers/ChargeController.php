@@ -84,7 +84,7 @@ class ChargeController
     {
         return $c->only(['id', 'payable_type', 'payable_id', 'method', 'amount_cents', 'status', 'provider_id', 'provider_status', 'pix_code', 'pix_qr_base64',
             'boleto_url', 'boleto_barcode', 'checkout_url', 'paid_cents', 'fee_cents', 'error'])
-            + ['status_label' => PaymentCharge::STATUSES[$c->status] ?? $c->status, 'method_label' => PaymentAccount::METHODS[$c->method] ?? $c->method,
+            + ['status_label' => PaymentCharge::STATUSES[$c->status] ?? $c->status, 'method_label' => (PaymentAccount::METHODS + ['point' => 'Cartão na maquininha'])[$c->method] ?? $c->method,
                 'expires_at' => $c->expires_at?->toIso8601String(), 'paid_at' => $c->paid_at?->toIso8601String(), 'created_at' => $c->created_at?->toIso8601String()];
     }
 }

@@ -13,7 +13,7 @@ class PosPayment extends Model
 {
     use BelongsToTenant, HasUuids;
 
-    protected $fillable = ['tenant_id', 'sales_order_id', 'payment_method_id', 'method_type', 'amount_cents', 'change_cents', 'cash_session_id', 'title_id'];
+    protected $fillable = ['tenant_id', 'sales_order_id', 'payment_method_id', 'method_type', 'amount_cents', 'change_cents', 'cash_session_id', 'title_id', 'charge_id'];
 
     protected function casts(): array
     {

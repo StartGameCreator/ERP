@@ -7,6 +7,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
 import { ErrorState, LoadingState } from '../../components/ui/States'
 import { listAccounts } from '../../features/finance/api'
+import { TerminalsSection } from '../../features/payments/TerminalsSection'
 import { checkPaymentAccount, getPaymentAccount, METHOD_LABELS, savePaymentAccount } from '../../features/payments/api'
 import type { ChargeMethod, PaymentAccountState } from '../../features/payments/api'
 import { toApiError } from '../../lib/api'
@@ -98,7 +99,12 @@ export default function PaymentAccountPage() {
     <>
       <PageHeader title="Pagamentos" description={owner === 'tenant' ? 'Receba as contas dos seus clientes por Pix, boleto ou cartão, com baixa automática.'
         : 'Receba as faturas dos seus clientes por Pix, boleto ou cartão, com baixa automática.'} breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Pagamentos' }]} />
-      {query.isLoading ? <LoadingState /> : query.isError || !query.data ? <ErrorState onRetry={() => void query.refetch()} /> : <AccountForm state={query.data} />}
+      {query.isLoading ? <LoadingState /> : query.isError || !query.data ? <ErrorState onRetry={() => void query.refetch()} /> : (
+        <div className="flex flex-col gap-6">
+          <AccountForm state={query.data} />
+          {owner === 'tenant' && query.data.account?.has_access_token && <div className="max-w-3xl"><TerminalsSection /></div>}
+        </div>
+      )}
     </>
   )
 }
