@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-/** RLS da Food em SQL direto, com papel restrito: cada empresa vê só as próprias mesas, comandas, itens e opções. */
+/** RLS da Food em SQL direto, com papel restrito: cada empresa vê só as próprias mesas, comandas, itens, opções e reservas. */
 class FoodRowLevelSecurityTest extends TestCase
 {
     use RefreshDatabase;
@@ -32,6 +32,8 @@ class FoodRowLevelSecurityTest extends TestCase
             DB::table('food_tab_items')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant->id, 'tab_id' => $tab, 'product_id' => $product->id, 'description' => 'x',
                 'quantity' => 1, 'unit_price_cents' => 100, 'station' => 'cozinha', 'created_at' => now(), 'updated_at' => now()]);
             DB::table('product_modifier_groups')->insert(['id' => $group, 'tenant_id' => $tenant->id, 'product_id' => $product->id, 'name' => 'g', 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('food_reservations')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant->id, 'branch_id' => $branch->id, 'name' => 'r', 'reserved_for' => now(),
+                'created_at' => now(), 'updated_at' => now()]);
             DB::table('product_modifiers')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant->id, 'group_id' => $group, 'name' => 'o', 'created_at' => now(), 'updated_at' => now()]);
         }
         $role = 'erp_rls_food_'.Str::lower(Str::random(6));
@@ -44,7 +46,7 @@ class FoodRowLevelSecurityTest extends TestCase
     /** @return array<int, array{0: string}> */
     public static function tables(): array
     {
-        return array_map(fn ($t) => [$t], ['food_tables', 'food_tabs', 'food_tab_items', 'product_modifier_groups', 'product_modifiers']);
+        return array_map(fn ($t) => [$t], ['food_tables', 'food_tabs', 'food_tab_items', 'product_modifier_groups', 'product_modifiers', 'food_reservations']);
     }
 
     #[DataProvider('tables')]

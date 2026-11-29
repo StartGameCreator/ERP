@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { SelectField, TextField } from '../../components/ui/FormField'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
-import { createFoodTables, listFoodTables, productOptions, saveProductOptions, saveServiceFee, searchMenu, updateFoodTable } from '../../features/food/api'
+import { createFoodTables, getFloor, listFoodTables, productOptions, saveDeliveryFee, saveProductOptions, saveServiceFee, searchMenu, updateFoodTable } from '../../features/food/api'
 import { useBranches } from '../../features/trade/hooks'
 import { toApiError } from '../../lib/api'
 import { centsToField, parseMoney } from '../../lib/money'
@@ -73,7 +73,7 @@ function OptionsEditor() {
   )
 }
 
-/** Configuração do restaurante: mesas por filial, taxa de serviço e opções dos produtos. */
+/** Configuração do restaurante: mesas por filial, taxa de serviço, taxa de entrega e opções dos produtos. */
 export default function FoodSettingsPage() {
   const client = useQueryClient()
   const branches = useBranches()
@@ -86,6 +86,13 @@ export default function FoodSettingsPage() {
   const done = (m: string) => { void client.invalidateQueries({ queryKey: ['food'] }); toast.success(m) }
   const create = useMutation({ mutationFn: () => createFoodTables({ branch_id: branchId, from: Number(from), to: Number(to) || undefined }), onSuccess: () => done('Mesas criadas'), onError: fail('Não foi possível criar as mesas') })
   const toggle = useMutation({ mutationFn: (t: { id: string; active: boolean }) => updateFoodTable(t.id, { active: t.active }), onSuccess: () => done('Mesa atualizada'), onError: fail('Não foi possível atualizar') })
+  const floor = useQuery({ queryKey: ['food', 'floor', branchId], queryFn: () => getFloor(branchId), enabled: branchId !== '' })
+  const [deliveryFee, setDeliveryFee] = useState<string | null>(null)
+  const deliveryValue = deliveryFee ?? centsToField(floor.data?.delivery_fee_cents ?? 0)
+  const saveDelivery = useMutation({
+    mutationFn: () => { const cents = parseMoney(deliveryValue); if (cents === null || Number.isNaN(cents)) throw new Error('Informe um valor válido.'); return saveDeliveryFee(cents) },
+    onSuccess: () => done('Taxa de entrega salva'), onError: fail('Não foi possível salvar a taxa de entrega'),
+  })
   const saveFee = useMutation({ mutationFn: () => saveServiceFee(Number(fee.replace(',', '.'))), onSuccess: () => done('Taxa de serviço salva'), onError: fail('Não foi possível salvar a taxa') })
   return (
     <>
@@ -111,6 +118,12 @@ export default function FoodSettingsPage() {
           <form className="flex items-end gap-3" onSubmit={(e) => { e.preventDefault(); saveFee.mutate() }}>
             <TextField label="Taxa (%)" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} />
             <Button type="submit" variant="primary" loading={saveFee.isPending}>Salvar</Button>
+          </form>
+        </Section>
+        <Section title="Taxa de entrega" description="Valor padrão dos pedidos de entrega (pode ser ajustado em cada pedido). Cobrada junto, fora da nota fiscal.">
+          <form className="flex items-end gap-3" onSubmit={(e) => { e.preventDefault(); saveDelivery.mutate() }}>
+            <TextField label="Taxa (R$)" inputMode="decimal" value={deliveryValue} onChange={(e) => setDeliveryFee(e.target.value)} />
+            <Button type="submit" variant="primary" loading={saveDelivery.isPending}>Salvar</Button>
           </form>
         </Section>
         <OptionsEditor />

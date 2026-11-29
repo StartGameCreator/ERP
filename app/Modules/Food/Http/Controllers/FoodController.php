@@ -34,7 +34,9 @@ class FoodController
         return ApiResponse::success([
             'tables' => FoodTable::query()->where('branch_id', $branchId)->where('active', true)->orderBy('number')->get()
                 ->map(fn (FoodTable $m) => $m->only(['id', 'number', 'name', 'seats']) + ['tabs' => $tabs->where('table_id', $m->id)->values()->map($present)->all()])->all(),
-            'loose_tabs' => $tabs->whereNull('table_id')->values()->map($present)->all(),
+            // Comandas avulsas do salão e do balcão; delivery e retirada ficam no quadro de pedidos.
+            'loose_tabs' => $tabs->whereNull('table_id')->whereIn('kind', ['table', 'counter'])->values()->map($present)->all(),
+            'delivery_fee_cents' => (int) ($this->context->tenant()?->food_delivery_fee_cents ?? 0),
             'service_fee_pct' => (string) ($this->context->tenant()?->food_service_fee_pct ?? '10'),
             // O fechamento usa o mesmo caixa do PDV: formas de pagamento, caixas abertos, NFC-e, Pix e maquininhas.
             'checkout' => array_intersect_key(app(PosController::class)->bootstrap()->getData(true)['data'],
@@ -59,8 +61,17 @@ class FoodController
     {
         $data = $request->validate([
             'branch_id' => ['required', 'uuid'], 'table_id' => ['nullable', 'uuid'], 'label' => ['nullable', 'string', 'max:80'], 'people' => ['nullable', 'integer', 'between:1,99'],
+            'kind' => ['nullable', Rule::in(['table', 'counter', 'delivery', 'takeout'])], 'customer_name' => ['nullable', 'string', 'max:120'],
+            'customer_phone' => ['nullable', 'string', 'max:20'], 'address' => ['nullable', 'array'],
+            'address.street' => ['nullable', 'string', 'max:120'], 'address.number' => ['nullable', 'string', 'max:20'], 'address.complement' => ['nullable', 'string', 'max:60'],
+            'address.district' => ['nullable', 'string', 'max:60'], 'address.city' => ['nullable', 'string', 'max:60'], 'address.reference' => ['nullable', 'string', 'max:120'],
+            'delivery_fee_cents' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ]);
-        $tab = $this->food->open($this->context->tenant(), Branch::query()->findOrFail($data['branch_id']), $data['table_id'] ?? null, $data['label'] ?? null, (int) ($data['people'] ?? 1));
+        $kind = $data['kind'] ?? 'table';
+        $address = isset($data['address']) ? array_intersect_key($data['address'], array_flip(['street', 'number', 'complement', 'district', 'city', 'reference'])) : null;
+        $tab = $this->food->open($this->context->tenant(), Branch::query()->findOrFail($data['branch_id']), in_array($kind, ['delivery', 'takeout'], true) ? null : ($data['table_id'] ?? null),
+            $data['label'] ?? null, (int) ($data['people'] ?? 1), ['kind' => $kind, 'customer_name' => $data['customer_name'] ?? null, 'customer_phone' => $data['customer_phone'] ?? null,
+                'address' => $address, 'delivery_fee_cents' => $data['delivery_fee_cents'] ?? null]);
 
         return ApiResponse::success($this->detail($tab), 201);
     }
@@ -151,9 +162,11 @@ class FoodController
     }
 
     /** @return array<string, mixed> */
-    private static function tab(FoodTab $t): array
+    public static function tab(FoodTab $t): array
     {
-        return $t->only(['id', 'number', 'branch_id', 'table_id', 'label', 'people', 'status', 'sales_order_id', 'cancel_reason'])
-            + ['service_fee_pct' => (string) $t->service_fee_pct, 'opened_at' => $t->opened_at?->toIso8601String(), 'closed_at' => $t->closed_at?->toIso8601String()];
+        return $t->only(['id', 'number', 'branch_id', 'table_id', 'label', 'people', 'status', 'sales_order_id', 'cancel_reason',
+            'kind', 'customer_name', 'customer_phone', 'address', 'delivery_fee_cents', 'delivery_status', 'driver'])
+            + ['service_fee_pct' => (string) $t->service_fee_pct, 'opened_at' => $t->opened_at?->toIso8601String(), 'closed_at' => $t->closed_at?->toIso8601String(),
+                'dispatched_at' => $t->dispatched_at?->toIso8601String(), 'delivered_at' => $t->delivered_at?->toIso8601String()];
     }
 }

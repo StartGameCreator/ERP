@@ -16,7 +16,7 @@ import { toast } from '../../stores/toastStore'
 const KEY = 'food.branch'
 const recall = () => { try { return localStorage.getItem(KEY) ?? '' } catch { return '' } }
 
-/** Salão: mesas livres e ocupadas (com total e itens prontos), comandas avulsas e abertura de comanda. */
+/** Salão: mesas livres e ocupadas (com total e itens prontos), comandas avulsas/de balcão e abertura de comanda. */
 export default function FoodFloorPage() {
   const navigate = useNavigate()
   const branches = useBranches()
@@ -25,7 +25,7 @@ export default function FoodFloorPage() {
   const floor = useQuery({ queryKey: ['food', 'floor', branchId], queryFn: () => getFloor(branchId), enabled: branchId !== '', refetchInterval: 10_000 })
   const [label, setLabel] = useState('')
   const open = useMutation({
-    mutationFn: (input: { table_id?: string; label?: string }) => openTab({ branch_id: branchId, ...input }),
+    mutationFn: (input: { table_id?: string; label?: string; kind?: 'counter' }) => openTab({ branch_id: branchId, ...input }),
     onSuccess: (tab) => navigate(`/food/tabs/${tab.id}`),
     onError: (e: unknown) => toast.error('Não foi possível abrir a comanda', Object.values(toApiError(e).details).flat()[0] ?? toApiError(e).message),
   })
@@ -37,8 +37,8 @@ export default function FoodFloorPage() {
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="w-56"><SelectField label="Filial" value={branchId} onChange={(e) => { setSelected(e.target.value); try { localStorage.setItem(KEY, e.target.value) } catch { /* modo privado */ } }}
           options={(branches.data ?? []).map((b) => ({ value: b.id, label: b.name }))} /></div>
-        <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (label.trim()) open.mutate({ label: label.trim() }) }}>
-          <TextField label="Comanda avulsa (balcão, nome)" value={label} onChange={(e) => setLabel(e.target.value)} />
+        <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (label.trim()) open.mutate({ label: label.trim(), kind: 'counter' }) }}>
+          <TextField label="Comanda de balcão (nome ou senha)" value={label} onChange={(e) => setLabel(e.target.value)} />
           <Button type="submit" disabled={!label.trim()} loading={open.isPending && !open.variables?.table_id}>Abrir</Button>
         </form>
       </div>

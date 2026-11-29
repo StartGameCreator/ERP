@@ -8,7 +8,7 @@ import { Modal } from '../../components/ui/Modal'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
 import { ErrorState, LoadingState } from '../../components/ui/States'
-import { addItems, cancelItem, cancelTab, closeTab, getBill, getFloor, getTab, ITEM_STATUS, ITEM_TONE, productOptions, searchMenu, sendTab, transferTab } from '../../features/food/api'
+import { addItems, cancelItem, cancelTab, closeTab, DELIVERY_STATUS, getBill, getFloor, getTab, ITEM_STATUS, ITEM_TONE, KIND_LABEL, productOptions, searchMenu, sendTab, transferTab } from '../../features/food/api'
 import type { MenuProduct, Tab } from '../../features/food/api'
 import { PaymentDialog } from '../../features/pos/PaymentDialog'
 import { toApiError } from '../../lib/api'
@@ -60,7 +60,7 @@ function OptionsDialog({ product, onAdd, onClose }: { product: MenuProduct; onAd
   )
 }
 
-/** Comanda: lançar itens (com opções), mandar para a produção, conta com taxa e divisão, transferir e fechar. */
+/** Comanda (salão, balcão, entrega ou retirada): lançar itens, mandar para a produção, conta com taxas e divisão, transferir e fechar. */
 export default function FoodTabPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -76,17 +76,19 @@ export default function FoodTabPage() {
   const [paying, setPaying] = useState(false)
   const [canceling, setCanceling] = useState(false)
   const [reason, setReason] = useState('')
-  const set = (t: Tab) => client.setQueryData(['food', 'tab', id], t)
+  const t = tab.data
+  const remote = t?.kind === 'delivery' || t?.kind === 'takeout'
+  const back = remote ? '/food/delivery' : '/food'
+  const set = (next: Tab) => client.setQueryData(['food', 'tab', id], next)
   const add = useMutation({ mutationFn: (input: { product_id: string; quantity: number; modifier_ids?: string[]; notes?: string }) => addItems(id, [input]), onSuccess: (t) => { set(t); setOptions(null) }, onError: fail('Não foi possível lançar') })
   const send = useMutation({ mutationFn: () => sendTab(id), onSuccess: (t) => { set(t); toast.success(t.sent ? `${t.sent} item(ns) enviados para a produção` : 'Nada novo para enviar') }, onError: fail('Não foi possível enviar') })
   const transfer = useMutation({ mutationFn: (tableId: string) => transferTab(id, tableId || null), onSuccess: (t) => { set(t); toast.success('Comanda transferida') }, onError: fail('Não foi possível transferir') })
   const cancelOne = useMutation({ mutationFn: (v: { itemId: string; reason?: string }) => cancelItem(v.itemId, v.reason), onSuccess: set, onError: fail('Não foi possível cancelar o item') })
-  const cancel = useMutation({ mutationFn: () => cancelTab(id, reason), onSuccess: () => { toast.success('Comanda cancelada'); navigate('/food') }, onError: fail('Não foi possível cancelar a comanda') })
-  const t = tab.data
+  const cancel = useMutation({ mutationFn: () => cancelTab(id, reason), onSuccess: () => { toast.success('Comanda cancelada'); navigate(back) }, onError: fail('Não foi possível cancelar a comanda') })
   const bill = useQuery({ queryKey: ['food', 'bill', id, withFee, people, t?.bill.items_cents], queryFn: () => getBill(id, withFee, people ?? t!.people), enabled: Boolean(t) })
   const close = useMutation({
     mutationFn: (p: Parameters<typeof closeTab>[1]) => closeTab(id, p),
-    onSuccess: (r) => { toast.success(`Conta fechada — venda ${r.order_number}`, r.change_cents > 0 ? `Troco ${formatCents(r.change_cents)}` : undefined); navigate('/food') },
+    onSuccess: (r) => { toast.success(`Conta fechada — venda ${r.order_number}`, r.change_cents > 0 ? `Troco ${formatCents(r.change_cents)}` : undefined); navigate(back) },
     onError: fail('Não foi possível fechar a conta'),
   })
   if (tab.isLoading) return <LoadingState />
@@ -95,11 +97,16 @@ export default function FoodTabPage() {
   const total = bill.data?.total_cents ?? t.bill.total_cents
   const checkout = floor.data?.checkout
   const session = checkout?.cash_sessions.find((s) => !s.account?.branch_id || s.account.branch_id === t.branch_id) ?? checkout?.cash_sessions[0]
-  const title = t.table ? `Mesa ${t.table.number}${t.label ? ` — ${t.label}` : ''}` : `Comanda #${t.number}${t.label ? ` — ${t.label}` : ''}`
+  const title = remote ? `${KIND_LABEL[t.kind!]} #${t.number} — ${t.customer_name ?? ''}`
+    : t.table ? `Mesa ${t.table.number}${t.label ? ` — ${t.label}` : ''}` : `Comanda #${t.number}${t.label ? ` — ${t.label}` : ''}`
+  const address = t.address ? [t.address.street, t.address.number, t.address.complement, t.address.district, t.address.city].filter(Boolean).join(', ') : null
+  const hasServiceFee = Number(t.service_fee_pct) > 0
+  const deliveryFee = bill.data?.delivery_fee_cents ?? t.bill.delivery_fee_cents ?? 0
 
   return (
     <>
-      <PageHeader title={title} description={`Comanda #${t.number} · ${t.people} pessoa(s)`} breadcrumbs={[{ label: 'Salão', to: '/food' }, { label: title }]}
+      <PageHeader title={title} description={remote ? `Pedido #${t.number}${t.delivery_status ? ` · ${DELIVERY_STATUS[t.delivery_status]}` : ''}` : `Comanda #${t.number} · ${t.people} pessoa(s)`}
+        breadcrumbs={[remote ? { label: 'Delivery', to: '/food/delivery' } : { label: 'Salão', to: '/food' }, { label: title }]}
         actions={t.status === 'open' && (
           <span className="flex flex-wrap gap-2">
             <Button variant="primary" disabled={pending === 0} loading={send.isPending} onClick={() => send.mutate()}>Enviar para produção{pending > 0 ? ` (${pending})` : ''}</Button>
@@ -109,6 +116,16 @@ export default function FoodTabPage() {
       {t.status !== 'open' && <p role="status" className="mb-4 rounded-ctl bg-surface-2 p-3 text-sm">Comanda {t.status === 'closed' ? 'fechada' : `cancelada (${t.cancel_reason})`}.</p>}
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
+          {remote && (
+            <Section title="Cliente">
+              <dl className="grid gap-1 text-sm sm:grid-cols-2">
+                <div><dt className="text-xs text-muted">Nome</dt><dd>{t.customer_name}</dd></div>
+                {t.customer_phone && <div><dt className="text-xs text-muted">Telefone</dt><dd>{t.customer_phone}</dd></div>}
+                {address && <div className="sm:col-span-2"><dt className="text-xs text-muted">Endereço</dt><dd>{address}{t.address?.reference ? ` (${t.address.reference})` : ''}</dd></div>}
+                {t.driver && <div><dt className="text-xs text-muted">Entregador</dt><dd>{t.driver}</dd></div>}
+              </dl>
+            </Section>
+          )}
           {t.status === 'open' && (
             <Section title="Lançar">
               <TextField label="Buscar no cardápio" placeholder="Nome ou código" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -147,15 +164,16 @@ export default function FoodTabPage() {
         <Section title="Conta">
           <div className="flex flex-col gap-3 text-sm">
             <p>Itens: <strong>{formatCents(bill.data?.items_cents ?? t.bill.items_cents)}</strong></p>
-            <CheckboxField label={`Taxa de serviço (${Number(t.service_fee_pct).toLocaleString('pt-BR')}%) ${formatCents(bill.data?.service_fee_cents ?? 0)}`} checked={withFee} onChange={(e) => setWithFee(e.target.checked)} />
+            {hasServiceFee && <CheckboxField label={`Taxa de serviço (${Number(t.service_fee_pct).toLocaleString('pt-BR')}%) ${formatCents(bill.data?.service_fee_cents ?? 0)}`} checked={withFee} onChange={(e) => setWithFee(e.target.checked)} />}
+            {deliveryFee > 0 && <p>Taxa de entrega: <strong>{formatCents(deliveryFee)}</strong></p>}
             <p className="text-lg">Total: <strong data-testid="tab-total">{formatCents(total)}</strong></p>
             <TextField label="Dividir por" inputMode="numeric" value={String(people ?? t.people)} onChange={(e) => setPeople(Math.max(1, Number(e.target.value) || 1))} />
             <p>Por pessoa: <strong>{formatCents(bill.data?.per_person_cents ?? 0)}</strong></p>
             {(bill.data?.pending_kitchen ?? 0) > 0 && <p className="text-xs text-warning">{bill.data!.pending_kitchen} item(ns) ainda na produção.</p>}
             {t.status === 'open' && floor.data && (
               <>
-                <SelectField label="Transferir para a mesa" value={t.table_id ?? ''} onChange={(e) => transfer.mutate(e.target.value)}
-                  options={[{ value: '', label: 'Sem mesa (avulsa)' }, ...floor.data.tables.map((m) => ({ value: m.id, label: `Mesa ${m.number}` }))]} />
+                {!remote && <SelectField label="Transferir para a mesa" value={t.table_id ?? ''} onChange={(e) => transfer.mutate(e.target.value)}
+                  options={[{ value: '', label: 'Sem mesa (avulsa)' }, ...floor.data.tables.map((m) => ({ value: m.id, label: `Mesa ${m.number}` }))]} />}
                 <Button variant="primary" className="h-12" disabled={total <= 0 || (checkout?.requires_cash_session && !session)} onClick={() => setPaying(true)}>Fechar conta</Button>
                 {checkout?.requires_cash_session && !session && <p className="text-xs text-danger">Abra o caixa para fechar contas.</p>}
               </>

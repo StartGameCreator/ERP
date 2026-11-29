@@ -126,12 +126,13 @@ class PosService
             ]);
             $this->sales->confirm($order->fresh());
             $order = $this->sales->invoice($order->fresh());
-            // Taxa de serviço (gorjeta, Food): cobrada junto nos pagamentos, fora da nota fiscal.
+            // Taxa de serviço (gorjeta) e taxa de entrega (Food): cobradas junto nos pagamentos, fora da nota fiscal.
             $fee = max(0, (int) ($data['service_fee_cents'] ?? 0));
-            if ($fee > 0) {
-                $order->forceFill(['service_fee_cents' => $fee])->save();
+            $delivery = max(0, (int) ($data['delivery_fee_cents'] ?? 0));
+            if ($fee + $delivery > 0) {
+                $order->forceFill(['service_fee_cents' => $fee, 'delivery_fee_cents' => $delivery])->save();
             }
-            $change = $this->payments($order, $data['payments'], $session, $fee);
+            $change = $this->payments($order, $data['payments'], $session, $fee + $delivery);
 
             return $order;
         });

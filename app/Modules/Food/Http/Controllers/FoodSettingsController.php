@@ -67,6 +67,14 @@ class FoodSettingsController
         return ApiResponse::success(['service_fee_pct' => number_format((float) $pct, 2, '.', '')]);
     }
 
+    public function deliveryFee(Request $request): JsonResponse
+    {
+        $cents = (int) $request->validate(['delivery_fee_cents' => ['required', 'integer', 'min:0', 'max:100000']])['delivery_fee_cents'];
+        Tenant::query()->findOrFail($this->context->tenantId())->forceFill(['food_delivery_fee_cents' => $cents])->save();
+
+        return ApiResponse::success(['delivery_fee_cents' => $cents]);
+    }
+
     public function modifiers(string $productId): JsonResponse
     {
         return ApiResponse::success($this->groups($productId));

@@ -20,6 +20,8 @@ const FoodFloorPage = lazy(() => import('./pages/food/FoodFloorPage'))
 const FoodTabPage = lazy(() => import('./pages/food/FoodTabPage'))
 const KitchenPage = lazy(() => import('./pages/food/KitchenPage'))
 const FoodSettingsPage = lazy(() => import('./pages/food/FoodSettingsPage'))
+const DeliveryPage = lazy(() => import('./pages/food/DeliveryPage'))
+const ReservationsPage = lazy(() => import('./pages/food/ReservationsPage'))
 const EmailVerifiedPage = lazy(() => import('./pages/EmailVerifiedPage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
@@ -132,6 +134,8 @@ export const routes: RouteObject[] = [
           { path: '/food', element: guarded('pos.sell', <FoodFloorPage />) },
           { path: '/food/tabs/:id', element: guarded('pos.sell', <FoodTabPage />) },
           { path: '/food/kitchen', element: guarded('pos.sell', <KitchenPage />) },
+          { path: '/food/delivery', element: guarded('pos.sell', <DeliveryPage />) },
+          { path: '/food/reservations', element: guarded('pos.sell', <ReservationsPage />) },
           { path: '/food/settings', element: guarded('products.manage', <FoodSettingsPage />) },
         ],
       },

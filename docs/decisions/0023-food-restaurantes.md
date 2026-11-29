@@ -72,3 +72,29 @@ iFood e outros marketplaces, reservas, e garçom pelo celular com app próprio.
   - operação: `pos.sell` (garçom e caixa);
   - configuração: `products.manage`.
 - **RLS** em todas as tabelas novas, testado em SQL direto.
+
+## 11B — Delivery, balcão (retirada) e reservas (29/11/2026)
+
+- **Tipo da comanda** (`food_tabs.kind`): `table` (mesa ou avulsa no salão), `counter` (balcão), `delivery` e `takeout`
+  (retirada).
+  - A taxa de serviço só vale no salão (`table`); nos outros tipos a comanda nasce com 0%.
+  - Delivery pede nome, telefone, rua e bairro; retirada pede só o nome.
+- **Taxa de entrega**:
+  - padrão por empresa (`tenants.food_delivery_fee_cents`, em Restaurante → Taxa de entrega), ajustável em cada pedido;
+  - vai **por fora da nota**, como a taxa de serviço: `sales_orders.delivery_fee_cents`, somada ao que os pagamentos
+    precisam cobrir e aos títulos.
+- **Quadro de pedidos** (Delivery e retirada): recebido → em preparo → saiu para entrega (na retirada, "pronto para
+  retirar") → entregue.
+  - Enviar itens para a produção passa o pedido de "recebido" para "em preparo".
+  - Ao sair, registra o entregador (opcional) e a hora; ao entregar, a hora da entrega.
+  - O pedido segue no quadro pago ou não (pagamento na entrega ou antecipado); os entregues ficam visíveis até o fim
+    do dia.
+  - Delivery e retirada não aparecem nas comandas avulsas do salão.
+- **Reservas** (`food_reservations`): nome, telefone, pessoas, data/hora, mesa opcional e observação.
+  - A mesma mesa não aceita outra reserva a menos de 2 h; pessoas acima dos lugares da mesa é recusado.
+  - **Acomodar** abre a comanda na mesa (a da reserva ou escolhida na chegada) com o nome e o número de pessoas.
+  - Cancelar e "não compareceu" encerram a reserva; só reservas em aberto podem ser alteradas.
+  - A lista do dia é pedida pelo intervalo do dia no fuso do navegador (o servidor roda em UTC).
+- **Ficam para depois** (decisão minha, conforme a autonomia combinada): iFood e marketplaces (precisam de credenciais
+  e homologação do parceiro), app do garçom (a tela atual já funciona no celular) e impressão na cozinha (depende de
+  impressora/agente local).

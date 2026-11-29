@@ -1,11 +1,13 @@
 <?php
 
+use App\Modules\Food\Http\Controllers\DeliveryController;
 use App\Modules\Food\Http\Controllers\FoodController;
 use App\Modules\Food\Http\Controllers\FoodSettingsController;
 use App\Modules\Food\Http\Controllers\KitchenController;
+use App\Modules\Food\Http\Controllers\ReservationController;
 use Illuminate\Support\Facades\Route;
 
-// Food — restaurantes (Fase 11A): salão (mesas e comandas), produção (KDS) e configuração.
+// Food — restaurantes (Fase 11): salão (mesas e comandas), produção (KDS), delivery/retirada, reservas e configuração.
 Route::middleware(['auth:sanctum', 'tenant', 'module:food'])->prefix('food')->group(function () {
     Route::middleware('permission:pos.sell')->group(function () {
         Route::get('floor', [FoodController::class, 'floor']);
@@ -21,6 +23,13 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:food'])->prefix('food')->gr
         Route::post('items/{itemId}/cancel', [FoodController::class, 'cancelItem'])->whereUuid('itemId');
         Route::get('kitchen', [KitchenController::class, 'index']);
         Route::post('kitchen/{itemId}/advance', [KitchenController::class, 'advance'])->whereUuid('itemId');
+        Route::get('delivery', [DeliveryController::class, 'index']);
+        Route::post('tabs/{id}/delivery-status', [DeliveryController::class, 'advance'])->whereUuid('id');
+        Route::get('reservations', [ReservationController::class, 'index']);
+        Route::post('reservations', [ReservationController::class, 'store']);
+        Route::put('reservations/{id}', [ReservationController::class, 'update'])->whereUuid('id');
+        Route::post('reservations/{id}/seat', [ReservationController::class, 'seat'])->whereUuid('id');
+        Route::post('reservations/{id}/finish', [ReservationController::class, 'finish'])->whereUuid('id');
         Route::get('products/{productId}/modifiers', [FoodSettingsController::class, 'modifiers'])->whereUuid('productId');
     });
     Route::middleware('permission:products.manage')->group(function () {
@@ -28,6 +37,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:food'])->prefix('food')->gr
         Route::post('tables', [FoodSettingsController::class, 'storeTables']);
         Route::patch('tables/{id}', [FoodSettingsController::class, 'updateTable'])->whereUuid('id');
         Route::put('service-fee', [FoodSettingsController::class, 'serviceFee']);
+        Route::put('delivery-fee', [FoodSettingsController::class, 'deliveryFee']);
         Route::put('products/{productId}/modifiers', [FoodSettingsController::class, 'saveModifiers'])->whereUuid('productId');
     });
 });

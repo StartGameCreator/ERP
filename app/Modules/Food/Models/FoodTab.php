@@ -19,7 +19,8 @@ class FoodTab extends Model
 
     protected function casts(): array
     {
-        return ['number' => 'integer', 'people' => 'integer', 'opened_at' => 'datetime', 'closed_at' => 'datetime'];
+        return ['number' => 'integer', 'people' => 'integer', 'opened_at' => 'datetime', 'closed_at' => 'datetime', 'address' => 'array',
+            'delivery_fee_cents' => 'integer', 'dispatched_at' => 'datetime', 'delivered_at' => 'datetime'];
     }
 
     public function items(): HasMany
