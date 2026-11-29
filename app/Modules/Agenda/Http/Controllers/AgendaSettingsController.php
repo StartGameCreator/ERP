@@ -6,16 +6,20 @@ use App\Modules\Agenda\Models\Block;
 use App\Modules\Agenda\Models\Professional;
 use App\Modules\Agenda\Models\ProfessionalService;
 use App\Modules\Agenda\Models\WorkingHour;
+use App\Modules\Agenda\Services\OnlineBooking;
 use App\Modules\MasterData\Models\Product;
 use App\Modules\Shared\Support\ApiResponse;
 use App\Modules\Tenants\Models\Branch;
 use App\Modules\Tenants\Models\Tenant;
+use App\Modules\Tenants\Services\BrandLinks;
 use App\Modules\Tenants\Support\TenantContext;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /** Configuração da agenda: profissionais, expediente, serviços de cada um, bloqueios, duração dos serviços e intervalo. */
@@ -49,7 +53,7 @@ class AgendaSettingsController
     {
         $professional = Professional::query()->findOrFail($id);
         $professional->fill($request->validate(['name' => ['sometimes', 'string', 'min:2', 'max:120'], 'color' => ['sometimes', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'active' => ['sometimes', 'boolean'], 'user_id' => ['sometimes', 'nullable', 'uuid'], 'position' => ['sometimes', 'integer', 'between:0,999']]))->save();
+            'active' => ['sometimes', 'boolean'], 'online' => ['sometimes', 'boolean'], 'user_id' => ['sometimes', 'nullable', 'uuid'], 'position' => ['sometimes', 'integer', 'between:0,999']]))->save();
 
         return ApiResponse::success(self::present($professional->load(['hours', 'services'])));
     }
@@ -147,10 +151,55 @@ class AgendaSettingsController
         return ApiResponse::success(['slot_minutes' => $minutes]);
     }
 
+    /** Agendamento online da filial: link, regras (antecedência, dias, cancelamento) e lembrete por e-mail. */
+    public function online(Request $request): JsonResponse
+    {
+        $branch = Branch::query()->findOrFail($request->validate(['branch_id' => ['required', 'uuid']])['branch_id']);
+
+        return ApiResponse::success($this->onlineState($branch));
+    }
+
+    public function saveOnline(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'branch_id' => ['required', 'uuid'], 'enabled' => ['required', 'boolean'], 'slug' => ['nullable', 'string', 'regex:/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/'],
+            'min_notice_minutes' => ['nullable', 'integer', 'between:0,10080'], 'max_days' => ['nullable', 'integer', 'between:1,365'],
+            'cancel_until_minutes' => ['nullable', 'integer', 'between:0,10080'], 'reminder_hours' => ['nullable', 'integer', 'between:0,168'],
+        ], ['slug.regex' => 'Use de 3 a 40 letras minúsculas, números e hífens (sem começar ou terminar com hífen).']);
+        $branch = Branch::query()->findOrFail($data['branch_id']);
+        $slug = null;
+        if ($data['enabled']) {
+            $slug = $data['slug'] ?? $branch->agenda_booking_slug ?? Str::slug(Str::limit(($this->context->tenant()->trade_name ?: 'agenda').' '.$branch->name, 30, '')).'-'.Str::lower(Str::random(4));
+        }
+        try {
+            DB::transaction(fn () => $branch->forceFill(['agenda_booking_slug' => $slug])->save());
+        } catch (UniqueConstraintViolationException) {
+            // O índice único vale para todas as empresas (o link é público), inclusive as que o RLS não mostra.
+            throw ValidationException::withMessages(['slug' => 'Este endereço já está em uso. Escolha outro.']);
+        }
+        DB::transaction(function () use ($data) {
+            $tenant = Tenant::query()->findOrFail($this->context->tenantId());
+            $rules = array_filter(array_intersect_key($data, OnlineBooking::DEFAULTS), fn ($v) => $v !== null) + OnlineBooking::rules($tenant);
+            $tenant->forceFill(['agenda_booking' => $rules, 'agenda_reminder_hours' => $data['reminder_hours'] ?? $tenant->agenda_reminder_hours])->save();
+        });
+
+        return ApiResponse::success($this->onlineState($branch->fresh()));
+    }
+
+    /** @return array<string, mixed> */
+    private function onlineState(Branch $branch): array
+    {
+        $tenant = Tenant::query()->findOrFail($this->context->tenantId());
+
+        return ['enabled' => $branch->agenda_booking_slug !== null, 'slug' => $branch->agenda_booking_slug,
+            'url' => $branch->agenda_booking_slug ? app(BrandLinks::class)->frontendUrl($tenant->reseller_id).'/agendar/'.$branch->agenda_booking_slug : null,
+            'reminder_hours' => (int) $tenant->agenda_reminder_hours] + OnlineBooking::rules($tenant);
+    }
+
     /** @return array<string, mixed> */
     private static function present(Professional $p): array
     {
-        return $p->only(['id', 'branch_id', 'user_id', 'name', 'color', 'active', 'position']) + [
+        return $p->only(['id', 'branch_id', 'user_id', 'name', 'color', 'active', 'online', 'position']) + [
             'hours' => $p->hours->map(fn (WorkingHour $h) => ['weekday' => $h->weekday, 'starts' => substr($h->starts, 0, 5), 'ends' => substr($h->ends, 0, 5)])->all(),
             'services' => $p->services->map(fn (ProfessionalService $s) => $s->only(['product_id', 'duration_minutes', 'price_cents']))->all(),
         ];

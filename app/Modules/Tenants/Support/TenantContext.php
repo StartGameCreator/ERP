@@ -66,6 +66,22 @@ class TenantContext
         }
     }
 
+    /**
+     * Requisição pública de uma empresa já identificada por um link próprio (ex.: agendamento online), sem usuário:
+     * só os dados dessa empresa ficam visíveis, como para um usuário dela.
+     */
+    public function enterPublicTenant(string $tenantId): void
+    {
+        $this->enforced = true;
+        $this->platform = false;
+        $this->tenantId = $tenantId;
+        $this->applyToDatabase();
+        $this->tenant = Tenant::withoutGlobalScopes()->find($tenantId);
+        $this->resellerId = $this->tenant?->reseller_id;
+        $this->reseller = null;
+        $this->applyToDatabase();
+    }
+
     /** Volta ao estado fora de requisição (chamado ao fim de cada requisição). */
     public function reset(): void
     {

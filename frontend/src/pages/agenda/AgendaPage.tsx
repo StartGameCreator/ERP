@@ -8,7 +8,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { ErrorState, LoadingState } from '../../components/ui/States'
 import {
   checkoutAppointments, clock, createAppointment, getAvailability, getDay, listServices, minutesOfDay, searchCustomers, setAppointmentStatus,
-  STATUS_LABEL, STATUS_TONE, updateAppointment, zonedIso,
+  STATUS_LABEL, STATUS_TONE, updateAppointment, whatsappLink, zonedIso,
 } from '../../features/agenda/api'
 import type { AgendaCustomer, AgendaDay, Appointment, AppointmentInput, DayProfessional } from '../../features/agenda/api'
 import { PaymentDialog } from '../../features/pos/PaymentDialog'
@@ -45,6 +45,7 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
   const [customer, setCustomer] = useState<AgendaCustomer | null>(editing?.customer_id ? { id: editing.customer_id, name: editing.customer_name, phone: editing.customer_phone, document: null, email: null } : null)
   const [name, setName] = useState(editing && !editing.customer_id ? editing.customer_name : '')
   const [phone, setPhone] = useState(editing?.customer_phone ?? '')
+  const [email, setEmail] = useState(editing?.customer_email ?? '')
   const [notes, setNotes] = useState(editing?.notes ?? '')
   const term = useDebounced(name, 300)
   const found = useQuery({ queryKey: ['agenda', 'customers', term], queryFn: () => searchCustomers(term), enabled: !customer && !editing && term.trim().length >= 2 })
@@ -56,7 +57,8 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
     mutationFn: () => {
       const input: AppointmentInput = {
         professional_id: professionalId, product_id: service!.id, starts_at: zonedIso(day.date, time, day.timezone), outside_hours: outside, notes: notes.trim() || undefined,
-        ...(customer ? { customer_id: customer.id, customer_phone: phone.trim() || undefined } : { customer_name: name.trim(), customer_phone: phone.trim() || undefined }),
+        customer_phone: phone.trim() || undefined, customer_email: email.trim() || undefined,
+        ...(customer ? { customer_id: customer.id } : { customer_name: name.trim() }),
       }
       return editing ? updateAppointment(editing.id, input) : createAppointment(input)
     },
@@ -96,7 +98,7 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
             {(found.data ?? []).length > 0 && (
               <ul aria-label="Clientes encontrados" className="mt-1 flex flex-col rounded-ctl border border-line">
                 {found.data!.map((c) => (
-                  <li key={c.id}><button type="button" className="w-full px-3 py-1 text-left text-sm hover:bg-surface-2" onClick={() => { setCustomer(c); setPhone(c.phone ?? '') }}>
+                  <li key={c.id}><button type="button" className="w-full px-3 py-1 text-left text-sm hover:bg-surface-2" onClick={() => { setCustomer(c); setPhone(c.phone ?? ''); setEmail(c.email ?? '') }}>
                     {c.name}{c.phone ? ` · ${c.phone}` : ''}</button></li>
                 ))}
               </ul>
@@ -105,7 +107,8 @@ function AppointmentDialog({ day, draft, onClose }: { day: AgendaDay; draft: Dra
         )}
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField label="Telefone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          <TextField label="Observação" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <TextField label="E-mail (lembrete)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <div className="sm:col-span-2"><TextField label="Observação" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
         </div>
       </div>
     </Modal>
@@ -143,6 +146,8 @@ function AppointmentDetails({ day, appointment, onEdit, onClose }: { day: Agenda
   })
   const open = OPEN.has(appointment.status)
   const professional = day.professionals.find((p) => p.id === appointment.professional_id)
+  const whatsapp = open && appointment.customer_phone ? whatsappLink(appointment.customer_phone,
+    `Olá, ${appointment.customer_name}! Confirmando seu horário: ${appointment.service} com ${professional?.name ?? ''}, dia ${new Date(appointment.starts_at).toLocaleDateString('pt-BR', { timeZone: day.timezone })} às ${clock(appointment.starts_at, day.timezone)}.`) : null
 
   return (
     <>
@@ -150,7 +155,11 @@ function AppointmentDetails({ day, appointment, onEdit, onClose }: { day: Agenda
         <div className="flex flex-col gap-3 text-sm">
           <p>{clock(appointment.starts_at, day.timezone)}–{clock(appointment.ends_at, day.timezone)} · {professional?.name} · <strong>{formatCents(appointment.price_cents)}</strong></p>
           <p className="flex flex-wrap gap-2"><Badge tone={STATUS_TONE[appointment.status]}>{STATUS_LABEL[appointment.status]}</Badge>{appointment.source === 'online' && <Badge tone="accent">Online</Badge>}</p>
-          {appointment.customer_phone && <p>Telefone: {appointment.customer_phone}</p>}
+          {appointment.customer_phone && (
+            <p className="flex flex-wrap items-center gap-2">Telefone: {appointment.customer_phone}
+              {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" className="text-accent hover:underline">Confirmar pelo WhatsApp</a>}</p>
+          )}
+          {appointment.customer_email && <p>E-mail: {appointment.customer_email}</p>}
           {appointment.notes && <p className="rounded-ctl bg-surface-2 p-2">{appointment.notes}</p>}
           {appointment.cancel_reason && <p className="text-muted">Motivo: {appointment.cancel_reason}</p>}
           {open && (
@@ -196,8 +205,8 @@ function Column({ day, professional, start, end, onPick, onOpen }: {
   const visible = professional.appointments.filter((a) => a.status !== 'canceled')
   return (
     <div className="min-w-44 flex-1">
-      <p className="sticky top-0 z-10 flex items-center gap-2 bg-surface py-2 text-sm font-semibold"><span aria-hidden className="size-3 rounded-full" style={{ background: professional.color }} />{professional.name}</p>
-      <div role="group" aria-label={`Agenda de ${professional.name}`} className="relative cursor-pointer rounded-card border border-line bg-surface-2" style={{ height: (end - start) * PX_PER_MIN }}
+      <p className="sticky top-0 z-10 flex items-center gap-2 bg-canvas py-2 text-sm font-semibold"><span aria-hidden className="size-3 rounded-full" style={{ background: professional.color }} />{professional.name}</p>
+      <div role="group" aria-label={`Agenda de ${professional.name}`} className="relative cursor-pointer overflow-hidden rounded-card border border-line bg-surface-2" style={{ height: (end - start) * PX_PER_MIN }}
         onClick={(e) => {
           const y = e.clientY - e.currentTarget.getBoundingClientRect().top
           const minute = start + Math.floor(y / PX_PER_MIN / day.slot_minutes) * day.slot_minutes
@@ -211,10 +220,16 @@ function Column({ day, professional, start, end, onPick, onOpen }: {
         {visible.map((a) => (
           <button key={a.id} type="button" onClick={(e) => { e.stopPropagation(); onOpen(a) }}
             aria-label={`${clock(a.starts_at, day.timezone)} ${a.customer_name} — ${a.service}, ${STATUS_LABEL[a.status]}`}
-            className={`absolute inset-x-1 overflow-hidden rounded-ctl border border-line border-l-4 bg-surface px-2 py-1 text-left text-xs shadow-sm hover:bg-surface-2 ${a.status === 'no_show' ? 'opacity-50' : ''}`}
+            className={`absolute inset-x-1 overflow-hidden rounded-ctl border border-line border-l-4 bg-surface px-2 py-0.5 text-left text-xs leading-4 shadow-sm hover:bg-surface-2 ${a.status === 'no_show' ? 'opacity-50' : ''}`}
             style={{ top: top(a.starts_at), height: height(a), borderLeftColor: professional.color }}>
-            <span className="font-semibold">{clock(a.starts_at, day.timezone)} {a.customer_name}</span>
-            <span className="block text-muted">{a.service} · {STATUS_LABEL[a.status]}</span>
+            {height(a) < 40 ? (
+              <span className="block truncate"><strong>{clock(a.starts_at, day.timezone)} {a.customer_name}</strong> <span className="text-muted">· {a.service} · {STATUS_LABEL[a.status]}</span></span>
+            ) : (
+              <>
+                <span className="block truncate font-semibold">{clock(a.starts_at, day.timezone)} {a.customer_name}</span>
+                <span className="block truncate text-muted">{a.service} · {STATUS_LABEL[a.status]}</span>
+              </>
+            )}
           </button>
         ))}
       </div>

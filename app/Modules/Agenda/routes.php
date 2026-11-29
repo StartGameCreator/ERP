@@ -2,6 +2,7 @@
 
 use App\Modules\Agenda\Http\Controllers\AgendaController;
 use App\Modules\Agenda\Http\Controllers\AgendaSettingsController;
+use App\Modules\Agenda\Http\Controllers\PublicBookingController;
 use Illuminate\Support\Facades\Route;
 
 // Agenda (Fase 12): agenda do dia, horários livres, agendamentos, atendimento e configuração.
@@ -27,5 +28,16 @@ Route::middleware(['auth:sanctum', 'tenant', 'module:agenda'])->prefix('agenda')
         Route::delete('blocks/{blockId}', [AgendaSettingsController::class, 'destroyBlock'])->whereUuid('blockId');
         Route::put('services/{productId}/duration', [AgendaSettingsController::class, 'serviceDuration'])->whereUuid('productId');
         Route::put('slot', [AgendaSettingsController::class, 'slot']);
+        Route::get('online', [AgendaSettingsController::class, 'online']);
+        Route::put('online', [AgendaSettingsController::class, 'saveOnline']);
     });
+});
+
+// Agendamento online pelo cliente (12B): sem login, pelo link da filial; consulta e cancelamento pelo código.
+Route::prefix('public/agenda')->middleware('throttle:agenda-public')->group(function () {
+    Route::get('bookings/{token}', [PublicBookingController::class, 'booking']);
+    Route::post('bookings/{token}/cancel', [PublicBookingController::class, 'cancel'])->middleware('throttle:agenda-booking');
+    Route::get('{slug}', [PublicBookingController::class, 'show'])->where('slug', '[a-z0-9-]{3,40}');
+    Route::get('{slug}/slots', [PublicBookingController::class, 'slots'])->where('slug', '[a-z0-9-]{3,40}');
+    Route::post('{slug}/appointments', [PublicBookingController::class, 'store'])->where('slug', '[a-z0-9-]{3,40}')->middleware('throttle:agenda-booking');
 });

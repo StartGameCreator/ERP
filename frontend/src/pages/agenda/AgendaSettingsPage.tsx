@@ -6,10 +6,10 @@ import { CheckboxField, SelectField, TextField } from '../../components/ui/FormF
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Section } from '../../components/ui/Section'
 import {
-  clock, createBlock, createProfessional, deleteBlock, listBlocks, listProfessionals, listServices, saveHours, saveProfessionalServices,
+  clock, createBlock, createProfessional, deleteBlock, getOnlineSettings, listBlocks, saveOnlineSettings, listProfessionals, listServices, saveHours, saveProfessionalServices,
   saveServiceDuration, saveSlot, updateProfessional, WEEKDAYS, zonedIso,
 } from '../../features/agenda/api'
-import type { AgendaService, Professional, WorkingHour } from '../../features/agenda/api'
+import type { AgendaService, OnlineSettings, Professional, WorkingHour } from '../../features/agenda/api'
 import { useBranches } from '../../features/trade/hooks'
 import { toApiError } from '../../lib/api'
 import { centsToField, formatCents, parseMoney } from '../../lib/money'
@@ -121,6 +121,45 @@ function BlocksEditor({ professional, timezone }: { professional: Professional; 
   )
 }
 
+/** Agendamento online da filial: liga/desliga o link público, endereço, regras e lembrete por e-mail. */
+function OnlineSection({ branchId }: { branchId: string }) {
+  const client = useQueryClient()
+  const settings = useQuery({ queryKey: ['agenda', 'online', branchId], queryFn: () => getOnlineSettings(branchId) })
+  return settings.data ? <OnlineForm branchId={branchId} initial={settings.data} onSaved={(next) => client.setQueryData(['agenda', 'online', branchId], next)} /> : null
+}
+
+function OnlineForm({ branchId, initial, onSaved }: { branchId: string; initial: OnlineSettings; onSaved: (s: OnlineSettings) => void }) {
+  const [f, setF] = useState({ slug: initial.slug ?? '', notice: String(initial.min_notice_minutes), days: String(initial.max_days), cancel: String(initial.cancel_until_minutes), reminder: String(initial.reminder_hours) })
+  const save = useMutation({
+    mutationFn: (enabled: boolean) => saveOnlineSettings({ branch_id: branchId, enabled, slug: f.slug.trim() || undefined, min_notice_minutes: Number(f.notice),
+      max_days: Number(f.days), cancel_until_minutes: Number(f.cancel), reminder_hours: Number(f.reminder) }),
+    onSuccess: (next) => { onSaved(next); setF((x) => ({ ...x, slug: next.slug ?? '' })); toast.success(next.enabled ? 'Agendamento online ligado' : 'Agendamento online desligado') },
+    onError: fail('Não foi possível salvar'),
+  })
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }))
+  return (
+    <Section title="Agendamento online" description="Link público para o cliente marcar sozinho, com confirmação e lembrete por e-mail. Só aparecem os profissionais que atendem online.">
+      <div className="flex flex-col gap-3">
+        {initial.url ? (
+          <p className="flex flex-wrap items-center gap-2 text-sm">Link: <a href={initial.url} target="_blank" rel="noreferrer" className="break-all text-accent hover:underline">{initial.url}</a>
+            <Button size="sm" onClick={() => { void navigator.clipboard?.writeText(initial.url!); toast.success('Link copiado') }}>Copiar</Button></p>
+        ) : <p className="text-sm text-muted">Desligado nesta filial.</p>}
+        <div className="grid items-end gap-3 sm:grid-cols-5">
+          <TextField label="Endereço (opcional)" placeholder="minha-loja" value={f.slug} onChange={set('slug')} />
+          <TextField label="Antecedência mínima (min)" inputMode="numeric" value={f.notice} onChange={set('notice')} />
+          <TextField label="Até quantos dias à frente" inputMode="numeric" value={f.days} onChange={set('days')} />
+          <TextField label="Cancelar até (min antes)" inputMode="numeric" value={f.cancel} onChange={set('cancel')} />
+          <TextField label="Lembrete (horas antes; 0 = não)" inputMode="numeric" value={f.reminder} onChange={set('reminder')} />
+        </div>
+        <div className="flex gap-2">
+          <Button variant="primary" loading={save.isPending && save.variables} onClick={() => save.mutate(true)}>{initial.enabled ? 'Salvar' : 'Ligar agendamento online'}</Button>
+          {initial.enabled && <Button variant="ghost" loading={save.isPending && !save.variables} onClick={() => save.mutate(false)}>Desligar</Button>}
+        </div>
+      </div>
+    </Section>
+  )
+}
+
 /** Configuração da agenda: profissionais por filial (expediente, serviços, bloqueios), duração dos serviços e intervalo dos horários. */
 export default function AgendaSettingsPage() {
   const client = useQueryClient()
@@ -175,6 +214,7 @@ export default function AgendaSettingsPage() {
               <div className="flex flex-wrap items-end gap-3">
                 <label className="flex flex-col gap-1 text-sm">Cor<input aria-label="Cor" type="color" value={selected.color} onChange={(e) => edit.mutate({ id: selected.id, input: { color: e.target.value } })} className="h-9 w-14" /></label>
                 <CheckboxField label="Ativo (aparece na agenda)" checked={selected.active} onChange={(e) => edit.mutate({ id: selected.id, input: { active: e.target.checked } })} />
+                <CheckboxField label="Atende pelo agendamento online" checked={selected.online} onChange={(e) => edit.mutate({ id: selected.id, input: { online: e.target.checked } })} />
               </div>
               <div><h3 className="mb-2 text-sm font-semibold">Expediente</h3><HoursEditor professional={selected} onSaved={put} /></div>
               <div><h3 className="mb-2 text-sm font-semibold">Serviços</h3><ServicesEditor professional={selected} services={services.data ?? []} onSaved={put} /></div>
@@ -192,6 +232,7 @@ export default function AgendaSettingsPage() {
             ))}
           </ul>
         </Section>
+        {branchId && <OnlineSection key={branchId} branchId={branchId} />}
         <Section title="Intervalo dos horários" description="De quanto em quanto tempo a agenda oferece horários livres.">
           <form className="flex items-end gap-3" onSubmit={(e) => { e.preventDefault(); saveSlotMinutes.mutate() }}>
             <div className="w-40"><SelectField label="Intervalo" value={slot} onChange={(e) => setSlot(e.target.value)} options={['5', '10', '15', '20', '30', '60'].map((m) => ({ value: m, label: `${m} min` }))} /></div>

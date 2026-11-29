@@ -6,7 +6,7 @@ const data = async <T>(config: Parameters<typeof request>[0]) => (await request<
 // Agenda (Fase 12): profissionais, expediente, serviços, agendamentos e atendimento
 export type AppointmentStatus = 'booked' | 'confirmed' | 'arrived' | 'in_service' | 'done' | 'canceled' | 'no_show'
 export interface Appointment {
-  id: string; branch_id: string; professional_id: string; product_id: string; customer_id: string | null; customer_name: string; customer_phone: string | null
+  id: string; branch_id: string; professional_id: string; product_id: string; customer_id: string | null; customer_name: string; customer_phone: string | null; customer_email?: string | null
   price_cents: number; status: AppointmentStatus; source: 'internal' | 'online'; notes: string | null; cancel_reason: string | null; sales_order_id: string | null
   service: string | null; starts_at: string; ends_at: string
 }
@@ -18,9 +18,9 @@ export interface AgendaDay {
 }
 export interface AgendaService { id: string; code: string; name: string; duration_minutes: number; price_cents: number }
 export interface AgendaCustomer { id: string; name: string; phone: string | null; document: string | null; email: string | null }
-export interface AppointmentInput { professional_id: string; product_id: string; starts_at: string; customer_id?: string | null; customer_name?: string; customer_phone?: string; notes?: string; price_cents?: number; outside_hours?: boolean }
+export interface AppointmentInput { professional_id: string; product_id: string; starts_at: string; customer_id?: string | null; customer_name?: string; customer_phone?: string; customer_email?: string; notes?: string; price_cents?: number; outside_hours?: boolean }
 export interface WorkingHour { weekday: number; starts: string; ends: string }
-export interface Professional { id: string; branch_id: string; user_id: string | null; name: string; color: string; active: boolean; position: number; hours: WorkingHour[]; services: Array<{ product_id: string; duration_minutes: number | null; price_cents: number | null }> }
+export interface Professional { id: string; branch_id: string; user_id: string | null; name: string; color: string; active: boolean; online: boolean; position: number; hours: WorkingHour[]; services: Array<{ product_id: string; duration_minutes: number | null; price_cents: number | null }> }
 export type CheckoutInput = Pick<PosSaleInput, 'cash_session_id' | 'payments' | 'customer_document' | 'customer_name'> & { appointment_ids: string[]; document: 'nfse' | 'none' }
 
 export const getDay = (branchId: string, date: string) => data<AgendaDay>({ method: 'GET', url: '/agenda/day', params: { branch_id: branchId, date } })
@@ -37,7 +37,7 @@ export const checkoutAppointments = (input: CheckoutInput) =>
 
 export const listProfessionals = (branchId: string) => data<Professional[]>({ method: 'GET', url: '/agenda/professionals', params: { branch_id: branchId } })
 export const createProfessional = (input: { branch_id: string; name: string; color?: string }) => data<Professional>({ method: 'POST', url: '/agenda/professionals', data: input })
-export const updateProfessional = (id: string, input: Partial<Pick<Professional, 'name' | 'color' | 'active' | 'position'>>) => data<Professional>({ method: 'PATCH', url: `/agenda/professionals/${id}`, data: input })
+export const updateProfessional = (id: string, input: Partial<Pick<Professional, 'name' | 'color' | 'active' | 'online' | 'position'>>) => data<Professional>({ method: 'PATCH', url: `/agenda/professionals/${id}`, data: input })
 export const saveHours = (id: string, hours: WorkingHour[]) => data<Professional>({ method: 'PUT', url: `/agenda/professionals/${id}/hours`, data: { hours } })
 export const saveProfessionalServices = (id: string, services: Professional['services']) => data<Professional>({ method: 'PUT', url: `/agenda/professionals/${id}/services`, data: { services } })
 export const listBlocks = (id: string) => data<Array<Period & { id: string; reason: string | null }>>({ method: 'GET', url: `/agenda/professionals/${id}/blocks` })
@@ -64,4 +64,35 @@ export function zonedIso(date: string, time: string, timeZone: string): string {
   const shown = new Date(guess.toLocaleString('en-US', { timeZone }))
   const asUtc = new Date(guess.toLocaleString('en-US', { timeZone: 'UTC' }))
   return new Date(guess.getTime() + (asUtc.getTime() - shown.getTime())).toISOString()
+}
+
+// Agendamento online (12B): página pública da filial, sem login
+export interface PublicAgenda {
+  company: string; branch: { name: string; city: string | null; uf: string | null }; timezone: string
+  rules: OnlineRules
+  services: Array<{ id: string; name: string; description: string | null; duration_minutes: number; price_cents: number }>
+  professionals: Array<{ id: string; name: string; service_ids: string[] }>
+}
+export interface OnlineRules { min_notice_minutes: number; max_days: number; cancel_until_minutes: number }
+export interface PublicSlot { starts_at: string; professional_id: string; professional: string }
+export interface PublicBooking { token: string; status: AppointmentStatus; customer_name: string; service: string; professional: string; price_cents: number; starts_at: string; ends_at: string; company: string; timezone: string; can_cancel: boolean }
+export interface OnlineSettings extends OnlineRules { enabled: boolean; slug: string | null; url: string | null; reminder_hours: number }
+
+export const getPublicAgenda = (slug: string) => data<PublicAgenda>({ method: 'GET', url: `/public/agenda/${slug}` })
+export const getPublicSlots = (slug: string, productId: string, date: string, professionalId?: string) =>
+  data<PublicSlot[]>({ method: 'GET', url: `/public/agenda/${slug}/slots`, params: { product_id: productId, date, professional_id: professionalId || undefined } })
+export const bookOnline = (slug: string, input: { product_id: string; professional_id?: string; starts_at: string; name: string; phone: string; email?: string; notes?: string }) =>
+  data<PublicBooking>({ method: 'POST', url: `/public/agenda/${slug}/appointments`, data: input })
+export const getPublicBooking = (token: string) => data<PublicBooking>({ method: 'GET', url: `/public/agenda/bookings/${token}` })
+export const cancelPublicBooking = (token: string) => data<PublicBooking>({ method: 'POST', url: `/public/agenda/bookings/${token}/cancel` })
+export const getOnlineSettings = (branchId: string) => data<OnlineSettings>({ method: 'GET', url: '/agenda/online', params: { branch_id: branchId } })
+export const saveOnlineSettings = (input: Partial<OnlineRules> & { branch_id: string; enabled: boolean; slug?: string; reminder_hours?: number }) =>
+  data<OnlineSettings>({ method: 'PUT', url: '/agenda/online', data: input })
+
+/** Link do WhatsApp com a mensagem de confirmação (o atendente envia pelo próprio WhatsApp). */
+export function whatsappLink(phone: string, text: string): string | null {
+  let digits = phone.replace(/\D/g, '')
+  if (digits.length < 10) return null
+  if (digits.length <= 11) digits = `55${digits}`
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
 }

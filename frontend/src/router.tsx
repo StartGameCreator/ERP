@@ -23,6 +23,8 @@ const FoodSettingsPage = lazy(() => import('./pages/food/FoodSettingsPage'))
 const DeliveryPage = lazy(() => import('./pages/food/DeliveryPage'))
 const AgendaPage = lazy(() => import('./pages/agenda/AgendaPage'))
 const AgendaSettingsPage = lazy(() => import('./pages/agenda/AgendaSettingsPage'))
+const PublicBookingPage = lazy(() => import('./pages/agenda/PublicBookingPage'))
+const PublicBookingStatusPage = lazy(() => import('./pages/agenda/PublicBookingPage').then((m) => ({ default: m.PublicBookingStatusPage })))
 const ReservationsPage = lazy(() => import('./pages/food/ReservationsPage'))
 const EmailVerifiedPage = lazy(() => import('./pages/EmailVerifiedPage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
@@ -78,6 +80,9 @@ export const routes: RouteObject[] = [
     ],
   },
   { path: '/email-verified', element: page(<EmailVerifiedPage />) },
+  // Agendamento online pelo cliente (Agenda 12B): público, sem login.
+  { path: '/agendar/:slug', element: page(<PublicBookingPage />) },
+  { path: '/agendar/:slug/reserva/:token', element: page(<PublicBookingStatusPage />) },
   {
     element: <RequireAuth />,
     children: [

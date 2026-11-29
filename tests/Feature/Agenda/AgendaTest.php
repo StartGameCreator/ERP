@@ -30,7 +30,7 @@ class AgendaTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Carbon::setTestNow(Carbon::parse('2026-12-07 08:00', 'America/Sao_Paulo'));
+        Carbon::setTestNow(Carbon::parse('2026-12-07 08:00', 'America/Sao_Paulo')->utc());
         $this->setUpTrade(['agenda.book', 'agenda.manage', 'cash.operate', 'finance.view']);
         $this->tenant->forceFill(['modules' => ['estoque', 'financeiro', 'agenda'], 'timezone' => 'America/Sao_Paulo'])->save();
         $this->actingAs($this->user, 'sanctum');

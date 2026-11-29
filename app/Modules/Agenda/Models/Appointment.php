@@ -24,7 +24,7 @@ class Appointment extends Model
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'price_cents' => 'integer'];
+        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'price_cents' => 'integer', 'reminder_sent_at' => 'datetime'];
     }
 
     public function professional(): BelongsTo

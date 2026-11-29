@@ -4,6 +4,7 @@ namespace App\Modules\Tenants\Services;
 
 use App\Models\User;
 use App\Modules\Tenants\Models\Brand;
+use App\Modules\Tenants\Models\Tenant;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Storage;
 
@@ -21,7 +22,13 @@ class BrandMail
     /** @return array{name: string, logo_url: ?string, accent: string, accent_fg: string, support_email: ?string} */
     public function brandFor(User $user): array
     {
-        $brand = $user->reseller_id ? Brand::withoutGlobalScopes()->where('reseller_id', $user->reseller_id)->first() : null;
+        return $this->brandForReseller($user->reseller_id);
+    }
+
+    /** @return array{name: string, logo_url: ?string, accent: string, accent_fg: string, support_email: ?string} */
+    public function brandForReseller(?string $resellerId): array
+    {
+        $brand = $resellerId ? Brand::withoutGlobalScopes()->where('reseller_id', $resellerId)->first() : null;
         $colors = $brand?->colors ?? [];
 
         return [
@@ -35,8 +42,22 @@ class BrandMail
 
     public function apply(MailMessage $message, User $user): MailMessage
     {
-        $brand = $this->brandFor($user);
+        return $this->applyBrand($message, $this->brandFor($user));
+    }
 
+    /**
+     * E-mail de uma empresa para o cliente dela: o nome é o da empresa e as cores, as do revendedor.
+     */
+    public function applyForTenant(MailMessage $message, Tenant $tenant): MailMessage
+    {
+        $brand = ['name' => $tenant->trade_name ?: $tenant->legal_name, 'logo_url' => null, 'support_email' => null] + $this->brandForReseller($tenant->reseller_id);
+
+        return $this->applyBrand($message, $brand);
+    }
+
+    /** @param  array{name: string, logo_url: ?string, accent: string, accent_fg: string, support_email: ?string}  $brand */
+    private function applyBrand(MailMessage $message, array $brand): MailMessage
+    {
         $message->from((string) config('mail.from.address'), $brand['name'])
             ->salutation("Equipe {$brand['name']}")
             ->view(['html' => 'mail.branded', 'text' => 'mail.branded-text'], ['brand' => $brand]);

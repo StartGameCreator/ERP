@@ -107,7 +107,7 @@ class AgendaService
      * Agenda ou remarca. Fora do expediente só com $outsideHours (encaixe); conflito nunca.
      *
      * @param  array{professional_id: string, product_id: string, starts_at: string, customer_id?: ?string, customer_name?: ?string,
-     *               customer_phone?: ?string, notes?: ?string, price_cents?: ?int, outside_hours?: bool, source?: string}  $data
+     *               customer_phone?: ?string, customer_email?: ?string, notes?: ?string, price_cents?: ?int, outside_hours?: bool, source?: string}  $data
      */
     public function save(Tenant $tenant, array $data, ?Appointment $appointment = null): Appointment
     {
@@ -149,6 +149,7 @@ class AgendaService
             $values = [
                 'professional_id' => $professional->id, 'branch_id' => $professional->branch_id, 'product_id' => $service->id, 'starts_at' => $start, 'ends_at' => $end,
                 'customer_id' => $customer?->id, 'customer_name' => mb_substr($name, 0, 120), 'customer_phone' => $data['customer_phone'] ?? $customer?->phone,
+                'customer_email' => $data['customer_email'] ?? $customer?->email,
                 'notes' => $data['notes'] ?? null, 'price_cents' => $data['price_cents'] ?? $terms['price_cents'],
             ];
             if ($appointment === null) {

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { checkoutAppointments, createAppointment, createProfessional, getAvailability, getDay, listBlocks, listProfessionals, listServices, saveHours, searchCustomers, setAppointmentStatus, zonedIso } from '../../features/agenda/api'
+import { checkoutAppointments, createAppointment, createProfessional, getAvailability, getDay, getOnlineSettings, saveOnlineSettings, listBlocks, listProfessionals, listServices, saveHours, searchCustomers, setAppointmentStatus, zonedIso } from '../../features/agenda/api'
 import type { AgendaDay, Appointment, Professional } from '../../features/agenda/api'
 import { listBranches } from '../../features/tenancy/api'
 import type { Branch } from '../../features/tenancy/types'
@@ -14,7 +14,7 @@ vi.mock('../../features/agenda/api', async (original) => ({
   ...(await original<typeof import('../../features/agenda/api')>()),
   getDay: vi.fn(), listServices: vi.fn(), searchCustomers: vi.fn(), getAvailability: vi.fn(), createAppointment: vi.fn(), updateAppointment: vi.fn(),
   setAppointmentStatus: vi.fn(), checkoutAppointments: vi.fn(), listProfessionals: vi.fn(), createProfessional: vi.fn(), updateProfessional: vi.fn(),
-  saveHours: vi.fn(), saveProfessionalServices: vi.fn(), listBlocks: vi.fn(), createBlock: vi.fn(), deleteBlock: vi.fn(), saveServiceDuration: vi.fn(), saveSlot: vi.fn(),
+  saveHours: vi.fn(), saveProfessionalServices: vi.fn(), listBlocks: vi.fn(), createBlock: vi.fn(), deleteBlock: vi.fn(), saveServiceDuration: vi.fn(), saveSlot: vi.fn(), getOnlineSettings: vi.fn(), saveOnlineSettings: vi.fn(),
 }))
 vi.mock('../../features/tenancy/api', () => ({ listBranches: vi.fn() }))
 
@@ -76,12 +76,15 @@ describe('Agenda', () => {
   })
 
   it('configuração: cadastra profissional e salva expediente com pausa', async () => {
-    const pro: Professional = { id: 'p1', branch_id: 'b1', user_id: null, name: 'Carlos', color: '#2563eb', active: true, position: 0, services: [],
+    const pro: Professional = { id: 'p1', branch_id: 'b1', user_id: null, name: 'Carlos', color: '#2563eb', active: true, online: true, position: 0, services: [],
       hours: [{ weekday: 1, starts: '09:00', ends: '18:00' }] }
     vi.mocked(listProfessionals).mockResolvedValue([pro])
     vi.mocked(listBlocks).mockResolvedValue([])
     vi.mocked(createProfessional).mockResolvedValue({ ...pro, id: 'p2', name: 'Dani' })
     vi.mocked(saveHours).mockResolvedValue(pro)
+    const off = { enabled: false, slug: null, url: null, reminder_hours: 24, min_notice_minutes: 60, max_days: 30, cancel_until_minutes: 120 }
+    vi.mocked(getOnlineSettings).mockResolvedValue(off)
+    vi.mocked(saveOnlineSettings).mockResolvedValue({ ...off, enabled: true, slug: 'barbearia', url: 'https://app.exemplo/agendar/barbearia' })
     const user = userEvent.setup()
     renderWithProviders(<AgendaSettingsPage />, { user: staff })
 
@@ -93,5 +96,9 @@ describe('Agenda', () => {
     await user.type(screen.getByLabelText('Segunda volta'), '13:00')
     await user.click(screen.getByRole('button', { name: 'Salvar expediente' }))
     await waitFor(() => expect(vi.mocked(saveHours).mock.calls[0]).toEqual(['p1', [{ weekday: 1, starts: '09:00', ends: '12:00' }, { weekday: 1, starts: '13:00', ends: '18:00' }]]))
+
+    await user.click(screen.getByRole('button', { name: 'Ligar agendamento online' }))
+    await waitFor(() => expect(vi.mocked(saveOnlineSettings).mock.calls[0][0]).toMatchObject({ branch_id: 'b1', enabled: true, min_notice_minutes: 60, reminder_hours: 24 }))
+    expect(await screen.findByRole('link', { name: 'https://app.exemplo/agendar/barbearia' })).toBeInTheDocument()
   })
 })

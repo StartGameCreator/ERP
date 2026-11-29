@@ -18,7 +18,7 @@ class Professional extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean', 'position' => 'integer'];
+        return ['active' => 'boolean', 'online' => 'boolean', 'position' => 'integer'];
     }
 
     public function hours(): HasMany
