@@ -39,3 +39,7 @@ erp_dev
 
 # Link para storage/app/public (criado pelos scripts)
 /public/storage
+
+# Backups e restaurações locais (nunca versionar)
+/backups/
+/restaurado/

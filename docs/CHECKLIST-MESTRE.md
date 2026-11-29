@@ -311,7 +311,7 @@ Decisão: docs/decisions/0028-apps-pwa-seupos.md
 16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim
-- Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (TLS na Fase 20) · [ ] backup · [ ] retenção/LGPD · [ ] gestão de segredos · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
+- Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (TLS na Fase 20) · [x] backup (erp:backup diário, criptografado, retenção; restauração testada — ADR 0029) · [ ] retenção/LGPD · [ ] gestão de segredos · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
 - Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [ ] financeiros · [~] fiscais (9.1) · [x] offline (SEUPDV: unidade, tela e navegador real) · [ ] carga · [ ] segurança · [~] interface
 - Documentação: [~] /docs/{architecture,database,api,security,integrations,deployment,modules,decisions} · [ ] guia de instalação · [ ] guia de desenvolvimento · [ ] guia de implantação · [ ] manual administrativo · [ ] manual de revendedores · [ ] dicionário de dados · [~] OpenAPI
 - Estrutura: [x] /backend→raiz Laravel (decisão registrada) · [ ] /mobile · [~] /apps/* (fases 16–18 como PWA no frontend; /apps reservado ao empacotamento nativo — ADR 0028)

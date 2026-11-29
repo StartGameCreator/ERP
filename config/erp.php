@@ -34,6 +34,17 @@ return [
         'grace_days' => (int) env('BILLING_GRACE_DAYS', 7),
     ],
 
+    // Backup automático (transversal de segurança): banco (pg_dump) + arquivos enviados, criptografado (AES-256) e com
+    // retenção. Em produção o servidor precisa do postgresql-client na mesma versão do banco. Ver docs/guias/implantacao.md.
+    'backup' => [
+        'enabled' => (bool) env('BACKUP_ENABLED', false),
+        'dir' => env('BACKUP_DIR', storage_path('backups')),
+        'pg_dump' => env('BACKUP_PG_DUMP', 'pg_dump'),
+        'keep_days' => (int) env('BACKUP_KEEP_DAYS', 14),
+        // Senha da criptografia: guarde-a FORA do servidor (sem ela o backup não abre).
+        'passphrase' => env('BACKUP_PASSPHRASE'),
+    ],
+
     // Papel restrito do PostgreSQL usado pela aplicação (sujeito ao RLS). Ver erp:db:app-role.
     'db_app_role' => [
         'username' => env('DB_APP_USERNAME'),
