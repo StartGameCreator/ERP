@@ -39,8 +39,11 @@ class SalesTaxService
         DB::table('document_taxes')->where('document_type', 'sales_order')->where('document_id', $order->id)->delete();
 
         if (! in_array('fiscal', $tenant->modules ?? [], true)) {
+            // Mesmo sem o módulo fiscal, o desconto do pedido fica rateado nos itens: a devolução reembolsa o que o
+            // cliente pagou de fato (antes, sem rateio, devolvia o preço cheio).
+            $shares = $this->discountShares($order);
             foreach ($order->items as $item) {
-                $item->forceFill(['cfop' => null, 'order_discount_cents' => 0, 'taxes_added_cents' => 0, 'tax_memory' => null])->save();
+                $item->forceFill(['cfop' => null, 'order_discount_cents' => $shares[$item->id] ?? 0, 'taxes_added_cents' => 0, 'tax_memory' => null])->save();
             }
             $order->forceFill(['fiscal_status' => 'none', 'fiscal_messages' => null, 'tax_totals' => null, 'taxes_added_cents' => 0, 'withheld_cents' => 0,
                 'total_cents' => $order->subtotal_cents - $order->discount_cents])->save();

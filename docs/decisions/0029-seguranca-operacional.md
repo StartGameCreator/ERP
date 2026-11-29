@@ -76,3 +76,23 @@ Data: 29/11/2026 · Situação: aceita
     enquanto houver prontuário cifrado com ela.
 - Segredos ficam só no `.env` (permissão 600, fora do git) ou no cofre do provedor na implantação; nunca no banco
   em texto aberto, nunca nos logs.
+
+## Testes de segurança e financeiros
+
+- **`SecurityPolicyTest`** percorre **todas** as rotas da API:
+  - Só a lista explícita de rotas públicas funciona sem login (login, recuperação de senha, webhook, agendamento
+    online, saúde, marca). As demais respondem 401 sem sessão.
+  - Toda rota autenticada exige uma `permission:` (exceto a própria conta e as tabelas fiscais de referência).
+  - **Sem IDOR**: um usuário de uma empresa, com todas as permissões e módulos, não lê nem altera registros de outra
+    empresa pelo id em nenhum módulo (vendas, compras, títulos, caixa, notas, comandas, pets, pacientes, safras,
+    lotes de convênio, pessoas, produtos, filiais, usuários).
+  - Uma rota nova esquecida sem proteção quebra o teste.
+- **`FinancialIntegrityTest`**: o dinheiro fecha em todo caminho.
+  - Parcelas somam o total para vários valores e quantidades, com a sobra na primeira.
+  - Caixa: o esperado é a abertura mais o dinheiro e menos o troco; Pix/cartão ficam em aberto até a conciliação;
+    o fechamento é sem diferença.
+  - Baixas parciais com juros e desconto fecham no título e na conta.
+  - O desconto do pedido é rateado nos itens.
+  - **Encontrou um erro real (corrigido)**: sem o módulo fiscal, o desconto do pedido não era rateado nos itens, e a
+    **devolução reembolsava o preço cheio** (ex.: R$ 30 em vez de R$ 27). Agora o rateio é o mesmo com ou sem módulo
+    fiscal; há teste de regressão.
