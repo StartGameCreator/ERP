@@ -1,0 +1,75 @@
+# Integração contínua (Fase 20): a cada push/PR roda a suíte do back-end (PostgreSQL 17 real, com RLS) e do
+# front-end. Sem segredos: usa um banco descartável do próprio CI.
+name: CI
+
+on:
+  push:
+    branches: [main, ambiente/docker-e-marca]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: erp_test
+          POSTGRES_USER: erp
+          POSTGRES_PASSWORD: erp_ci_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U erp" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, bcmath, gd, soap, zip, sockets, redis
+          coverage: none
+      - name: Dependências
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Ambiente de teste
+        run: |
+          cat > .env <<'ENV'
+          APP_NAME="ERP White Label"
+          APP_ENV=testing
+          APP_KEY=
+          DB_CONNECTION=pgsql
+          DB_HOST=127.0.0.1
+          DB_PORT=5432
+          DB_DATABASE=erp_test
+          DB_USERNAME=erp
+          DB_PASSWORD=erp_ci_password
+          ENV
+          php artisan key:generate --force
+      - name: Formatação (Pint)
+        run: vendor/bin/pint --test
+      - name: Testes do back-end
+        run: php artisan test --compact
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Tipos
+        run: npx tsc -b --noEmit
+      - name: Lint
+        run: npx oxlint src
+      - name: Testes do front-end
+        run: npx vitest run
+      - name: Build de produção
+        run: npm run build

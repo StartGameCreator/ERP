@@ -1,0 +1,21 @@
+# Contexto da imagem de produção (infrastructure/docker/production/Dockerfile): nada de segredos, dependências
+# instaladas, dados locais nem artefatos de teste.
+.git
+.env
+.env.*
+!.env.production.example
+vendor
+node_modules
+frontend/node_modules
+frontend/dist
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/*
+storage/backups
+backups
+restaurado
+tests
+.phpunit.cache
+*.log

@@ -4,12 +4,12 @@ Legenda: [x] feito e validado · [~] parcial (o que falta está descrito) · [ ]
 Regra: uma fase só é marcada CONCLUÍDA quando TODOS os seus itens estão [x]. Cada pacote entregue atualiza este arquivo.
 
 ## Ordem de execução
-Fase 1 ✔ → Fase 2 (falta só o e2e) → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) → Fase 16 ✔ em código (SEUPOS) → Fase 17 ✔ em código (app do garçom) → Fase 18 ✔ em código (SEUPDV off-line) … Fase 20.
+Fase 1 ✔ → Fase 2 ✔ → Fase 3 ✔ (RLS ativo em 28/11) → Fase 4 ✔ → Fase 5 ✔ → Fase 6 ✔ → Fase 7 ✔ → Fase 8 ✔ (falta conferir no navegador) → Fase 9 ✔ em código (motor fiscal; o que falta depende do A1/contador) → Fase 10 ✔ em código (HUB de pagamentos, Mercado Pago) → Fase 11 ✔ em código (Food; iFood, app do garçom e impressão ficam para depois) → Fase 12 ✔ em código (Agenda; WhatsApp automático e sinal online ficam para depois) → Fase 13 ✔ em código (Clínicas; TISS XML e assinatura ICP-Brasil ficam para depois) → Fase 14 ✔ em código (Pet) → Fase 15 ✔ em código (Agro: lavoura) → Fase 16 ✔ em código (SEUPOS) → Fase 17 ✔ em código (app do garçom) → Fase 18 ✔ em código (SEUPDV off-line) → Fase 19 [~] (homologação sem A1 feita) → Fase 20 [~] (imagem, CI e guia prontos; servidor/domínio pendentes).
 
 ---
 ## FASE 1 — Ambiente [x] CONCLUÍDA (23/23)
 
-## FASE 2 — Fundação e identidade visual [~] QUASE CONCLUÍDA (falta e2e com usuário real)
+## FASE 2 — Fundação e identidade visual [x] CONCLUÍDA (e2e com usuários reais em 29/11/2026)
 Validação 28/11/2026: back-end 56/56 testes · front-end 50/50 testes · lint 0 · build OK · RabbitMQ OK
 ### A. Back-end
 - [x] 1 Laravel 13 · [x] 2 PostgreSQL · [x] 3 migrations · [x] 4 Eloquent · [x] 5 Sanctum
@@ -35,7 +35,7 @@ Validação 28/11/2026: back-end 56/56 testes · front-end 50/50 testes · lint 
 ### F. Design tokens [x]
 ### G. Testes
 - [x] Autenticação · [x] Rotas protegidas · [x] API · [x] Validação · [x] Persistência · [x] Permissões · [x] Tema
-- [~] Layout responsivo — Playwright (desktop/tablet/celular) entregue; FALTA rodar `scripts/e2e.sh` com um usuário real
+- [x] Layout responsivo — varredura com usuários reais (login pela tela) em celular 390px, tablet 820px e desktop 1366px: todas as 54 telas sem erro e sem rolagem horizontal (scripts/homologacao-telas.cjs, VIEWPORT=…)
 - [x] Testes das telas: Perfil, MFA, Sessões/Dispositivos, Configurações, Auditoria, Dashboard, Notificações (50 testes front verdes)
 ### Pendências extras da Fase 2
 - [x] Mensagens de validação em português (lang/pt_BR)
@@ -307,11 +307,22 @@ Decisão: docs/decisions/0028-apps-pwa-seupos.md
 - [x] Testes: back-end (catálogo, sincronização, reenvio, recusas) e front-end (fila, busca, tela, sessão); fluxo completo off-line no Chrome
 - [ ] Depois: NFC-e em contingência off-line no SEUPDV (A1) · impressora/TEF nativos
 
-## FASES 19–20 (Prompt Mestre) — todas [ ]
-16 SEUPOS · 17 SEUPOS Food · 18 SEUPDV offline · 19 Homologação geral · 20 Implantação e produção
+## FASE 19 — Homologação geral [~] FEITA A PARTE SEM DEPENDÊNCIA EXTERNA
+Decisão: docs/decisions/0030-homologacao-e-implantacao.md · Relatório: docs/homologacao/RELATORIO-2026-11-29.md
+- [x] Ambiente de demonstração com todos os módulos e um usuário por papel (erp:demo:seed)
+- [x] Varredura de todas as telas por papel em navegador real (scripts/homologacao-telas.cjs): 5 × 54 telas sem problema na imagem de produção
+- [x] Teste de carga (scripts/carga.cjs): zero erros; números da máquina local no relatório
+- [x] Suítes completas + segurança, financeiro e off-line; 2 defeitos encontrados e corrigidos (permissão de /payments, reembolso com desconto)
+- [ ] Homologação fiscal na SEFAZ (A1) · pagamentos e e-mails reais (credenciais) · carga no servidor definitivo · roteiros com usuários reais
+
+## FASE 20 — Implantação e produção [~] PRONTA PARA RECEBER O SERVIDOR
+- [x] Imagem de produção nginx + php-fpm (web, fila, agendador, migrate) e docker-compose.production.yml — construída e testada localmente
+- [x] CI no GitHub (back-end com PostgreSQL 17, Pint, front-end com build); projeto inteiro formatado
+- [x] Guia de implantação (nginx, systemd/cron, variáveis, atualização, backup, monitoramento) e .env.production.example
+- [ ] Servidor, domínio e TLS · domínios dos revendedores · cópia do backup fora do servidor · monitoramento externo · go-live
 
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim
-- Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (TLS na Fase 20) · [x] backup (erp:backup diário, criptografado, retenção; restauração testada — ADR 0029) · [x] retenção/LGPD (relatório do titular, anonimização inclusive na auditoria, erp:retention:purge) · [x] gestão de segredos (erp:secrets:check, rotação com erp:secrets:reencrypt) · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
-- Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [x] financeiros (FinancialIntegrityTest: parcelas, caixa, baixas, desconto e devolução) · [~] fiscais (9.1) · [x] offline (SEUPDV: unidade, tela e navegador real) · [ ] carga · [x] segurança (SecurityPolicyTest: rotas sem login só as públicas, toda rota com permissão, sem IDOR entre empresas) · [~] interface
+- Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (dados sensíveis cifrados; TLS quando houver servidor — Fase 20) · [x] backup (erp:backup diário, criptografado, retenção; restauração testada — ADR 0029) · [x] retenção/LGPD (relatório do titular, anonimização inclusive na auditoria, erp:retention:purge) · [x] gestão de segredos (erp:secrets:check, rotação com erp:secrets:reencrypt) · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
+- Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [x] financeiros (FinancialIntegrityTest: parcelas, caixa, baixas, desconto e devolução) · [~] fiscais (9.1) · [x] offline (SEUPDV: unidade, tela e navegador real) · [x] carga (scripts/carga.cjs; repetir no servidor definitivo) · [x] segurança (SecurityPolicyTest: rotas sem login só as públicas, toda rota com permissão, sem IDOR entre empresas) · [~] interface
 - Documentação: [x] /docs (guias, módulos, decisões, banco, API) · [x] guia de instalação · [x] guia de desenvolvimento · [x] guia de implantação · [x] manual administrativo · [x] manual de revendedores · [x] dicionário de dados (erp:docs:data-dictionary) · [x] OpenAPI (erp:openapi, 260 caminhos)
 - Estrutura: [x] /backend→raiz Laravel (decisão registrada) · [ ] /mobile · [~] /apps/* (fases 16–18 como PWA no frontend; /apps reservado ao empacotamento nativo — ADR 0028)

@@ -78,7 +78,7 @@ const TenantsPage = lazy(() => import('./pages/TenantsPage'))
 const UsersPage = lazy(() => import('./pages/UsersPage'))
 
 const page = (element: ReactNode) => <Suspense fallback={<LoadingState label="Carregando…" />}>{element}</Suspense>
-const guarded = (code: string, element: ReactNode) => <RequirePermission code={code}>{page(element)}</RequirePermission>
+const guarded = (code: string | string[], element: ReactNode) => <RequirePermission code={code}>{page(element)}</RequirePermission>
 
 export const routes: RouteObject[] = [
   {
@@ -154,7 +154,8 @@ export const routes: RouteObject[] = [
           { path: '/billing/subscriptions', element: guarded('billing.manage', <SubscriptionsPage />) },
           { path: '/billing/invoices', element: guarded('billing.manage', <InvoicesPage />) },
           { path: '/billing/my', element: guarded('billing.view', <MyBillingPage />) },
-          { path: '/payments', element: page(<PaymentAccountPage />) },
+          // Empresa (finance.manage) ou plataforma (billing.manage): cada uma configura a própria conta.
+          { path: '/payments', element: guarded(['finance.manage', 'billing.manage'], <PaymentAccountPage />) },
           { path: '/food', element: guarded('pos.sell', <FoodFloorPage />) },
           { path: '/food/tabs/:id', element: guarded('pos.sell', <FoodTabPage />) },
           { path: '/food/kitchen', element: guarded('pos.sell', <KitchenPage />) },
