@@ -1,4 +1,4 @@
-import { LayoutDashboard, ScrollText, Settings, UserRound } from 'lucide-react'
+import { Activity, LayoutDashboard, ScrollText, Settings, UserRound } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface NavItem {
@@ -13,6 +13,7 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/audit', label: 'Auditoria', icon: ScrollText, permission: 'audit.view' },
+  { to: '/system', label: 'Saúde do sistema', icon: Activity, permission: 'system.monitor' },
   { to: '/profile', label: 'Meu perfil', icon: UserRound },
   { to: '/settings', label: 'Configurações', icon: Settings },
 ]

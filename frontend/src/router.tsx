@@ -11,6 +11,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import ProfilePage from './pages/ProfilePage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import SettingsPage from './pages/SettingsPage'
+import SystemHealthPage from './pages/SystemHealthPage'
 
 export const routes: RouteObject[] = [
   {
@@ -36,6 +37,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code="audit.view">
                 <AuditPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: '/system',
+            element: (
+              <RequirePermission code="system.monitor">
+                <SystemHealthPage />
               </RequirePermission>
             ),
           },

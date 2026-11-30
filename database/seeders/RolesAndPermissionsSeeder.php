@@ -18,6 +18,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'audit' => ['audit.view' => 'Ver auditoria'],
         'settings' => ['settings.manage' => 'Gerenciar configurações'],
         'brand' => ['brand.manage' => 'Gerenciar marca (White Label)'],
+        'system' => ['system.monitor' => 'Ver saúde do sistema, containers e logs'],
     ];
 
     private const ROLES = [

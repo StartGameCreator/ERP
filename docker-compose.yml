@@ -61,6 +61,24 @@ services:
       timeout: 10s
       retries: 5
 
+  # Acesso SOMENTE-LEITURA à API do Docker para o painel "Saúde do sistema".
+  # O Laravel nunca recebe o docker.sock: só GET em /containers e /version passam.
+  # No .env do Laravel: SYSTEM_MONITOR_DOCKER_HOST=tcp://127.0.0.1:2375
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:v0.4.1
+    container_name: erp_docker_proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      VERSION: 1
+      POST: 0
+      DISABLE_IPV6: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:${DOCKER_PROXY_PORT:-2375}:2375"
+    networks: [erp_net]
+
 networks:
   erp_net:
     driver: bridge
