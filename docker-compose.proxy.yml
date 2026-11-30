@@ -1,0 +1,20 @@
+# Proxy HTTPS (Caddy) para o servidor de produção. Usar junto com o docker-compose.production.yml:
+#   docker compose --env-file .env -f docker-compose.production.yml -f docker-compose.proxy.yml up -d
+# Variáveis no .env: ERP_DOMAINS (domínios atendidos) e ACME_EMAIL (aviso de vencimento do certificado).
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      ERP_DOMAINS: ${ERP_DOMAINS:?Defina ERP_DOMAINS}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./infrastructure/docker/production/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
