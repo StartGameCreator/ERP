@@ -32,7 +32,29 @@ Separe o banco quando crescer.
    - `openssl` e `certbot`.
 3. Usuário de sistema próprio (ex.: `erp`); código em `/srv/erp`; `.env` com **permissão 600**.
 
-## Primeira publicação
+## Publicação com Docker (recomendada)
+
+Servidor só com Docker: a imagem já traz nginx, PHP, front-end compilado, fila e agendador; o Caddy emite e renova o
+certificado HTTPS sozinho (portas 80 e 443 livres e o DNS do domínio apontando para o servidor).
+
+```bash
+cd /srv/erp                                   # código (git clone ou git archive)
+cp .env.production.example .env && chmod 600 .env
+# preencha: APP_KEY (base64:$(openssl rand -base64 32)), senhas (openssl rand -hex 24), APP_URL/FRONTEND_URL,
+# SESSION_DOMAIN, SANCTUM_STATEFUL_DOMAINS, DB_HOST=postgres, REDIS_HOST=redis e ERP_DOMAINS=erp.seudominio.com.br
+C="docker compose --env-file .env -f docker-compose.production.yml -f docker-compose.proxy.yml"
+$C build app
+$C --profile migrate run --rm migrate          # migrations, papéis/permissões e papel restrito (RLS)
+$C up -d app queue scheduler caddy
+$C exec app php artisan erp:create-admin admin@empresa.com --name="Administrador"
+$C exec -e HOME=/tmp app php artisan erp:secrets:check
+```
+
+Atualização: copie o código novo, `$C build app`, `$C --profile migrate run --rm migrate` e `$C up -d`.
+Para outro domínio (ex.: o da sua marca), acrescente-o em `ERP_DOMAINS` (separado por vírgula e espaço), em
+`SANCTUM_STATEFUL_DOMAINS` e rode `$C up -d caddy`.
+
+## Primeira publicação (sem Docker)
 
 ```bash
 cd /srv/erp

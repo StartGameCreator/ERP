@@ -1,9 +1,5 @@
 # Proxy com HTTPS automático (Let's Encrypt) na frente do "app" (nginx + php-fpm).
 # ERP_DOMAINS: um ou mais domínios separados por vírgula e espaço, ex.: "erp.seudominio.com.br, srv123.hstgr.cloud".
-{
-	email {$ACME_EMAIL:admin@example.com}
-}
-
 {$ERP_DOMAINS} {
 	encode zstd gzip
 	reverse_proxy app:80
