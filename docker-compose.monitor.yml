@@ -1,0 +1,28 @@
+# Painel "Saúde do sistema" (/system) em produção. Usar junto com os outros arquivos:
+#   docker compose --env-file .env -f docker-compose.production.yml -f docker-compose.proxy.yml -f docker-compose.monitor.yml up -d
+# - docker-proxy: API do Docker SOMENTE LEITURA (só GET /containers e /version; POST = 403), sem porta publicada.
+# - app: lê /proc, /sys e o disco do HOST em modo leitura para mostrar a VPS inteira, não só o container.
+services:
+  app:
+    environment:
+      SYSTEM_MONITOR_DOCKER_HOST: tcp://docker-proxy:2375
+      SYSTEM_MONITOR_PROC_PATH: /host/proc
+      SYSTEM_MONITOR_SYS_PATH: /host/sys
+      SYSTEM_MONITOR_OS_RELEASE: /host/os-release
+      SYSTEM_MONITOR_DISK_PATH: /host/root
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/host/os-release:ro
+      - /:/host/root:ro
+    depends_on: [docker-proxy]
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:v0.4.1
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      VERSION: 1
+      POST: 0
+      DISABLE_IPV6: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

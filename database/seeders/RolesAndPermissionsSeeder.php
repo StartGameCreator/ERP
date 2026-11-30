@@ -17,6 +17,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'users' => ['users.view' => 'Ver usuários', 'users.manage' => 'Gerenciar usuários'],
         'roles' => ['roles.manage' => 'Gerenciar papéis e permissões'],
         'audit' => ['audit.view' => 'Ver auditoria'],
+        'system' => ['system.monitor' => 'Ver saúde do sistema, containers e logs'],
         'settings' => ['settings.manage' => 'Gerenciar configurações'],
         'brand' => ['brand.manage' => 'Gerenciar marca (White Label)'],
         'people' => ['people.view' => 'Ver pessoas (clientes, fornecedores)', 'people.manage' => 'Cadastrar pessoas e importar'],

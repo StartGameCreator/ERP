@@ -12,6 +12,7 @@ import { PublicMarketingLayout } from './features/marketing/PublicMarketing'
 // Cada página vira um "chunk" carregado sob demanda (reduz o pacote inicial).
 const AcceptInvitationPage = lazy(() => import('./pages/AcceptInvitationPage'))
 const AuditPage = lazy(() => import('./pages/AuditPage'))
+const SystemHealthPage = lazy(() => import('./pages/SystemHealthPage'))
 const BranchesPage = lazy(() => import('./pages/BranchesPage'))
 const BrandSettingsPage = lazy(() => import('./pages/BrandSettingsPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
@@ -121,6 +122,7 @@ export const routes: RouteObject[] = [
           { path: '/settings', element: page(<SettingsPage />) },
           { path: '/marketing', element: guarded('settings.manage', <MarketingPage />) },
           { path: '/audit', element: guarded('audit.view', <AuditPage />) },
+          { path: '/system', element: guarded('system.monitor', <SystemHealthPage />) },
           { path: '/resellers', element: guarded('resellers.view', <ResellersPage />) },
           { path: '/resellers/:id/brand', element: guarded('brand.manage', <BrandSettingsPage />) },
           { path: '/brand', element: guarded('brand.manage', <BrandSettingsPage />) },

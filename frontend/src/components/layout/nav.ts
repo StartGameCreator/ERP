@@ -1,4 +1,4 @@
-import { Megaphone, MonitorSmartphone, HandPlatter, Sprout, Tractor, PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { Activity, Megaphone, MonitorSmartphone, HandPlatter, Sprout, Tractor, PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -88,6 +88,8 @@ export const navItems: NavItem[] = [
   // Marketing e rastreamento (ADR 0031): cada nível configura o seu.
   { to: '/marketing', label: 'Marketing e rastreamento', icon: Megaphone, permission: 'settings.manage' },
   { to: '/audit', label: 'Auditoria', icon: ScrollText, permission: 'audit.view' },
+  // Saúde do sistema: infraestrutura de todos os tenants, só o administrador da plataforma.
+  { to: '/system', label: 'Saúde do sistema', icon: Activity, permission: 'system.monitor', visible: (u) => u.is_platform_admin },
   { to: '/profile', label: 'Meu perfil', icon: UserRound },
   { to: '/settings', label: 'Configurações', icon: Settings },
 ]

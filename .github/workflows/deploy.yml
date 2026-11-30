@@ -1,0 +1,56 @@
+# Publicação na VPS por SSH, disparada manualmente em Actions → "Deploy na VPS" → Run workflow.
+# Segredos do repositório (Settings → Secrets and variables → Actions):
+#   VPS_HOST      IP ou domínio da VPS
+#   VPS_USER      usuário SSH com acesso ao Docker (ex.: deploy, no grupo docker)
+#   VPS_SSH_KEY   chave PRIVADA (a pública vai no ~/.ssh/authorized_keys desse usuário)
+#   VPS_PATH      pasta do clone do repositório na VPS (ex.: /srv/erp)
+#   VPS_PORT      opcional, porta SSH (padrão 22)
+# Na VPS a pasta precisa ser um "git clone" deste repositório com o .env de produção.
+name: Deploy na VPS
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch a publicar
+        required: true
+        default: ambiente/docker-e-marca
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Publicar via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          REF: ${{ inputs.ref }}
+          DEPLOY_PATH: ${{ secrets.VPS_PATH }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          envs: REF,DEPLOY_PATH
+          command_timeout: 30m
+          script: |
+            set -euo pipefail
+            cd "$DEPLOY_PATH"
+            echo "Versão atual: $(git rev-parse --short HEAD)"
+            git fetch --prune origin "$REF"
+            git checkout "$REF"
+            # Só avança se não houver alterações locais divergentes no servidor (nunca sobrescreve).
+            git merge --ff-only "origin/$REF"
+            echo "Nova versão: $(git rev-parse --short HEAD)"
+            C="docker compose --env-file .env -f docker-compose.production.yml -f docker-compose.proxy.yml"
+            [ -f docker-compose.monitor.yml ] && C="$C -f docker-compose.monitor.yml"
+            $C build app
+            $C --profile migrate run --rm migrate
+            $C up -d --remove-orphans app queue scheduler caddy $( [ -f docker-compose.monitor.yml ] && echo docker-proxy )
+            sleep 10
+            $C ps
+            $C exec -T app curl -fsS http://127.0.0.1/api/v1/health
