@@ -65,6 +65,8 @@ php artisan erp:secrets:check              # precisa terminar com "Nenhum erro."
 | `BACKUP_ENABLED` / `BACKUP_PASSPHRASE` / `BACKUP_DIR` / `BACKUP_KEEP_DAYS` | `true` / senha de 16+ caracteres guardada fora / pasta / dias |
 | `RETENTION_*` | opcional (prazos da ADR 0029) |
 | `BRAND_URL_SCHEME` | `https` |
+| `TRUSTED_PROXIES` | `*` quando a aplicação só é acessível pelo proxy/balanceador com TLS (senão, links e cookies saem como http) |
+| `FRONTEND_INDEX` | opcional: caminho do `frontend/dist/index.html` (padrão já aponta para ele) |
 
 ## nginx
 
@@ -94,6 +96,12 @@ server {
         fastcgi_param SCRIPT_FILENAME /srv/erp/public/index.php;
     }
     location /storage/ { alias /srv/erp/storage/app/public/; }
+
+    # Marketing/SEO (ADR 0031): página inicial com meta tags de verificação, robots, sitemap e arquivos do Google/Bing.
+    location ~ "^/(robots\.txt|sitemap\.xml|BingSiteAuth\.xml|google[a-f0-9]{16}\.html)?$" {
+        root /srv/erp/public;
+        try_files /nonexistent /index.php?$query_string;
+    }
 
     # Service worker e lista de arquivos: sempre buscar a versão nova (o resto tem hash no nome).
     location = /sw.js          { add_header Cache-Control "no-cache"; try_files $uri =404; }

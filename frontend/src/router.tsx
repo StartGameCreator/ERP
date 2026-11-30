@@ -7,6 +7,7 @@ import type { RouteObject } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { RedirectIfAuthenticated, RequireAuth, RequirePermission } from './components/layout/guards'
 import { LoadingState } from './components/ui/States'
+import { PublicMarketingLayout } from './features/marketing/PublicMarketing'
 
 // Cada página vira um "chunk" carregado sob demanda (reduz o pacote inicial).
 const AcceptInvitationPage = lazy(() => import('./pages/AcceptInvitationPage'))
@@ -74,6 +75,7 @@ const ResellersPage = lazy(() => import('./pages/ResellersPage'))
 const RolesPage = lazy(() => import('./pages/RolesPage'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const MarketingPage = lazy(() => import('./pages/MarketingPage'))
 const TenantsPage = lazy(() => import('./pages/TenantsPage'))
 const UsersPage = lazy(() => import('./pages/UsersPage'))
 
@@ -84,10 +86,16 @@ export const routes: RouteObject[] = [
   {
     element: <RedirectIfAuthenticated />,
     children: [
-      { path: '/login', element: page(<LoginPage />) },
-      { path: '/forgot-password', element: page(<ForgotPasswordPage />) },
-      { path: '/reset-password', element: page(<ResetPasswordPage />) },
-      { path: '/accept-invitation', element: page(<AcceptInvitationPage />) },
+      {
+        // Páginas públicas do domínio: ferramentas de marketing do dono do domínio, com consentimento (ADR 0031).
+        element: <PublicMarketingLayout />,
+        children: [
+          { path: '/login', element: page(<LoginPage />) },
+          { path: '/forgot-password', element: page(<ForgotPasswordPage />) },
+          { path: '/reset-password', element: page(<ResetPasswordPage />) },
+          { path: '/accept-invitation', element: page(<AcceptInvitationPage />) },
+        ],
+      },
     ],
   },
   { path: '/email-verified', element: page(<EmailVerifiedPage />) },
@@ -111,6 +119,7 @@ export const routes: RouteObject[] = [
           { path: '/', element: page(<DashboardPage />) },
           { path: '/profile', element: page(<ProfilePage />) },
           { path: '/settings', element: page(<SettingsPage />) },
+          { path: '/marketing', element: guarded('settings.manage', <MarketingPage />) },
           { path: '/audit', element: guarded('audit.view', <AuditPage />) },
           { path: '/resellers', element: guarded('resellers.view', <ResellersPage />) },
           { path: '/resellers/:id/brand', element: guarded('brand.manage', <BrandSettingsPage />) },

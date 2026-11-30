@@ -31,6 +31,7 @@ class SecurityPolicyTest extends TestCase
         'POST api/v1/auth/reset-password', 'POST api/v1/auth/invitation/accept', 'GET api/v1/auth/email/verify/{id}/{hash}',
         'POST api/v1/webhooks/payments/{provider}/{account}', 'GET api/v1/public/agenda/{slug}', 'GET api/v1/public/agenda/{slug}/slots',
         'POST api/v1/public/agenda/{slug}/appointments', 'GET api/v1/public/agenda/bookings/{token}', 'POST api/v1/public/agenda/bookings/{token}/cancel',
+        'GET api/v1/public/marketing',
     ];
 
     /** Com login, sem permissão específica: a própria conta e tabelas públicas de referência. */

@@ -7,6 +7,7 @@ import type { PublicBooking } from '../../features/agenda/api'
 import { renderWithProviders } from '../../test/render'
 import PublicBookingPage, { PublicBookingStatusPage } from './PublicBookingPage'
 
+vi.mock('../../features/marketing/api', () => ({ getPublicMarketing: vi.fn().mockResolvedValue({ tags: {}, consent: {} }) }))
 vi.mock('../../features/agenda/api', async (original) => ({
   ...(await original<typeof import('../../features/agenda/api')>()),
   getPublicAgenda: vi.fn(), getPublicSlots: vi.fn(), bookOnline: vi.fn(), getPublicBooking: vi.fn(), cancelPublicBooking: vi.fn(),

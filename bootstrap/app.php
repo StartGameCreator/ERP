@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        // Atrás de proxy/balanceador com TLS (produção): confia nos cabeçalhos X-Forwarded-* dele para esquema, host e
+        // IP — links, cookies seguros e sitemap saem em https. TRUSTED_PROXIES="*" quando a app só é acessível pelo proxy.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
         $middleware->api(prepend: [AssignRequestId::class], append: [ResolveTenancy::class]);
         $middleware->alias(['permission' => RequirePermission::class, 'module' => RequireModule::class, 'tenant' => RequireTenantContext::class]);
     })

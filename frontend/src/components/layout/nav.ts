@@ -1,4 +1,4 @@
-import { MonitorSmartphone, HandPlatter, Sprout, Tractor, PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
+import { Megaphone, MonitorSmartphone, HandPlatter, Sprout, Tractor, PawPrint, HeartHandshake, Stethoscope, Bike, CalendarClock, CalendarDays, SlidersHorizontal, ChefHat, UtensilsCrossed, Wallet, FileCode2, FileDown, Map as MapIcon, KeyRound, ScanBarcode, ArrowDownToLine, ArrowUpFromLine, BookOpen, Calculator, Gavel, Boxes, Building2, ChartNoAxesColumn, FileCheck2, Landmark, Contact, FileSignature, ShoppingCart, Truck, Warehouse, CreditCard, FileText, ListChecks, Tags, LayoutDashboard, MapPin, Package, Palette, ReceiptText, Scale, ScrollText, Settings, ShieldCheck, Store, UserRound, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { User } from '../../lib/types'
 
@@ -85,6 +85,8 @@ export const navItems: NavItem[] = [
   { to: '/billing/invoices', label: 'Faturas', icon: FileText, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/payments', label: 'Recebimento (Mercado Pago)', icon: Wallet, permission: 'billing.manage', visible: (u) => u.tenant_id === null },
   { to: '/billing/my', label: 'Minha assinatura', icon: ReceiptText, permission: 'billing.view', visible: (u) => !u.is_platform_admin && u.reseller_id !== null },
+  // Marketing e rastreamento (ADR 0031): cada nível configura o seu.
+  { to: '/marketing', label: 'Marketing e rastreamento', icon: Megaphone, permission: 'settings.manage' },
   { to: '/audit', label: 'Auditoria', icon: ScrollText, permission: 'audit.view' },
   { to: '/profile', label: 'Meu perfil', icon: UserRound },
   { to: '/settings', label: 'Configurações', icon: Settings },

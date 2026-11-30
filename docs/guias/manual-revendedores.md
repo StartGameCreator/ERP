@@ -14,6 +14,16 @@ acompanha a assinatura com a plataforma.
 
 Com o domínio verificado, seus clientes acessam pelo seu endereço e veem só a sua marca, inclusive nos e-mails.
 
+## Marketing do seu domínio
+
+Em **Marketing e rastreamento**:
+
+- IDs do Google Analytics, Meta Pixel, TikTok etc. para as páginas públicas do **seu domínio**;
+- verificação do Search Console/Bing (meta tag ou arquivo HTML); depois envie `https://seu-dominio/sitemap.xml`.
+
+Cada empresa cliente pode pôr os pixels dela na **página de agendamento online**, onde o agendamento conta como
+conversão.
+
 ## Empresas (seus clientes)
 
 - **Empresas** → Nova:

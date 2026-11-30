@@ -9,7 +9,9 @@ import { ErrorState, LoadingState } from '../../components/ui/States'
 import { ThemeToggle } from '../../components/layout/ThemeToggle'
 import { bookOnline, cancelPublicBooking, clock, getPublicAgenda, getPublicBooking, getPublicSlots, STATUS_LABEL, STATUS_TONE } from '../../features/agenda/api'
 import type { PublicBooking, PublicSlot } from '../../features/agenda/api'
+import { PublicMarketing } from '../../features/marketing/PublicMarketing'
 import { toApiError } from '../../lib/api'
+import { track } from '../../lib/marketing'
 import { formatCents } from '../../lib/money'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -19,8 +21,11 @@ const longDate = (iso: string, timeZone: string) => new Intl.DateTimeFormat('pt-
 const firstError = (e: unknown) => Object.values(toApiError(e).details).flat()[0] ?? toApiError(e).message
 
 function Shell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  const { slug } = useParams()
   return (
     <div className="relative flex min-h-dvh justify-center bg-canvas p-4">
+      {/* Ferramentas de marketing da empresa dona da página (com consentimento). */}
+      <PublicMarketing slug={slug} />
       <div className="absolute right-3 top-3"><ThemeToggle /></div>
       <main className="mt-8 w-full max-w-lg rounded-flyout border border-line bg-surface p-6 shadow-dialog sm:p-8">
         <header className="mb-6 text-center">
@@ -63,6 +68,8 @@ export default function PublicBookingPage() {
   const book = useMutation({
     mutationFn: () => bookOnline(slug, { product_id: serviceId, professional_id: professionalId || undefined, starts_at: slot!.starts_at, name: form.name.trim(),
       phone: form.phone.trim(), email: form.email.trim() || undefined, notes: form.notes.trim() || undefined }),
+    // Conversão do agendamento online para as ferramentas da empresa (Meta "Schedule", GA4 "generate_lead", Ads…).
+    onSuccess: (b) => track('schedule', { value_cents: b.price_cents }),
     onError: () => void slots.refetch(),
   })
   const max = a ? addDays(today, a.rules.max_days) : undefined

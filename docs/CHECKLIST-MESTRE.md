@@ -321,6 +321,16 @@ Decisão: docs/decisions/0030-homologacao-e-implantacao.md · Relatório: docs/h
 - [x] Guia de implantação (nginx, systemd/cron, variáveis, atualização, backup, monitoramento) e .env.production.example
 - [ ] Servidor, domínio e TLS · domínios dos revendedores · cópia do backup fora do servidor · monitoramento externo · go-live
 
+## MARKETING E RASTREAMENTO [x] PRONTO (pedido de 30/11/2026)
+Decisão: docs/decisions/0031-marketing-e-rastreamento.md
+- [x] Google Analytics 4, Tag Manager, Google Ads (conversão), Meta Pixel, TikTok, Microsoft Clarity e UET, LinkedIn, Pinterest — por nível (plataforma, revendedor, empresa), só IDs validados
+- [x] Só nas páginas públicas (login, senha, convite, agendamento online); login recarrega a página para nada seguir no sistema
+- [x] Banner de cookies (LGPD) com categorias e Consent Mode v2; nada carrega antes do aceite
+- [x] Agendamento online = conversão (valor em R$) em todas as ferramentas
+- [x] Search Console, Bing, Meta e Pinterest: meta tags no HTML inicial, arquivos de verificação, robots.txt e sitemap.xml por domínio
+- [x] Tela "Marketing e rastreamento"; testes back (validação, níveis, RLS, rotas públicas) e front (consentimento, eventos)
+- [ ] Depois: envio pelo servidor (Conversions API/Events API, com tokens) · landing pages
+
 ## TRANSVERSAIS (Prompt Mestre) — acompanhados até o fim
 - Segurança: [x] hash de senha · [x] MFA · [x] CSRF · [x] rate limiting · [x] validação · [~] criptografia (dados sensíveis cifrados; TLS quando houver servidor — Fase 20) · [x] backup (erp:backup diário, criptografado, retenção; restauração testada — ADR 0029) · [x] retenção/LGPD (relatório do titular, anonimização inclusive na auditoria, erp:retention:purge) · [x] gestão de segredos (erp:secrets:check, rotação com erp:secrets:reencrypt) · [x] proteção de arquivos (logotipos: tipo/tamanho/dimensão, sem SVG)
 - Testes: [x] unitários/integração/API/autorização · [x] multi-tenant (3A: aplicação + RLS) · [x] financeiros (FinancialIntegrityTest: parcelas, caixa, baixas, desconto e devolução) · [~] fiscais (9.1) · [x] offline (SEUPDV: unidade, tela e navegador real) · [x] carga (scripts/carga.cjs; repetir no servidor definitivo) · [x] segurança (SecurityPolicyTest: rotas sem login só as públicas, toda rota com permissão, sem IDOR entre empresas) · [~] interface

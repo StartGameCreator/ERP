@@ -51,6 +51,17 @@ segurança. Usuários de revendedor e de empresa veem só o que é deles (ver
   - É só de inclusão; nem a plataforma altera.
   - Acessos a prontuário também ficam registrados.
 
+## Marketing e rastreamento
+
+Em **Marketing e rastreamento**:
+
+- cadastre os IDs do Google Analytics, Tag Manager, Google Ads, Meta, TikTok, Microsoft, LinkedIn e Pinterest e as
+  verificações do Search Console/Bing para o **domínio da plataforma**;
+- envie `https://<domínio>/sitemap.xml` no Search Console e no Bing.
+
+As ferramentas só rodam nas páginas públicas (login e afins) e depois do aceite de cookies. Revendedores e empresas
+têm a configuração deles (ADR 0031).
+
 ## LGPD
 
 Em **Pessoas** (dentro da empresa), cada titular tem:

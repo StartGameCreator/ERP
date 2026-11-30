@@ -8,6 +8,9 @@ return [
     'invitation_expire' => (int) env('INVITATION_EXPIRE_MINUTES', 10080),
     'mfa_issuer' => env('MFA_ISSUER', 'ERP White Label'),
 
+    // index.html do front-end compilado (servido pelo Laravel em "/" com as meta tags de verificação — ADR 0031).
+    'frontend_index' => env('FRONTEND_INDEX', base_path('frontend/dist/index.html')),
+
     // Catálogo de módulos contratáveis (liberados pelo plano). Cada fase de negócio entra aqui.
     'modules' => [
         'estoque' => 'Estoque, compras e vendas',
