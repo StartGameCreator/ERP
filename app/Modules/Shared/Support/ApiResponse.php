@@ -2,6 +2,7 @@
 
 namespace App\Modules\Shared\Support;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
 /** Envelope padrão das respostas JSON da API. */
@@ -14,6 +15,17 @@ class ApiResponse
             'data' => $data,
             'meta' => array_merge(self::baseMeta(), $meta),
         ], $status);
+    }
+
+    /** Lista paginada: itens já formatados + meta.pagination. */
+    public static function paginated(LengthAwarePaginator $page, array $items): JsonResponse
+    {
+        return self::success($items, 200, ['pagination' => [
+            'current_page' => $page->currentPage(),
+            'per_page' => $page->perPage(),
+            'total' => $page->total(),
+            'last_page' => $page->lastPage(),
+        ]]);
     }
 
     public static function error(string $code, string $message, int $status, array $details = [], array $headers = []): JsonResponse

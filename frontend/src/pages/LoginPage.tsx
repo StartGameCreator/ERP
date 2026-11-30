@@ -10,6 +10,7 @@ import { login } from '../features/auth/api'
 import { loginSchema } from '../features/auth/schemas'
 import type { LoginForm } from '../features/auth/schemas'
 import { signIn } from '../features/auth/useAuthBootstrap'
+import { marketingActive, track } from '../lib/marketing'
 import { toApiError } from '../lib/api'
 import { applyServerErrors } from '../lib/forms'
 
@@ -30,6 +31,12 @@ export default function LoginPage() {
     mutationFn: login,
     onSuccess: (user) => {
       signIn(user)
+      // Com ferramentas de marketing carregadas no login, entra no sistema numa página nova, sem elas (ADR 0031).
+      if (marketingActive()) {
+        track('login')
+        window.location.assign(from)
+        return
+      }
       navigate(from, { replace: true })
     },
     onError: (error: unknown) => {

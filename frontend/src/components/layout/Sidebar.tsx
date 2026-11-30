@@ -1,8 +1,8 @@
-import { Building2 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import { can } from '../../lib/permissions'
 import { useAuthStore } from '../../stores/authStore'
+import { BrandLogo } from '../ui/BrandLogo'
 import { navItems } from './nav'
 
 interface SidebarContentProps {
@@ -12,15 +12,14 @@ interface SidebarContentProps {
 
 export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
   const user = useAuthStore((s) => s.user)
-  const items = navItems.filter((item) => !item.permission || can(user, item.permission))
+  const items = navItems.filter(
+    (item) => (!item.permission || can(user, item.permission)) && (!item.visible || (user !== null && item.visible(user))),
+  )
 
   return (
     <div className="flex h-full flex-col gap-2 p-2">
-      <div className={cn('flex items-center gap-3 px-2 py-3', collapsed && 'justify-center')}>
-        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-card bg-accent text-accent-fg">
-          <Building2 className="size-5" aria-hidden="true" />
-        </span>
-        {!collapsed && <span className="truncate text-base font-semibold">ERP White Label</span>}
+      <div className={cn('flex items-center justify-center px-2 py-3')}>
+        <BrandLogo className={collapsed ? 'size-10' : 'size-24'} />
       </div>
       <nav aria-label="Principal" className="flex flex-col gap-1">
         {items.map(({ to, label, icon: Icon, end }) => (

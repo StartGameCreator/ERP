@@ -24,6 +24,14 @@ function renderAt(path: string) {
               </RequirePermission>
             }
           />
+          <Route
+            path="/payments"
+            element={
+              <RequirePermission code={['finance.manage', 'billing.manage']}>
+                <p>pagamentos</p>
+              </RequirePermission>
+            }
+          />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -59,5 +67,16 @@ describe('rotas protegidas', () => {
     useAuthStore.setState({ user: { ...fakeUser, permissions: ['audit.view'] }, status: 'authenticated' })
     renderAt('/audit')
     expect(screen.getByText('auditoria')).toBeInTheDocument()
+  })
+
+  it('lista de permissões: basta uma delas', () => {
+    useAuthStore.setState({ user: { ...fakeUser, permissions: ['pos.sell'] }, status: 'authenticated' })
+    const first = renderAt('/payments')
+    expect(screen.queryByText('pagamentos')).not.toBeInTheDocument()
+    first.unmount()
+
+    useAuthStore.setState({ user: { ...fakeUser, permissions: ['billing.manage'] }, status: 'authenticated' })
+    renderAt('/payments')
+    expect(screen.getByText('pagamentos')).toBeInTheDocument()
   })
 })

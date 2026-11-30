@@ -26,9 +26,10 @@ export function RedirectIfAuthenticated() {
   return <Outlet />
 }
 
-/** Bloqueia a página se faltar a permissão (a API também valida; isto só melhora a UX). */
-export function RequirePermission({ code, children }: { code: string; children: ReactNode }) {
+/** Bloqueia a página se faltar a permissão (a API também valida; isto só melhora a UX). Lista = basta uma delas. */
+export function RequirePermission({ code, children }: { code: string | string[]; children: ReactNode }) {
   const user = useAuthStore((s) => s.user)
-  if (!can(user, code)) return <Navigate to="/" replace />
+  const codes = Array.isArray(code) ? code : [code]
+  if (!codes.some((c) => can(user, c))) return <Navigate to="/" replace />
   return <>{children}</>
 }

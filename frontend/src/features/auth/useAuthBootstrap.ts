@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { applyTheme, useThemeStore } from '../../lib/theme'
 import type { User } from '../../lib/types'
-import { useAuthStore } from '../../stores/authStore'
+import { toApiError } from '../../lib/api'
+import { cachedUser, useAuthStore } from '../../stores/authStore'
 import { fetchMe } from './api'
 
 let inflight: Promise<void> | null = null
@@ -24,7 +25,12 @@ export function useAuthBootstrap(): void {
     if (status !== 'unknown' || inflight) return
     inflight = fetchMe()
       .then((user) => signIn(user))
-      .catch(() => useAuthStore.getState().clear())
+      .catch((e: unknown) => {
+        // Sem rede (não é sessão inválida): entra com o último usuário deste aparelho, para o caixa off-line funcionar.
+        const cached = cachedUser()
+        if (toApiError(e).code === 'NETWORK_ERROR' && cached) useAuthStore.getState().setOfflineUser(cached)
+        else useAuthStore.getState().clear()
+      })
       .finally(() => {
         inflight = null
       })

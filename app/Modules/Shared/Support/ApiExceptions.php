@@ -49,6 +49,9 @@ class ApiExceptions
                 429 => ['TOO_MANY_REQUESTS', 'Muitas requisições. Tente novamente em instantes.'],
                 default => ['HTTP_ERROR', 'Erro na requisição.'],
             };
+            if (in_array($status, [403, 429], true)) {
+                SecurityLog::warning('http.'.$status, ['method' => $request->method(), 'path' => $request->path()]);
+            }
             $response = ApiResponse::error($code, $message, $status);
             foreach ($e->getHeaders() as $name => $value) {
                 $response->headers->set($name, $value);

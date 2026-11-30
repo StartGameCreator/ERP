@@ -1,8 +1,11 @@
 <?php
 
+use App\Modules\Billing\Http\Middleware\RequireModule;
 use App\Modules\Shared\Http\Middleware\AssignRequestId;
 use App\Modules\Shared\Http\Middleware\RequirePermission;
 use App\Modules\Shared\Support\ApiExceptions;
+use App\Modules\Tenants\Http\Middleware\RequireTenantContext;
+use App\Modules\Tenants\Http\Middleware\ResolveTenancy;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,8 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->api(prepend: [AssignRequestId::class]);
-        $middleware->alias(['permission' => RequirePermission::class]);
+        // Atrás de proxy/balanceador com TLS (produção): confia nos cabeçalhos X-Forwarded-* dele para esquema, host e
+        // IP — links, cookies seguros e sitemap saem em https. TRUSTED_PROXIES="*" quando a app só é acessível pelo proxy.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+        $middleware->api(prepend: [AssignRequestId::class], append: [ResolveTenancy::class]);
+        $middleware->alias(['permission' => RequirePermission::class, 'module' => RequireModule::class, 'tenant' => RequireTenantContext::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         ApiExceptions::register($exceptions);

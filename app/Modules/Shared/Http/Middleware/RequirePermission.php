@@ -15,7 +15,7 @@ class RequirePermission
     {
         $user = $request->user();
         if (! $user) {
-            throw new AuthenticationException();
+            throw new AuthenticationException;
         }
         if (! $user->hasAnyPermission($permissions)) {
             throw new AccessDeniedHttpException('Permissão insuficiente.');

@@ -5,6 +5,7 @@ namespace App\Modules\Identity\Http\Controllers;
 use App\Models\User;
 use App\Modules\Audit\Services\AuditService;
 use App\Modules\Shared\Support\ApiResponse;
+use App\Modules\Tenants\Services\BrandLinks;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +15,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class EmailVerificationController
 {
-    /** Link assinado enviado por e-mail; ao concluir, redireciona para o frontend. */
+    /** Link assinado enviado por e-mail; ao concluir, redireciona para o front-end (domínio do revendedor, se houver). */
     public function verify(Request $request, string $id, string $hash): RedirectResponse
     {
         $user = Str::isUuid($id) ? User::query()->find($id) : null;
@@ -29,7 +30,7 @@ class EmailVerificationController
             AuditService::record('auth.email_verified', $user, [], [], [], $user);
         }
 
-        return redirect()->away(rtrim(config('erp.frontend_url'), '/').'/email-verified');
+        return redirect()->away(app(BrandLinks::class)->frontendUrl($user->reseller_id).'/email-verified');
     }
 
     public function resend(Request $request): JsonResponse

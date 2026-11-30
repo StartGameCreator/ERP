@@ -1,0 +1,104 @@
+# Sobe a APLICAÇÃO em Docker (API 8003, front-end 5174, fila e agendador) junto da infraestrutura.
+# Uso:  bash scripts/docker-subir.sh      (veja docs/guias/docker-app.md)
+# Este arquivo complementa o docker-compose.yml (PostgreSQL, Redis, RabbitMQ); não o substitui.
+
+x-erp-env: &erp-env
+  APP_ENV: local
+  APP_URL: http://localhost:8003
+  FRONTEND_URL: http://localhost:5174
+  SANCTUM_STATEFUL_DOMAINS: localhost:5174,127.0.0.1:5174
+  SESSION_DOMAIN: localhost
+  # Dentro da rede Docker os serviços são acessados pelo nome e pela porta interna.
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  PHP_CLI_SERVER_WORKERS: "4"
+
+x-erp-php: &erp-php
+  image: erp-php:dev
+  pull_policy: never   # a imagem é construída localmente pelo serviço api
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  working_dir: /app
+  env_file: [.env]
+  environment: *erp-env
+  volumes:
+    - ./:/app
+    - erp_vendor:/app/vendor
+  networks: [erp_net]
+
+services:
+  api:
+    <<: *erp-php
+    build:
+      context: infrastructure/docker/php
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    container_name: erp_api
+    restart: unless-stopped
+    # Servidor embutido do PHP direto (e não "artisan serve"): o artisan serve descarta as variáveis
+    # do contêiner (DB_HOST, REDIS_HOST...) e relê o .env do host, apontando para 127.0.0.1.
+    command: ["sh", "-c", "cd public && exec php -S 0.0.0.0:8003 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
+    environment:
+      <<: *erp-env
+      ERP_BOOTSTRAP: "1"
+    ports:
+      - "127.0.0.1:8003:8003"
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8003/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 240s
+
+  queue:
+    <<: *erp-php
+    container_name: erp_queue
+    restart: unless-stopped
+    # Usa a conexão definida no .env (QUEUE_CONNECTION: redis antes da 2C, rabbitmq depois).
+    command: ["sh", "-c", "exec php artisan queue:work \"$$QUEUE_CONNECTION\" --queue=fiscal,default --tries=3 --sleep=1 --max-time=3600"]
+    depends_on:
+      api: {condition: service_healthy}
+
+  scheduler:
+    <<: *erp-php
+    container_name: erp_scheduler
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      api: {condition: service_healthy}
+
+  web:
+    build:
+      context: infrastructure/docker/web
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    container_name: erp_web
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app
+    command: ["npm", "run", "dev"]
+    environment:
+      VITE_HOST: 0.0.0.0
+      VITE_PORT: "5174"
+      VITE_PROXY_TARGET: http://api:8003
+    volumes:
+      - ./frontend:/app
+      - erp_web_modules:/app/node_modules
+    ports:
+      - "127.0.0.1:5174:5174"
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [erp_net]
+
+volumes:
+  erp_vendor:
+  erp_web_modules:

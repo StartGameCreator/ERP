@@ -1,0 +1,18 @@
+{
+  "id": "/apps/seupos-food/",
+  "name": "SEUPOS Food — Garçom",
+  "short_name": "Garçom",
+  "description": "App do garçom: mesas, comandas, pedidos para a cozinha e conta.",
+  "lang": "pt-BR",
+  "start_url": "/garcom?app=seupos-food",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1a5c",
+  "theme_color": "#0a1a5c",
+  "icons": [
+    { "src": "/brand/logo-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "/brand/logo-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "/brand/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

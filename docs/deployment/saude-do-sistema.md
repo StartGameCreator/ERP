@@ -41,35 +41,33 @@ SYSTEM_MONITOR_DISK_PATH=/host/root                  # partição medida em "Dis
 SYSTEM_MONITOR_HOST_LABEL=srv2179676                 # opcional: nome exibido
 ```
 
-## Desenvolvimento
-O `docker-compose.yml` já sobe o `docker-proxy` em `127.0.0.1:2375`. No `.env` do Laravel:
-`SYSTEM_MONITOR_DOCKER_HOST=tcp://127.0.0.1:2375`. Rodando o PHP direto no host, `/proc` já é o da máquina.
+## Produção (este repositório)
+Acrescente `-f docker-compose.monitor.yml` aos comandos do `docs/guias/implantacao.md`:
 
-## Produção (Laravel dentro de container)
-Dentro de um container, `/proc` e o disco são os do container. Para ver a VPS inteira,
-monte os do host **somente leitura** e não publique a porta do proxy:
-
-```yaml
-services:
-  app:
-    # ...
-    environment:
-      SYSTEM_MONITOR_DOCKER_HOST: tcp://docker-proxy:2375
-      SYSTEM_MONITOR_PROC_PATH: /host/proc
-      SYSTEM_MONITOR_SYS_PATH: /host/sys
-      SYSTEM_MONITOR_OS_RELEASE: /host/os-release
-      SYSTEM_MONITOR_DISK_PATH: /host/root
-    volumes:
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /etc/os-release:/host/os-release:ro
-      - /:/host/root:ro          # só para medir o espaço da partição
-  docker-proxy:
-    image: tecnativa/docker-socket-proxy:v0.4.1
-    environment: { CONTAINERS: 1, VERSION: 1, POST: 0, DISABLE_IPV6: 1 }
-    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
-    # sem "ports": acessível só pela rede interna do compose
+```bash
+C="docker compose --env-file .env -f docker-compose.production.yml -f docker-compose.proxy.yml -f docker-compose.monitor.yml"
+$C build app && $C --profile migrate run --rm migrate && $C up -d
 ```
 
-Depois do deploy, rode `php artisan db:seed --class=RolesAndPermissionsSeeder` para criar a
-permissão `system.monitor`.
+O `migrate` já roda o `RolesAndPermissionsSeeder`, que cria a permissão `system.monitor`.
+O deploy também pode ser disparado pelo GitHub: veja `.github/workflows/deploy.yml`.
+
+## Publicar pelo GitHub
+1. Na VPS, a pasta do sistema precisa ser um `git clone` deste repositório, com o `.env` de produção.
+2. Crie um usuário SSH com acesso ao Docker e gere uma chave só para o deploy (`ssh-keygen -t ed25519`);
+   a pública vai no `~/.ssh/authorized_keys` dele.
+3. No GitHub: Settings → Secrets and variables → Actions → crie `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`
+   (chave privada), `VPS_PATH` e, se não for 22, `VPS_PORT`.
+4. Actions → **Deploy na VPS** → Run workflow → escolha o branch.
+
+O deploy só avança o código (`git merge --ff-only`): se houver alterações feitas à mão no servidor,
+ele para sem sobrescrever nada.
+
+## Desenvolvimento
+Rodando o PHP direto na máquina, `/proc` já é o do host. Para a aba Containers, suba o proxy só-leitura:
+
+```bash
+docker run -d --name erp_docker_proxy -e CONTAINERS=1 -e VERSION=1 -e POST=0 -e DISABLE_IPV6=1 -v /var/run/docker.sock:/var/run/docker.sock:ro -p 127.0.0.1:2375:2375 tecnativa/docker-socket-proxy:v0.4.1
+```
+
+No `.env`: `SYSTEM_MONITOR_DOCKER_HOST=tcp://127.0.0.1:2375`.

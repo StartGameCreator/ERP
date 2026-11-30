@@ -1,37 +1,70 @@
-# ERP SaaS White Label Multivertical
+# Loja na Rua — ERP SaaS White Label
 
-Plataforma SaaS multiempresa, multirrevendedor e multimarcas.
+Sistema de gestão (ERP) vendido como serviço, com **marca própria para cada revendedor** (White Label) e
+**várias empresas** usando a mesma instalação, cada uma vendo só os próprios dados.
 
-## Stack
-Laravel 13 (API) · PHP 8.4 · PostgreSQL 17 · Redis · RabbitMQ · React + TypeScript + Vite · React Native · Nginx · Docker
+```
+Plataforma (dona do sistema)
+ └── Revendedores (vendem o ERP com a marca deles)
+      └── Empresas (clientes que usam o ERP)
+           └── Filiais (lojas / estabelecimentos, cada uma com CNPJ próprio)
+```
 
-## Estrutura
-| Pasta | Conteúdo |
+## O que já funciona
+
+| Área | O que faz |
 |---|---|
-| backend/ | API Laravel |
-| frontend/ | SPA React + TS + Vite |
-| mobile/, apps/* | Aplicativos (fases futuras) |
-| infrastructure/ | Docker e infra |
-| docs/ | Arquitetura, banco, API, segurança, decisões |
-| scripts/ | Instalação e validação do ambiente |
+| Acesso e segurança | Login, verificação em duas etapas (MFA), papéis e permissões, auditoria, isolamento entre empresas no banco |
+| Revendedores e marca | Cadastro de revendedores, domínio próprio, cores e logotipo |
+| Planos e cobrança | Planos com módulos e limites, assinaturas, faturas, suspensão por atraso |
+| Cadastros | Clientes, fornecedores, produtos, unidades, categorias, formas e condições de pagamento, tabelas de preço, importação CSV |
+| Estoque, vendas e compras | Estoque por filial, orçamentos, pedidos, faturamento, compras, devoluções, transferências, inventário |
+| Financeiro | Contas a receber e a pagar, baixas, caixa, contas bancárias, fluxo de caixa, conciliação OFX |
+| Fiscal | Regime tributário (MEI, Simples, Presumido, Real), regras por tributo, cálculo de impostos, NF-e e NFC-e (geração, assinatura, DANFE), notas de entrada por XML |
+| PDV | Frente de caixa responsiva (celular, tablet, computador), leitor de código de barras, câmera, balança, NFC-e |
 
-## Ambiente local (Fase 1)
-Execute na ordem, a partir da pasta do pacote:
-1. `bash scripts/01-instalar-pacotes.sh` – instala o que faltar (pede confirmação)
-2. `bash scripts/02-criar-projeto.sh` – cria /opt/projetos/erp-white-label, Laravel, React e sobe o Docker
-3. `bash scripts/03-validar.sh` – valida tudo e gera o relatório
+O andamento detalhado está em [`docs/CHECKLIST-MESTRE.md`](docs/CHECKLIST-MESTRE.md) e o resumo em [`docs/README.md`](docs/README.md).
 
-Detalhes em `docs/architecture/ambiente.md` e `infrastructure/README.md`.
+## Como ligar o sistema (Docker)
 
-## Regras
-Sem segredos no Git. Sem dados ou integrações simulados. Módulos só são concluídos com testes.
+Pré-requisito: Docker instalado. Na primeira vez, prepare o ambiente:
 
-## Iniciar / parar
-- Linux/WSL: `bash scripts/iniciar.sh` · `bash scripts/parar.sh`
-- Windows: dois cliques em `iniciar.bat` / `parar.bat` (usam o WSL)
+```bash
+bash scripts/04-preparar-ambiente.sh   # cria o .env, os bancos e o papel restrito do banco
+```
 
-| Serviço | Endereço |
+Depois, para ligar e desligar:
+
+```bash
+bash scripts/docker-subir.sh     # liga tudo
+bash scripts/docker-parar.sh     # desliga a aplicação
+```
+
+| O quê | Endereço |
 |---|---|
-| API Laravel | http://localhost:8001 |
-| Frontend (Vite) | http://localhost:5173 |
-| RabbitMQ painel | http://localhost:15672 |
+| Sistema (tela) | http://localhost:5174 |
+| API | http://localhost:8003 |
+| Painel do RabbitMQ | http://localhost:15672 |
+
+Criar o administrador da plataforma (a senha é pedida sem aparecer na tela):
+
+```bash
+docker exec -it erp_api php artisan erp:create-admin seu@email.com
+```
+
+Mais detalhes em [`docs/guias/docker-app.md`](docs/guias/docker-app.md).
+
+## Tecnologia
+
+Laravel 13 (PHP 8.4) · PostgreSQL 17 · Redis · RabbitMQ · React 19 + TypeScript + Vite · Tailwind · Docker.
+
+## Documentação
+
+Comece por [`docs/README.md`](docs/README.md): índice, manuais de cada módulo, primeiros passos e guia de desenvolvimento.
+
+## Regras do projeto
+
+- Nenhum segredo no Git (senhas, certificados, chaves ficam no `.env` ou criptografados no banco).
+- Toda regra de negócio tem teste automatizado.
+- Valores em centavos; quantidades com casas decimais exatas (sem erro de arredondamento).
+- Regras fiscais têm fonte legal e precisam ser conferidas por contador antes de uso em produção.

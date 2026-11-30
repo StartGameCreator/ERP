@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Modules\Tenants\Models\Reseller;
+use App\Modules\Tenants\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -31,5 +33,17 @@ class UserFactory extends Factory
     public function platformAdmin(): static
     {
         return $this->state(fn () => ['is_platform_admin' => true]);
+    }
+
+    /** Usuário de uma empresa (herda o revendedor da empresa). */
+    public function forTenant(Tenant $tenant): static
+    {
+        return $this->state(fn () => ['tenant_id' => $tenant->id, 'reseller_id' => $tenant->reseller_id]);
+    }
+
+    /** Usuário do revendedor (sem empresa). */
+    public function forReseller(Reseller $reseller): static
+    {
+        return $this->state(fn () => ['tenant_id' => null, 'reseller_id' => $reseller->id]);
     }
 }

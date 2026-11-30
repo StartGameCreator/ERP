@@ -71,7 +71,7 @@ setv "$E" RABBITMQ_HOST 127.0.0.1
 echo "== Subindo Docker (PostgreSQL 17, Redis, RabbitMQ) =="
 docker compose up -d
 for i in $(seq 1 24); do
-  [ "$(docker compose ps --format '{{.Health}}' | grep -vc '^healthy$')" -eq 0 ] && break; sleep 5
+  [ "$(docker compose ps --format '{{.Health}}' postgres redis rabbitmq | grep -vc '^healthy$')" -eq 0 ] && break; sleep 5
 done
 docker compose ps
 

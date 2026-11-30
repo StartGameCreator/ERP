@@ -32,3 +32,17 @@ erp-fase1.zip
 *.bat
 erp_dev
 *.log
+
+# Playwright
+/frontend/test-results/
+/frontend/playwright-report/
+
+# Link para storage/app/public (criado pelos scripts)
+/public/storage
+
+# Backups e restaurações locais (nunca versionar)
+/backups/
+/restaurado/
+
+# Modelo de produção (sem segredos) — versionado de propósito
+!.env.production.example

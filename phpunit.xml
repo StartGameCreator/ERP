@@ -24,6 +24,8 @@
         <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="DB_CONNECTION" value="pgsql" force="true"/>
         <env name="DB_DATABASE" value="erp_test" force="true"/>
+        <!-- Testes conectam como dono das tabelas; o RLS é testado com SET ROLE (tests/Feature/Tenancy/RowLevelSecurityTest). -->
+        <env name="DB_APP_USERNAME" value="" force="true"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
