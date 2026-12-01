@@ -50,7 +50,10 @@ jobs:
             [ -f docker-compose.monitor.yml ] && C="$C -f docker-compose.monitor.yml"
             $C build app
             $C --profile migrate run --rm migrate
-            $C up -d --remove-orphans app queue scheduler caddy $( [ -f docker-compose.monitor.yml ] && echo docker-proxy )
+            # Mesma VPS hospeda outros projetos: sobe só os serviços deste, sem --remove-orphans
+            # (que apagaria containers de outro projeto com o mesmo nome de compose) e sem mexer
+            # no proxy HTTPS (portas 80/443), que pode estar atendendo os outros domínios.
+            $C up -d app queue scheduler $( [ -f docker-compose.monitor.yml ] && echo docker-proxy )
             sleep 10
             $C ps
             $C exec -T app curl -fsS http://127.0.0.1/api/v1/health

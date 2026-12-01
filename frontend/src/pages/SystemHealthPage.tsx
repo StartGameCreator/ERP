@@ -322,14 +322,34 @@ function containerLevel(c: ContainerItem): HealthLevel {
   return 'operational'
 }
 
+const NO_PROJECT = 'sem projeto'
+
 function ContainersTab({ data }: { data: HealthReport }) {
   const [selected, setSelected] = useState<ContainerItem | null>(null)
+  const [project, setProject] = useState('')
   const c = data.containers
   if (!c.available) return <Panel><Unavailable reason={c.reason} /></Panel>
   if (c.items.length === 0) return <Panel><EmptyState title="Nenhum container encontrado" /></Panel>
 
+  // A VPS pode hospedar vários projetos (compose): permite ver um de cada vez.
+  const projects = [...new Set(c.items.map((i) => i.project ?? NO_PROJECT))].sort()
+  const items = project ? c.items.filter((i) => (i.project ?? NO_PROJECT) === project) : c.items
+
   return (
-    <Panel title="Containers" subtitle={c.engine ? `Docker ${c.engine.version} · API ${c.engine.api}` : undefined}>
+    <Panel
+      title="Containers"
+      subtitle={c.engine ? `Docker ${c.engine.version} · API ${c.engine.api}` : undefined}
+      action={
+        projects.length > 1 && (
+          <select aria-label="Projeto" value={project} onChange={(e) => setProject(e.target.value)} className="h-8 rounded-ctl border border-line bg-surface px-2 text-sm">
+            <option value="">Todos os projetos ({c.items.length})</option>
+            {projects.map((p) => (
+              <option key={p} value={p}>{p} ({c.items.filter((i) => (i.project ?? NO_PROJECT) === p).length})</option>
+            ))}
+          </select>
+        )
+      }
+    >
       <div className="-mx-4 overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <caption className="sr-only">Containers Docker</caption>
@@ -344,14 +364,17 @@ function ContainersTab({ data }: { data: HealthReport }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            {c.items.map((item) => (
+            {items.map((item) => (
               <tr key={item.id} className="hover:bg-surface-2">
                 <td className="px-4 py-2.5">
                   <div className="flex items-center gap-2 font-medium">
                     <StatusDot level={containerLevel(item)} />
                     {item.name}
                   </div>
-                  <div className="max-w-xs truncate pl-4.5 text-xs text-muted" title={item.image}>{item.image}</div>
+                  <div className="max-w-xs truncate pl-4.5 text-xs text-muted" title={item.image}>
+                    {item.project && projects.length > 1 ? `${item.project} · ` : ''}
+                    {item.image}
+                  </div>
                 </td>
                 <td className="px-4 py-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">

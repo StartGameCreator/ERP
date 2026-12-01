@@ -99,6 +99,18 @@ describe('saúde do sistema', () => {
     expect(screen.queryByText('servidor iniciado')).not.toBeInTheDocument()
   })
 
+  it('separa containers de projetos diferentes na mesma VPS', async () => {
+    const other = { ...report.containers.items[0], id: 'c3', name: 'loja_app', project: 'lojanarua' }
+    vi.mocked(getHealth).mockResolvedValue({ ...report, containers: { ...report.containers, items: [...report.containers.items, other] } })
+    const user = userEvent.setup()
+    renderPage()
+    await user.click(await screen.findByRole('tab', { name: /Containers/ }))
+
+    await user.selectOptions(screen.getByLabelText('Projeto'), 'lojanarua')
+    expect(screen.getByText('loja_app')).toBeInTheDocument()
+    expect(screen.queryByText('erp_worker')).not.toBeInTheDocument()
+  })
+
   it('filtra logs do Laravel por nível', async () => {
     vi.mocked(getLogs).mockResolvedValue({
       file: 'laravel.log', size_bytes: 1000, truncated: false, counts: { error: 1 },

@@ -71,3 +71,10 @@ docker run -d --name erp_docker_proxy -e CONTAINERS=1 -e VERSION=1 -e POST=0 -e 
 ```
 
 No `.env`: `SYSTEM_MONITOR_DOCKER_HOST=tcp://127.0.0.1:2375`.
+
+## Vários projetos na mesma VPS
+- CPU, memória, disco e rede são da VPS inteira, ou seja, somam todos os projetos.
+- A aba Containers lista os containers de todos os projetos, com filtro por projeto (rótulo do Docker Compose).
+  Para mostrar só os deste sistema, defina `SYSTEM_MONITOR_DOCKER_FILTER` com o prefixo dos nomes dos containers.
+- O deploy sobe só `app`, `queue`, `scheduler` e `docker-proxy`. Ele não usa `--remove-orphans`, que apagaria
+  containers de outro projeto com o mesmo nome de compose, e não reinicia o proxy HTTPS das portas 80/443.
