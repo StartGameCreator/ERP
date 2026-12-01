@@ -20,6 +20,14 @@ class ProtectedRoutesTest extends TestCase
         }
     }
 
+    public function test_api_sem_login_responde_401_mesmo_sem_pedir_json(): void
+    {
+        // Clientes como curl e robôs não mandam "Accept: application/json"; antes isso virava erro 500.
+        foreach (['/api/v1/audit-logs', '/api/v1/system/health'] as $url) {
+            $this->get($url)->assertStatus(401)->assertJsonPath('error.code', 'UNAUTHENTICATED');
+        }
+    }
+
     public function test_health_e_publico_e_traz_request_id(): void
     {
         $this->getJson('/api/v1/health')->assertOk()

@@ -9,6 +9,7 @@ use App\Modules\Tenants\Http\Middleware\ResolveTenancy;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        // A API não tem tela de login para redirecionar: sem sessão/token, responde 401 em JSON mesmo quando o
+        // cliente não pede JSON (curl, robôs). Sem isto o Laravel procurava a rota "login" e respondia 500.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/login');
         // Atrás de proxy/balanceador com TLS (produção): confia nos cabeçalhos X-Forwarded-* dele para esquema, host e
         // IP — links, cookies seguros e sitemap saem em https. TRUSTED_PROXIES="*" quando a app só é acessível pelo proxy.
         if ($proxies = env('TRUSTED_PROXIES')) {
