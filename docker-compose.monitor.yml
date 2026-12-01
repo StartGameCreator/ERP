@@ -10,10 +10,12 @@ services:
       SYSTEM_MONITOR_SYS_PATH: /host/sys
       SYSTEM_MONITOR_OS_RELEASE: /host/os-release
       SYSTEM_MONITOR_DISK_PATH: /host/root
+      SYSTEM_MONITOR_HOSTNAME_FILE: /host/hostname
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /etc/os-release:/host/os-release:ro
+      - /etc/hostname:/host/hostname:ro
       - /:/host/root:ro
     depends_on: [docker-proxy]
   docker-proxy:

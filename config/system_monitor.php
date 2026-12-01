@@ -16,8 +16,10 @@ return [
     // Partição cujo uso de disco é medido (no container, um volume montado do host).
     'disk_path' => env('SYSTEM_MONITOR_DISK_PATH', '/'),
 
-    // Nome exibido para o servidor (padrão: hostname da máquina).
+    // Nome exibido para o servidor. Padrão: conteúdo de hostname_file (no container, monte o
+    // /etc/hostname do host) e, na falta dele, o hostname de quem roda o PHP.
     'host_label' => env('SYSTEM_MONITOR_HOST_LABEL'),
+    'hostname_file' => env('SYSTEM_MONITOR_HOSTNAME_FILE'),
 
     // Docker Engine API. Vazio = desabilitado.
     // Recomendado: um docker-socket-proxy só-leitura (tcp://docker-proxy:2375).

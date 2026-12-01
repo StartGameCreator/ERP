@@ -75,6 +75,11 @@ class SystemHealthTest extends TestCase
         $this->assertStringContainsString('SYSTEM_MONITOR_DOCKER_HOST', $res->json('data.containers.reason'));
 
         if (PHP_OS_FAMILY === 'Linux') {
+            // Em container, o nome da VPS vem do /etc/hostname do host montado (não do ID do container).
+            file_put_contents($this->logDir.'/hostname', "srv-teste\n");
+            config(['system_monitor.hostname_file' => $this->logDir.'/hostname']);
+            $this->assertSame('srv-teste', $this->actingAs($admin, 'sanctum')->getJson('/api/v1/system/health')->json('data.host.hostname'));
+
             $this->assertTrue($res->json('data.host.available'));
             $this->assertGreaterThan(0, $res->json('data.host.memory.total_bytes'));
             $this->assertNotNull($res->json('data.host.cpu.percent'));

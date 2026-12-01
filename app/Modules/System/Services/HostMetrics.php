@@ -33,7 +33,7 @@ class HostMetrics
 
         return [
             'available' => true,
-            'hostname' => config('system_monitor.host_label') ?: (gethostname() ?: null),
+            'hostname' => $this->hostname(),
             'os' => $this->osName(),
             'kernel' => $this->firstLine($this->proc.'/sys/kernel/osrelease'),
             'virtualization' => $this->virtualization(),
@@ -183,6 +183,15 @@ class HostMetrics
             'rx_total_bytes' => $b['rx'],
             'tx_total_bytes' => $b['tx'],
         ];
+    }
+
+    private function hostname(): ?string
+    {
+        $file = config('system_monitor.hostname_file');
+
+        return config('system_monitor.host_label')
+            ?: ($file ? $this->firstLine((string) $file) : null)
+            ?: (gethostname() ?: null);
     }
 
     private function uptime(): ?int

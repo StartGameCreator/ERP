@@ -70,9 +70,9 @@ class ServiceChecks
         }
 
         $metrics = [['label' => 'Latência', 'value' => $this->ms($latency)]];
-        $mem = $info['used_memory_human'] ?? ($info['Memory']['used_memory_human'] ?? null);
-        if ($mem) {
-            $metrics[] = ['label' => 'Memória', 'value' => (string) $mem];
+        $mem = $info['used_memory'] ?? ($info['Memory']['used_memory'] ?? null);
+        if (is_numeric($mem)) {
+            $metrics[] = ['label' => 'Memória', 'value' => self::bytes((int) $mem)];
         }
 
         return $this->item('redis', 'Redis', 'operational', 'Cache e sessões acessíveis', $metrics, ['latency_ms' => round($latency, 2)]);
