@@ -32,6 +32,8 @@ class SecurityPolicyTest extends TestCase
         'POST api/v1/webhooks/payments/{provider}/{account}', 'GET api/v1/public/agenda/{slug}', 'GET api/v1/public/agenda/{slug}/slots',
         'POST api/v1/public/agenda/{slug}/appointments', 'GET api/v1/public/agenda/bookings/{token}', 'POST api/v1/public/agenda/bookings/{token}/cancel',
         'GET api/v1/public/marketing',
+        // Integração com o marketplace: servidor→servidor com chave própria (X-Marketplace-Key) e arquivos da nota por link assinado.
+        'POST api/v1/marketplace/provision', 'GET api/v1/marketplace/documents/{tenant}/{id}/{format}',
     ];
 
     /** Com login, sem permissão específica: a própria conta e tabelas públicas de referência. */

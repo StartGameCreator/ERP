@@ -19,12 +19,15 @@ use Illuminate\Validation\ValidationException;
  */
 class RoleAssignment
 {
+    /** Papéis técnicos (usuários de integração): não aparecem nem podem ser dados a pessoas. */
+    public const TECHNICAL_ROLES = ['marketplace_integration'];
+
     public function __construct(private TenantContext $context) {}
 
     /** Papéis que o usuário atual pode ver e gerenciar. */
     public function visibleRoles(): Builder
     {
-        $query = Role::query()->where('scope', '!=', 'platform');
+        $query = Role::query()->where('scope', '!=', 'platform')->whereNotIn('slug', self::TECHNICAL_ROLES);
         if ($this->context->isPlatform()) {
             return $query;
         }
@@ -53,7 +56,8 @@ class RoleAssignment
         foreach ($roles as $role) {
             $ownedElsewhere = $role->tenant_id !== null ? $role->tenant_id !== $target->tenant_id
                 : ($role->reseller_id !== null && $role->reseller_id !== $target->reseller_id);
-            if ($role->scope !== $scope || $ownedElsewhere || (! $role->is_system && $role->tenant_id === null && $role->reseller_id === null)) {
+            if ($role->scope !== $scope || $ownedElsewhere || in_array($role->slug, self::TECHNICAL_ROLES, true)
+                || (! $role->is_system && $role->tenant_id === null && $role->reseller_id === null)) {
                 throw ValidationException::withMessages(['role_ids' => "O papel \"{$role->name}\" não pode ser atribuído a este usuário."]);
             }
         }

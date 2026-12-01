@@ -28,4 +28,5 @@ Route::prefix('v1')->group(function () {
     Route::group([], base_path('app/Modules/Agro/routes.php'));
     Route::group([], base_path('app/Modules/Marketing/routes.php'));
     Route::group([], base_path('app/Modules/System/routes.php'));
+    Route::group([], base_path('app/Modules/Marketplace/routes.php'));
 });

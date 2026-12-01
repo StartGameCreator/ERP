@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Finance\FinanceServiceProvider;
+use App\Modules\Marketplace\MarketplaceServiceProvider;
 use App\Modules\MasterData\MasterDataServiceProvider;
 use App\Modules\Shared\SharedServiceProvider;
 use App\Modules\Tenants\TenantsServiceProvider;
@@ -12,4 +13,5 @@ return [
     TenantsServiceProvider::class,
     MasterDataServiceProvider::class,
     FinanceServiceProvider::class,
+    MarketplaceServiceProvider::class,
 ];

@@ -82,6 +82,21 @@ class TenantContext
         $this->applyToDatabase();
     }
 
+    /**
+     * Chamada de serviço já autenticada por chave própria (ex.: provisionamento pelo marketplace): age como
+     * plataforma só durante esta requisição. Use apenas em rotas com autenticação de máquina verificada antes.
+     */
+    public function enterService(): void
+    {
+        $this->enforced = true;
+        $this->platform = true;
+        $this->tenantId = null;
+        $this->resellerId = null;
+        $this->tenant = null;
+        $this->reseller = null;
+        $this->applyToDatabase();
+    }
+
     /** Volta ao estado fora de requisição (chamado ao fim de cada requisição). */
     public function reset(): void
     {

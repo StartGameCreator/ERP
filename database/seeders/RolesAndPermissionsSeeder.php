@@ -35,6 +35,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'agro' => ['agro.manage' => 'Fazendas, safras e caderno de campo (Agro)'],
         'agenda' => ['agenda.book' => 'Agendar e atender (agenda)', 'agenda.manage' => 'Configurar profissionais, expediente e serviços da agenda'],
         'billing' => ['billing.view' => 'Ver a própria assinatura e faturas', 'billing.manage' => 'Vender planos, assinaturas e dar baixa em faturas'],
+        'marketplace' => ['marketplace.integrate' => 'Integração com o marketplace (só o usuário técnico)'],
     ];
 
     private const ROLES = [
@@ -47,6 +48,8 @@ class RolesAndPermissionsSeeder extends Seeder
         'employee' => ['Funcionário', 'tenant', ['branches.view', 'people.view', 'products.view', 'stock.view', 'sales.view', 'sales.manage', 'purchases.view', 'cash.operate', 'pos.sell', 'agenda.book', 'clinic.patients', 'pet.manage', 'agro.manage']],
         // Atende e registra no prontuário; não mexe em financeiro, estoque nem configurações.
         'health_professional' => ['Profissional de saúde', 'tenant', ['branches.view', 'people.view', 'agenda.book', 'clinic.patients', 'clinic.records', 'pet.manage', 'pet.records']],
+        // Usuário técnico da integração com o marketplace (criado no provisionamento; não é para pessoas).
+        'marketplace_integration' => ['Integração do marketplace', 'tenant', ['marketplace.integrate']],
     ];
 
     public function run(): void
